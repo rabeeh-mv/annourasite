@@ -1,0 +1,2291 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Subscribe | Arabic Magazine - Subscription Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    /* ─── Design Tokens ─── */
+    :root {
+      --clr-bg: #fafaf9;
+      --clr-surface: #ffffff;
+      --clr-border: #e2e2df;
+      --clr-border-light: #f0f0ee;
+      --clr-text: #191816;
+      --clr-text-2: #484643;
+      --clr-text-3: #75726e;
+      --clr-accent: #b5622e;        /* Warm terracotta editorial */
+      --clr-accent-hover: #9c4f22;
+      --clr-accent-lt: #fdf5f0;
+      --clr-accent-border: #f3cfba;
+      --clr-accent-dk: #7d3b15;
+      --clr-success: #15803d;
+      --clr-success-bg: #f0fdf4;
+      --clr-error: #dc2626;
+      --clr-error-bg: #fef2f2;
+      
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-arabic: 'Noto Naskh Arabic', serif;
+      
+      --radius-sm: 6px;
+      --radius: 10px;
+      --radius-lg: 14px;
+      --radius-xl: 20px;
+      
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      --shadow-lg: 0 10px 28px rgba(0, 0, 0, 0.08);
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --dur: 200ms;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--clr-bg);
+      color: var(--clr-text);
+      font-family: var(--font-ui);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 80px;
+    }
+
+    /* ─── Header ─── */
+    .am-header {
+      background: var(--clr-surface);
+      border-bottom: 1px solid var(--clr-border);
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .am-header__inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .am-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--clr-text);
+    }
+
+    .am-logo__badge {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      background: var(--clr-accent);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .am-logo__text {
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+
+    .am-logo__sub {
+      font-size: 12px;
+      color: var(--clr-text-3);
+      display: block;
+    }
+
+    .am-lang-tag {
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--clr-accent-lt);
+      color: var(--clr-accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--clr-accent-border);
+    }
+
+    /* ─── Hero / Page Title ─── */
+    .am-hero {
+      text-align: center;
+      padding: 40px 20px 24px;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .am-hero__badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--clr-accent-lt);
+      color: var(--clr-accent-dk);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      border: 1px solid var(--clr-accent-border);
+    }
+
+    .am-hero__title {
+      font-size: clamp(24px, 4vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--clr-text);
+      margin-bottom: 8px;
+    }
+
+    .am-hero__desc {
+      font-size: 15px;
+      color: var(--clr-text-2);
+      max-width: 580px;
+      margin: 0 auto;
+    }
+
+    /* ─── Main Form Card Container ─── */
+    .am-wizard-wrapper {
+      max-width: 840px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .am-card {
+      background: var(--clr-surface);
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    /* ─── Stepper Progress Bar ─── */
+    .am-stepper {
+      display: flex;
+      background: #fdfdfc;
+      border-bottom: 1px solid var(--clr-border);
+      padding: 16px 24px;
+      position: relative;
+    }
+
+    @media (max-width: 640px) {
+      .am-stepper {
+        padding: 12px 16px;
+      }
+    }
+
+    .am-step-item {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      opacity: 0.5;
+      transition: all var(--dur) var(--ease);
+    }
+
+    .am-step-item.is-active {
+      opacity: 1;
+    }
+
+    .am-step-item.is-completed {
+      opacity: 0.9;
+    }
+
+    .am-step-bubble {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #eeeee9;
+      color: var(--clr-text-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+      transition: all var(--dur) var(--ease);
+      border: 2px solid transparent;
+    }
+
+    .am-step-item.is-active .am-step-bubble {
+      background: var(--clr-accent);
+      color: #fff;
+      box-shadow: 0 0 0 4px var(--clr-accent-lt);
+    }
+
+    .am-step-item.is-completed .am-step-bubble {
+      background: var(--clr-success);
+      color: #fff;
+    }
+
+    .am-step-meta {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .am-step-number {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+      color: var(--clr-text-3);
+    }
+
+    .am-step-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--clr-text);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 640px) {
+      .am-step-meta {
+        display: none;
+      }
+    }
+
+    .am-step-item:not(:last-child)::after {
+      content: '';
+      flex: 1;
+      height: 2px;
+      background: var(--clr-border);
+      margin: 0 12px;
+    }
+
+    .am-step-item.is-completed:not(:last-child)::after {
+      background: var(--clr-success);
+    }
+
+    /* ─── Form Step Views ─── */
+    .am-step-content {
+      padding: 36px 36px 40px;
+      display: none;
+      animation: fadeIn 250ms var(--ease);
+    }
+
+    .am-step-content.is-active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 640px) {
+      .am-step-content {
+        padding: 24px 18px 28px;
+      }
+    }
+
+    .am-section-header {
+      margin-bottom: 24px;
+    }
+
+    .am-section-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--clr-text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .am-section-subtitle {
+      font-size: 14px;
+      color: var(--clr-text-3);
+      margin-top: 4px;
+    }
+
+    /* ─── Step 1: Subscriber Type Cards ─── */
+    .am-type-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin: 10px 0 24px;
+    }
+
+    @media (max-width: 640px) {
+      .am-type-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .am-type-card {
+      border: 2px solid var(--clr-border);
+      border-radius: var(--radius-lg);
+      padding: 24px 20px;
+      cursor: pointer;
+      background: var(--clr-surface);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all var(--dur) var(--ease);
+      position: relative;
+    }
+
+    .am-type-card:hover {
+      border-color: var(--clr-accent-border);
+      background: #fafaf8;
+    }
+
+    .am-type-card.is-selected {
+      border-color: var(--clr-accent);
+      background: var(--clr-accent-lt);
+      box-shadow: 0 0 0 3px rgba(181, 98, 46, 0.15);
+    }
+
+    .am-type-card__icon {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius);
+      background: #f4f4f2;
+      color: var(--clr-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      transition: all var(--dur) var(--ease);
+    }
+
+    .am-type-card.is-selected .am-type-card__icon {
+      background: var(--clr-accent);
+      color: #fff;
+    }
+
+    .am-type-card__title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--clr-text);
+    }
+
+    .am-type-card__desc {
+      font-size: 13px;
+      color: var(--clr-text-2);
+      line-height: 1.5;
+    }
+
+    .am-type-card__badge {
+      align-self: flex-start;
+      margin-top: auto;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: #eee;
+      color: var(--clr-text-2);
+    }
+
+    .am-type-card.is-selected .am-type-card__badge {
+      background: var(--clr-accent-border);
+      color: var(--clr-accent-dk);
+    }
+
+    .am-type-card input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* ─── Form Controls & Grid ─── */
+    .am-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px 20px;
+    }
+
+    .am-form-grid--full {
+      grid-column: 1 / -1;
+    }
+
+    @media (max-width: 640px) {
+      .am-form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .am-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .am-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--clr-text);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .am-label .am-required {
+      color: var(--clr-error);
+    }
+
+    .am-label .am-optional {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--clr-text-3);
+    }
+
+    .am-input,
+    .am-select,
+    .am-textarea {
+      width: 100%;
+      background: var(--clr-bg);
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--clr-text);
+      transition: all var(--dur-fast) var(--ease);
+    }
+
+    .am-input:focus,
+    .am-select:focus,
+    .am-textarea:focus {
+      outline: none;
+      background: #fff;
+      border-color: var(--clr-accent);
+      box-shadow: 0 0 0 3px rgba(181, 98, 46, 0.12);
+    }
+
+    .am-input.has-error,
+    .am-select.has-error,
+    .am-textarea.has-error {
+      border-color: var(--clr-error);
+      background: var(--clr-error-bg);
+    }
+
+    .am-error-msg {
+      font-size: 12px;
+      color: var(--clr-error);
+      display: none;
+      margin-top: 2px;
+    }
+
+    .am-input.has-error + .am-error-msg,
+    .am-select.has-error + .am-error-msg,
+    .am-textarea.has-error + .am-error-msg {
+      display: block;
+    }
+
+    .am-field-hint {
+      font-size: 12px;
+      color: var(--clr-text-3);
+    }
+
+    /* ─── Callout Notice ─── */
+    .am-callout {
+      background: #fbfbf9;
+      border: 1px solid var(--clr-border);
+      border-left: 4px solid var(--clr-accent);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--clr-text-2);
+    }
+
+    .am-callout__icon {
+      font-size: 18px;
+      color: var(--clr-accent);
+      flex-shrink: 0;
+    }
+
+    /* ─── Plan Cards (Step 3 Personal) ─── */
+    .am-plans-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 720px) {
+      .am-plans-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .am-plan-box {
+      border: 2px solid var(--clr-border);
+      border-radius: var(--radius);
+      padding: 20px 16px;
+      background: var(--clr-surface);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: all var(--dur) var(--ease);
+      position: relative;
+    }
+
+    .am-plan-box:hover {
+      border-color: var(--clr-accent-border);
+    }
+
+    .am-plan-box.is-selected {
+      border-color: var(--clr-accent);
+      background: var(--clr-accent-lt);
+      box-shadow: 0 0 0 3px rgba(181, 98, 46, 0.15);
+    }
+
+    .am-plan-box__tag {
+      position: absolute;
+      top: -10px;
+      right: 14px;
+      background: var(--clr-accent);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .am-plan-box__name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--clr-text);
+    }
+
+    .am-plan-box__price {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--clr-accent);
+      line-height: 1.1;
+    }
+
+    .am-plan-box__price small {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--clr-text-3);
+    }
+
+    .am-plan-box__features {
+      list-style: none;
+      font-size: 12px;
+      color: var(--clr-text-2);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+      border-top: 1px solid var(--clr-border-light);
+      padding-top: 10px;
+    }
+
+    .am-plan-box__features li::before {
+      content: '✓';
+      color: var(--clr-accent);
+      font-weight: 700;
+      margin-right: 6px;
+    }
+
+    /* ─── Quantity Counter ─── */
+    .am-qty-control {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--clr-bg);
+    }
+
+    .am-qty-btn {
+      background: none;
+      border: none;
+      width: 38px;
+      height: 38px;
+      cursor: pointer;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--clr-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background var(--dur-fast);
+    }
+
+    .am-qty-btn:hover {
+      background: #eee;
+    }
+
+    .am-qty-input {
+      width: 50px;
+      text-align: center;
+      border: none;
+      background: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--clr-text);
+      outline: none;
+    }
+
+    /* ─── Institutional Students Repeater (Step 3 Institution) ─── */
+    .am-union-card {
+      background: #fafaf8;
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .am-union-card__info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .am-union-card__icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--clr-accent-lt);
+      color: var(--clr-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .am-students-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .am-students-count {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--clr-text-2);
+    }
+
+    .am-btn-shortcut {
+      background: none;
+      border: 1px dashed var(--clr-border);
+      color: var(--clr-accent);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--dur-fast);
+    }
+
+    .am-btn-shortcut:hover {
+      background: var(--clr-accent-lt);
+      border-color: var(--clr-accent);
+    }
+
+    /* Student Item Card */
+    .am-students-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .am-student-card {
+      background: var(--clr-surface);
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      position: relative;
+      transition: border-color var(--dur-fast);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .am-student-card:hover {
+      border-color: #d1d1cd;
+    }
+
+    .am-student-card__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--clr-border-light);
+    }
+
+    .am-student-card__num {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--clr-accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .am-remove-btn {
+      background: none;
+      border: none;
+      color: #999;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      transition: all var(--dur-fast);
+    }
+
+    .am-remove-btn:hover {
+      color: var(--clr-error);
+      background: var(--clr-error-bg);
+    }
+
+    .am-student-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1.2fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 820px) {
+      .am-student-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 500px) {
+      .am-student-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .am-add-student-btn {
+      width: 100%;
+      border: 2px dashed var(--clr-border);
+      background: #fafaf8;
+      color: var(--clr-text-2);
+      padding: 14px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all var(--dur-fast);
+    }
+
+    .am-add-student-btn:hover {
+      border-color: var(--clr-accent);
+      background: var(--clr-accent-lt);
+      color: var(--clr-accent-dk);
+    }
+
+    /* ─── Live Calculation Box ─── */
+    .am-calc-summary {
+      background: var(--clr-accent-lt);
+      border: 1px solid var(--clr-accent-border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      margin-top: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .am-calc-details {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .am-calc-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--clr-accent-dk);
+    }
+
+    .am-calc-stats {
+      font-size: 14px;
+      color: var(--clr-text-2);
+    }
+
+    .am-calc-price {
+      text-align: right;
+    }
+
+    .am-calc-total-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--clr-text-3);
+    }
+
+    .am-calc-total-amount {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--clr-accent);
+      line-height: 1.1;
+    }
+
+    /* ─── Step 4: Final Review & Submission ─── */
+    .am-review-section {
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .am-review-header {
+      background: #fbfbf9;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--clr-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .am-review-header__title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--clr-text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .am-edit-link {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--clr-accent);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .am-review-body {
+      padding: 18px 20px;
+    }
+
+    .am-review-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 600px) {
+      .am-review-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .am-review-item label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--clr-text-3);
+      margin-bottom: 2px;
+    }
+
+    .am-review-item p {
+      font-weight: 500;
+      color: var(--clr-text);
+      word-break: break-word;
+    }
+
+    /* Review Table for Institutional Students */
+    .am-review-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    .am-review-table th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--clr-text-3);
+      text-transform: uppercase;
+      padding: 8px 10px;
+      background: #fbfbf9;
+      border-bottom: 1px solid var(--clr-border);
+    }
+
+    .am-review-table td {
+      padding: 10px;
+      border-bottom: 1px solid var(--clr-border-light);
+      color: var(--clr-text-2);
+    }
+
+    .am-review-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Payment Box */
+    .am-payment-box {
+      border: 1.5px solid var(--clr-border);
+      border-radius: var(--radius);
+      padding: 22px;
+      background: #ffffff;
+      margin-bottom: 24px;
+    }
+
+    .am-payment-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .am-payment-grid {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    @media (max-width: 600px) {
+      .am-payment-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .am-qr-card {
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      text-align: center;
+      background: #fff;
+    }
+
+    .am-qr-card svg {
+      width: 100%;
+      height: auto;
+      max-width: 110px;
+      display: block;
+      margin: 0 auto 6px;
+    }
+
+    .am-qr-card span {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--clr-text-3);
+    }
+
+    .am-upi-info {
+      font-size: 13px;
+      color: var(--clr-text-2);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .am-copy-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--clr-bg);
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius-sm);
+      padding: 6px 12px;
+      font-family: monospace;
+      font-size: 13px;
+      width: fit-content;
+    }
+
+    .am-copy-btn {
+      background: none;
+      border: none;
+      color: var(--clr-accent);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    /* Consent Checkbox */
+    .am-consent {
+      margin-bottom: 24px;
+      padding: 16px;
+      background: #fdfdfc;
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius-sm);
+    }
+
+    .am-checkbox-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--clr-text-2);
+      line-height: 1.5;
+    }
+
+    .am-checkbox-label input {
+      margin-top: 3px;
+      accent-color: var(--clr-accent);
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* ─── Footer Action Buttons ─── */
+    .am-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 24px;
+      border-top: 1px solid var(--clr-border);
+      margin-top: 10px;
+    }
+
+    .am-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 12px 24px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all var(--dur-fast) var(--ease);
+      border: none;
+    }
+
+    .am-btn--primary {
+      background: var(--clr-accent);
+      color: #fff;
+    }
+
+    .am-btn--primary:hover {
+      background: var(--clr-accent-hover);
+    }
+
+    .am-btn--outline {
+      background: #fff;
+      color: var(--clr-text-2);
+      border: 1px solid var(--clr-border);
+    }
+
+    .am-btn--outline:hover {
+      background: var(--clr-bg);
+      border-color: #ccc;
+    }
+
+    .am-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* ─── Success Screen ─── */
+    .am-success-screen {
+      text-align: center;
+      padding: 60px 24px;
+      display: none;
+    }
+
+    .am-success-screen.is-active {
+      display: block;
+      animation: fadeIn 300ms var(--ease);
+    }
+
+    .am-success-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--clr-success-bg);
+      color: var(--clr-success);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      margin: 0 auto 20px;
+      border: 2px solid #bbf7d0;
+    }
+
+    .am-success-title {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .am-success-desc {
+      font-size: 15px;
+      color: var(--clr-text-2);
+      max-width: 500px;
+      margin: 0 auto 24px;
+    }
+
+    .am-ref-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--clr-bg);
+      border: 2px dashed var(--clr-border);
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      font-family: monospace;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--clr-accent);
+      margin-bottom: 24px;
+    }
+
+    .am-badge-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--clr-border-light);
+      color: var(--clr-text-2);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="am-header">
+    <div class="am-header__inner">
+      <a href="#" class="am-logo">
+        <div class="am-logo__badge">ض</div>
+        <div>
+          <span class="am-logo__text">Al-Majallah Al-Arabiyya</span>
+          <span class="am-logo__sub">Official Subscription Portal</span>
+        </div>
+      </a>
+      <span class="am-lang-tag">English LTR</span>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <div class="am-hero">
+    <span class="am-hero__badge">✦ Simple 4-Step Process</span>
+    <h1 class="am-hero__title">Subscribe to the Magazine</h1>
+    <p class="am-hero__desc">Choose personal or institutional subscription with physical delivery right to your door or campus.</p>
+  </div>
+
+  <!-- Wizard Wrapper -->
+  <div class="am-wizard-wrapper">
+    <div class="am-card">
+
+      <!-- Progress Stepper -->
+      <nav class="am-stepper" aria-label="Subscription progress" id="stepper">
+        <div class="am-step-item is-active" data-step="1">
+          <div class="am-step-bubble">1</div>
+          <div class="am-step-meta">
+            <span class="am-step-number">Step 1</span>
+            <span class="am-step-title">Subscriber Type</span>
+          </div>
+        </div>
+        <div class="am-step-item" data-step="2">
+          <div class="am-step-bubble">2</div>
+          <div class="am-step-meta">
+            <span class="am-step-number">Step 2</span>
+            <span class="am-step-title">Your Details</span>
+          </div>
+        </div>
+        <div class="am-step-item" data-step="3">
+          <div class="am-step-bubble">3</div>
+          <div class="am-step-meta">
+            <span class="am-step-number">Step 3</span>
+            <span class="am-step-title" id="step-3-nav-title">Plan &amp; Allocation</span>
+          </div>
+        </div>
+        <div class="am-step-item" data-step="4">
+          <div class="am-step-bubble">4</div>
+          <div class="am-step-meta">
+            <span class="am-step-number">Step 4</span>
+            <span class="am-step-title">Review &amp; Submit</span>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Form Container -->
+      <form id="am-subscription-form" novalidate>
+
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!-- STEP 1: SUBSCRIBER TYPE                                 -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <section class="am-step-content is-active" id="step-1">
+          <div class="am-section-header">
+            <h2 class="am-section-title">Select Subscriber Type</h2>
+            <p class="am-section-subtitle">Please tell us how you would like to subscribe to the magazine.</p>
+          </div>
+
+          <div class="am-type-grid">
+            <!-- Personal Option -->
+            <label class="am-type-card is-selected" id="card-type-personal">
+              <input type="radio" name="subscriber_type" value="personal" checked>
+              <div class="am-type-card__icon">👤</div>
+              <div>
+                <h3 class="am-type-card__title">Personal Subscription</h3>
+                <p class="am-type-card__desc">For individual readers, scholars, and households. Copies are delivered straight to your home address.</p>
+              </div>
+              <span class="am-type-card__badge">Individual Delivery</span>
+            </label>
+
+            <!-- Institution Option -->
+            <label class="am-type-card" id="card-type-institution">
+              <input type="radio" name="subscriber_type" value="institution">
+              <div class="am-type-card__icon">🏛️</div>
+              <div>
+                <h3 class="am-type-card__title">Institution / Student Union</h3>
+                <p class="am-type-card__desc">For colleges, universities, student unions, and madrasas. All copies arrive at one institution address, labeled for each student.</p>
+              </div>
+              <span class="am-type-card__badge">Bulk &amp; Multi-Member Tagging</span>
+            </label>
+          </div>
+
+          <div class="am-callout">
+            <div class="am-callout__icon">ℹ️</div>
+            <div>
+              <strong>Single-point delivery for institutions:</strong> If you select Institution, all books are delivered in one package to your campus or union office, with individual student names clearly labeled on each copy.
+            </div>
+          </div>
+
+          <div class="am-actions" style="justify-content: flex-end;">
+            <button type="button" class="am-btn am-btn--primary" id="btn-step-1-next">
+              Continue to Details →
+            </button>
+          </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!-- STEP 2: DETAILS                                         -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <section class="am-step-content" id="step-2">
+          
+          <!-- SUB-VIEW 2A: PERSONAL DETAILS -->
+          <div id="view-personal-details">
+            <div class="am-section-header">
+              <h2 class="am-section-title">Your Personal Details</h2>
+              <p class="am-section-subtitle">Please enter your contact and delivery address for dispatch.</p>
+            </div>
+
+            <div class="am-form-grid">
+              <div class="am-field">
+                <label class="am-label" for="p-name">Full Name <span class="am-required">*</span></label>
+                <input type="text" id="p-name" class="am-input" placeholder="e.g. Ahmad Al-Mansoor" required>
+                <span class="am-error-msg">Please enter your full name.</span>
+              </div>
+
+              <div class="am-field">
+                <label class="am-label" for="p-phone">Phone Number <span class="am-required">*</span></label>
+                <input type="tel" id="p-phone" class="am-input" placeholder="+91 98765 43210" required>
+                <span class="am-error-msg">Valid phone number is required.</span>
+                <span class="am-field-hint">Used for dispatch tracking &amp; WhatsApp updates.</span>
+              </div>
+
+              <div class="am-field am-form-grid--full">
+                <label class="am-label" for="p-email">Email Address <span class="am-optional">(optional)</span></label>
+                <input type="email" id="p-email" class="am-input" placeholder="name@example.com">
+                <span class="am-field-hint">Receive digital receipts and issue dispatch notifications.</span>
+              </div>
+
+              <div class="am-field am-form-grid--full">
+                <label class="am-label" for="p-address">Delivery Address (Street / Building / House) <span class="am-required">*</span></label>
+                <textarea id="p-address" class="am-textarea" rows="2" placeholder="House/Flat No., Building Name, Street" required></textarea>
+                <span class="am-error-msg">Please enter your delivery street address.</span>
+              </div>
+
+              <div class="am-field">
+                <label class="am-label" for="p-city">City / Town <span class="am-required">*</span></label>
+                <input type="text" id="p-city" class="am-input" placeholder="e.g. Kozhikode / Malappuram" required>
+                <span class="am-error-msg">City or town is required.</span>
+              </div>
+
+              <div class="am-field">
+                <label class="am-label" for="p-pincode">PIN Code / Postal Code <span class="am-required">*</span></label>
+                <input type="text" id="p-pincode" class="am-input" placeholder="e.g. 673001" required>
+                <span class="am-error-msg">PIN Code is required for delivery.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-VIEW 2B: INSTITUTION DETAILS -->
+          <div id="view-institution-details" style="display: none;">
+            <div class="am-section-header">
+              <h2 class="am-section-title">Institution Information</h2>
+              <p class="am-section-subtitle">Provide your institution details and primary coordinator contact.</p>
+            </div>
+
+            <div class="am-form-grid">
+              <div class="am-field am-form-grid--full">
+                <label class="am-label" for="inst-name">Institution Name <span class="am-required">*</span></label>
+                <input type="text" id="inst-name" class="am-input" placeholder="e.g. Al-Jamia College / Madeenathunnoor Academy">
+                <span class="am-error-msg">Institution name is required.</span>
+              </div>
+
+              <div class="am-field">
+                <label class="am-label" for="inst-coord-name">Coordinator / Representative Name <span class="am-required">*</span></label>
+                <input type="text" id="inst-coord-name" class="am-input" placeholder="e.g. Union General Secretary / Librarian">
+                <span class="am-error-msg">Coordinator name is required.</span>
+                <span class="am-field-hint">The in-charge person who receives the bulk package.</span>
+              </div>
+
+              <div class="am-field">
+                <label class="am-label" for="inst-phone">Contact Number <span class="am-required">*</span></label>
+                <input type="tel" id="inst-phone" class="am-input" placeholder="+91 98765 43210">
+                <span class="am-error-msg">Contact number is required.</span>
+              </div>
+
+              <div class="am-field am-form-grid--full">
+                <label class="am-label" for="inst-address">Campus Central Delivery Address <span class="am-required">*</span></label>
+                <textarea id="inst-address" class="am-textarea" rows="2" placeholder="Department / Union Office, Main Campus Building"></textarea>
+                <span class="am-error-msg">Campus delivery address is required.</span>
+                <span class="am-field-hint">All books for the union and all students will be delivered to this single address.</span>
+              </div>
+
+              <div class="am-field">
+                <label class="am-label" for="inst-city">City / District <span class="am-required">*</span></label>
+                <input type="text" id="inst-city" class="am-input" placeholder="e.g. Calicut">
+                <span class="am-error-msg">City / District is required.</span>
+              </div>
+
+              <div class="am-field">
+                <label class="am-label" for="inst-pincode">PIN Code <span class="am-required">*</span></label>
+                <input type="text" id="inst-pincode" class="am-input" placeholder="e.g. 673602">
+                <span class="am-error-msg">PIN Code is required.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="am-actions">
+            <button type="button" class="am-btn am-btn--outline" id="btn-step-2-back">
+              ← Back
+            </button>
+            <button type="button" class="am-btn am-btn--primary" id="btn-step-2-next">
+              Next: Plan Selection →
+            </button>
+          </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!-- STEP 3: PLAN SELECTION & ALLOCATION                    -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <section class="am-step-content" id="step-3">
+          
+          <!-- SUB-VIEW 3A: PERSONAL PLAN SELECTION -->
+          <div id="view-personal-plans">
+            <div class="am-section-header">
+              <h2 class="am-section-title">Select Your Plan</h2>
+              <p class="am-section-subtitle">Choose the subscription frequency and number of copies.</p>
+            </div>
+
+            <div class="am-plans-grid">
+              <!-- Annual -->
+              <div class="am-plan-box is-selected" data-plan="annual" data-price="1200" data-issues="6" data-name="Annual Plan">
+                <span class="am-plan-box__tag">Most Popular</span>
+                <h3 class="am-plan-box__name">Annual Plan</h3>
+                <div class="am-plan-box__price">₹1,200 <small>/ 12 months</small></div>
+                <ul class="am-plan-box__features">
+                  <li>6 printed issues included</li>
+                  <li>Physical postal delivery to home</li>
+                  <li>Full issue archive access</li>
+                </ul>
+              </div>
+
+              <!-- Half-Year -->
+              <div class="am-plan-box" data-plan="halfyear" data-price="650" data-issues="3" data-name="Half-Year Plan">
+                <h3 class="am-plan-box__name">Half-Year Plan</h3>
+                <div class="am-plan-box__price">₹650 <small>/ 6 months</small></div>
+                <ul class="am-plan-box__features">
+                  <li>3 printed issues included</li>
+                  <li>Physical postal delivery to home</li>
+                  <li>Digital reading support</li>
+                </ul>
+              </div>
+
+              <!-- Monthly -->
+              <div class="am-plan-box" data-plan="monthly" data-price="120" data-issues="1" data-name="Monthly Trial">
+                <h3 class="am-plan-box__name">Monthly Trial</h3>
+                <div class="am-plan-box__price">₹120 <small>/ 1 month</small></div>
+                <ul class="am-plan-box__features">
+                  <li>1 printed issue included</li>
+                  <li>Single issue delivery</li>
+                  <li>Renewable anytime</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Number of copies for personal -->
+            <div style="background:#fafaf8; border:1px solid var(--clr-border); border-radius:var(--radius); padding:16px 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;">
+              <div>
+                <strong style="font-size:14px; display:block;">Number of Copies</strong>
+                <span style="font-size:12px; color:var(--clr-text-3);">Need extra copies for friends or family members?</span>
+              </div>
+              <div class="am-qty-control">
+                <button type="button" class="am-qty-btn" id="qty-minus">−</button>
+                <input type="text" id="p-qty" class="am-qty-input" value="1" readonly>
+                <button type="button" class="am-qty-btn" id="qty-plus">+</button>
+              </div>
+            </div>
+
+            <!-- Personal Live Total -->
+            <div class="am-calc-summary">
+              <div class="am-calc-details">
+                <span class="am-calc-title">Selected Plan Breakdown</span>
+                <span class="am-calc-stats" id="p-calc-desc">Annual Plan (6 issues) × 1 copy</span>
+              </div>
+              <div class="am-calc-price">
+                <span class="am-calc-total-label">Payable Amount</span>
+                <div class="am-calc-total-amount" id="p-calc-total">₹1,200</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-VIEW 3B: INSTITUTION STUDENTS REPEATER -->
+          <div id="view-institution-plans" style="display: none;">
+            <div class="am-section-header">
+              <h2 class="am-section-title">Add Students &amp; Select Plans</h2>
+              <p class="am-section-subtitle">All books are delivered to the same campus address with individual student names tagged.</p>
+            </div>
+
+            <div class="am-callout">
+              <div class="am-callout__icon">📦</div>
+              <div>
+                <strong>Central Campus Delivery:</strong> The primary package will contain <strong>1 Union/Library copy</strong> + all registered student copies, individually labeled with student name, ID, and class.
+              </div>
+            </div>
+
+            <!-- Default Union Member -->
+            <div class="am-union-card">
+              <div class="am-union-card__info">
+                <div class="am-union-card__icon">🏛️</div>
+                <div>
+                  <strong style="font-size:14px; display:block;" id="union-display-title">Union / Central Library Copy</strong>
+                  <span style="font-size:12px; color:var(--clr-text-3);">Default institutional member copy</span>
+                </div>
+              </div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <label style="font-size:12px; font-weight:600; color:var(--clr-text-2);">Plan:</label>
+                <select class="am-select" id="union-plan" style="width: auto; min-width: 170px;">
+                  <option value="annual" data-price="1200">Annual (6 Issues) - ₹1,200</option>
+                  <option value="halfyear" data-price="650">Half-Year (3 Issues) - ₹650</option>
+                  <option value="monthly" data-price="120">Monthly (1 Issue) - ₹120</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Students Section Header -->
+            <div class="am-students-header">
+              <span class="am-students-count" id="students-badge-count">Students Added: 1</span>
+              <button type="button" class="am-btn-shortcut" id="btn-set-all-annual">
+                ⚡ Set All to Annual Plan
+              </button>
+            </div>
+
+            <!-- Dynamic Students List -->
+            <div class="am-students-list" id="students-container">
+              <!-- Student cards will be injected by JavaScript -->
+            </div>
+
+            <button type="button" class="am-add-student-btn" id="btn-add-student">
+              <span style="font-size:18px; font-weight:700;">+</span> Add Another Student
+            </button>
+
+            <!-- Institution Live Summary -->
+            <div class="am-calc-summary">
+              <div class="am-calc-details">
+                <span class="am-calc-title">Batch Summary</span>
+                <span class="am-calc-stats" id="inst-calc-desc">1 Union Member + 1 Student = 2 Copies Total</span>
+              </div>
+              <div class="am-calc-price">
+                <span class="am-calc-total-label">Grand Total</span>
+                <div class="am-calc-total-amount" id="inst-calc-total">₹2,400</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="am-actions">
+            <button type="button" class="am-btn am-btn--outline" id="btn-step-3-back">
+              ← Back
+            </button>
+            <button type="button" class="am-btn am-btn--primary" id="btn-step-3-next">
+              Next: Review &amp; Submit →
+            </button>
+          </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!-- STEP 4: REVIEW, PAYMENT & SUBMISSION                   -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <section class="am-step-content" id="step-4">
+          <div class="am-section-header">
+            <h2 class="am-section-title">Final Review &amp; Payment</h2>
+            <p class="am-section-subtitle">Please verify your details and enter your payment transaction reference.</p>
+          </div>
+
+          <!-- Review Box 1: Contact & Delivery -->
+          <div class="am-review-section">
+            <div class="am-review-header">
+              <span class="am-review-header__title">📍 Delivery Details</span>
+              <a class="am-edit-link" id="edit-step-2">Edit Details</a>
+            </div>
+            <div class="am-review-body">
+              <div class="am-review-grid" id="review-contact-grid">
+                <!-- Injected via JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Review Box 2: Order Breakdown -->
+          <div class="am-review-section">
+            <div class="am-review-header">
+              <span class="am-review-header__title">📖 Subscriptions &amp; Plans</span>
+              <a class="am-edit-link" id="edit-step-3">Edit Plans</a>
+            </div>
+            <div class="am-review-body" id="review-plans-body">
+              <!-- Injected via JS -->
+            </div>
+          </div>
+
+          <!-- Payment Box -->
+          <div class="am-payment-box">
+            <div class="am-payment-header">
+              <span style="font-size:20px;">💳</span>
+              <div>
+                <strong style="font-size:14px; display:block;">Payment Verification (UPI / NetBanking)</strong>
+                <span style="font-size:12px; color:var(--clr-text-3);">Scan and transfer the total amount, then enter the UTR / Ref Number below.</span>
+              </div>
+            </div>
+
+            <div class="am-payment-grid">
+              <div class="am-qr-card">
+                <!-- Clean Inline Vector QR Code -->
+                <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="100" height="100" rx="6" fill="#fff"/>
+                  <rect x="10" y="10" width="26" height="26" rx="2" stroke="#191816" stroke-width="4"/>
+                  <rect x="17" y="17" width="12" height="12" fill="#191816"/>
+                  <rect x="64" y="10" width="26" height="26" rx="2" stroke="#191816" stroke-width="4"/>
+                  <rect x="71" y="17" width="12" height="12" fill="#191816"/>
+                  <rect x="10" y="64" width="26" height="26" rx="2" stroke="#191816" stroke-width="4"/>
+                  <rect x="17" y="71" width="12" height="12" fill="#191816"/>
+                  <rect x="44" y="12" width="12" height="6" fill="#b5622e"/>
+                  <rect x="44" y="24" width="6" height="12" fill="#191816"/>
+                  <rect x="12" y="44" width="26" height="6" fill="#191816"/>
+                  <rect x="44" y="44" width="14" height="14" fill="#b5622e"/>
+                  <rect x="64" y="44" width="8" height="24" fill="#191816"/>
+                  <rect x="44" y="64" width="14" height="6" fill="#191816"/>
+                  <rect x="44" y="76" width="24" height="14" fill="#191816"/>
+                  <rect x="76" y="76" width="14" height="14" fill="#b5622e"/>
+                </svg>
+                <span>UPI Scan &amp; Pay</span>
+              </div>
+
+              <div class="am-upi-info">
+                <div>
+                  <span style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--clr-text-3);">Official UPI ID</span>
+                  <div class="am-copy-box">
+                    <span id="upi-val">arabicmagazine@okhdfcbank</span>
+                    <button type="button" class="am-copy-btn" id="btn-copy-upi">Copy</button>
+                  </div>
+                </div>
+
+                <div class="am-field" style="margin-top: 6px;">
+                  <label class="am-label" for="pay-ref">Transaction ID / UTR / Reference Number <span class="am-required">*</span></label>
+                  <input type="text" id="pay-ref" class="am-input" placeholder="e.g. 402918274619 or UPI Ref" required>
+                  <span class="am-error-msg">Please enter your payment reference / UTR number.</span>
+                  <span class="am-field-hint">Found in your Google Pay, PhonePe, Paytm, or bank transfer confirmation receipt.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Terms & Consent -->
+          <div class="am-consent">
+            <label class="am-checkbox-label">
+              <input type="checkbox" id="terms-agree" required>
+              <span>I confirm that the entered details and payment reference are correct. I agree to the <a href="#" style="color:var(--clr-accent);">Subscription Terms &amp; Dispatch Policy</a>.</span>
+            </label>
+            <span class="am-error-msg" id="terms-error" style="margin-top:6px;">You must accept the terms before submitting.</span>
+          </div>
+
+          <div class="am-actions">
+            <button type="button" class="am-btn am-btn--outline" id="btn-step-4-back">
+              ← Back
+            </button>
+            <button type="submit" class="am-btn am-btn--primary" id="btn-submit-form" style="padding: 12px 32px;">
+              <span id="submit-btn-text">Submit Subscription Application</span>
+            </button>
+          </div>
+        </section>
+
+      </form>
+
+      <!-- ═══════════════════════════════════════════════════════ -->
+      <!-- SUCCESS STATE                                           -->
+      <!-- ═══════════════════════════════════════════════════════ -->
+      <div class="am-success-screen" id="success-screen">
+        <div class="am-success-icon">✓</div>
+        <h2 class="am-success-title">Application Received!</h2>
+        <p class="am-success-desc">
+          Thank you for subscribing to Al-Majallah Al-Arabiyya. Your application has been logged and is pending verification by our operations team.
+        </p>
+
+        <div>
+          <span style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--clr-text-3); display:block; margin-bottom:6px;">Your Tracking Reference</span>
+          <div class="am-ref-badge">
+            <span id="success-ref-code">SUB-874291</span>
+            <button type="button" class="am-copy-btn" id="btn-copy-ref">Copy</button>
+          </div>
+        </div>
+
+        <div style="max-width:480px; margin:0 auto 28px; background:#fdfdfc; border:1px solid var(--clr-border); border-radius:var(--radius-sm); padding:16px; font-size:13px; text-align:left; color:var(--clr-text-2);">
+          <strong>What happens next?</strong>
+          <ol style="margin-left:18px; margin-top:8px; line-height:1.7;">
+            <li>Our finance desk verifies your payment reference.</li>
+            <li>Your physical copies will be dispatched with the upcoming issue.</li>
+            <li>You will receive dispatch confirmation and courier tracking via SMS/WhatsApp.</li>
+          </ol>
+        </div>
+
+        <button type="button" class="am-btn am-btn--outline" onclick="location.reload();">
+          Submit Another Application
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Interactive JavaScript Logic -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ─── State Management ───
+      const state = {
+        currentStep: 1,
+        subscriberType: 'personal', // 'personal' | 'institution'
+        
+        // Personal state
+        personal: {
+          name: '',
+          phone: '',
+          email: '',
+          address: '',
+          city: '',
+          pincode: '',
+          plan: 'annual',
+          planName: 'Annual Plan',
+          planPrice: 1200,
+          copies: 1
+        },
+
+        // Institution state
+        institution: {
+          name: '',
+          coordinatorName: '',
+          phone: '',
+          address: '',
+          city: '',
+          pincode: '',
+          unionPlan: 'annual',
+          unionPrice: 1200,
+          students: [
+            {
+              id: 1,
+              name: '',
+              institute: '',
+              classGrade: '',
+              regNo: '',
+              phone: '',
+              plan: 'annual',
+              price: 1200
+            }
+          ]
+        },
+
+        paymentRef: ''
+      };
+
+      const PLAN_RATES = {
+        annual: { name: 'Annual (6 issues)', price: 1200 },
+        halfyear: { name: 'Half-Year (3 issues)', price: 650 },
+        monthly: { name: 'Monthly (1 issue)', price: 120 }
+      };
+
+      // ─── DOM Elements ───
+      const stepper = document.getElementById('stepper');
+      const stepItems = stepper.querySelectorAll('.am-step-item');
+      const stepContents = document.querySelectorAll('.am-step-content');
+      const step3NavTitle = document.getElementById('step-3-nav-title');
+
+      // Step 1 Radios
+      const cardPersonal = document.getElementById('card-type-personal');
+      const cardInstitution = document.getElementById('card-type-institution');
+
+      // Step 2 Views
+      const viewPersonalDetails = document.getElementById('view-personal-details');
+      const viewInstitutionDetails = document.getElementById('view-institution-details');
+
+      // Step 3 Views
+      const viewPersonalPlans = document.getElementById('view-personal-plans');
+      const viewInstitutionPlans = document.getElementById('view-institution-plans');
+
+      // ─── Helper: Update Stepper UI ───
+      function goToStep(stepNumber) {
+        state.currentStep = stepNumber;
+
+        stepItems.forEach(item => {
+          const step = parseInt(item.dataset.step, 10);
+          item.classList.remove('is-active', 'is-completed');
+          if (step === stepNumber) {
+            item.classList.add('is-active');
+          } else if (step < stepNumber) {
+            item.classList.add('is-completed');
+          }
+        });
+
+        stepContents.forEach(content => {
+          content.classList.remove('is-active');
+        });
+
+        const activeContent = document.getElementById(`step-${stepNumber}`);
+        if (activeContent) {
+          activeContent.classList.add('is-active');
+        }
+
+        // Scroll top of card smoothly
+        const wrapper = document.querySelector('.am-wizard-wrapper');
+        if (wrapper) {
+          wrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      // ─── Step 1: Subscriber Type Selection ───
+      function setSubscriberType(type) {
+        state.subscriberType = type;
+        if (type === 'personal') {
+          cardPersonal.classList.add('is-selected');
+          cardInstitution.classList.remove('is-selected');
+          cardPersonal.querySelector('input').checked = true;
+
+          // Toggle Step 2 & 3 views
+          viewPersonalDetails.style.display = 'block';
+          viewInstitutionDetails.style.display = 'none';
+          viewPersonalPlans.style.display = 'block';
+          viewInstitutionPlans.style.display = 'none';
+          step3NavTitle.textContent = 'Plan Selection';
+        } else {
+          cardInstitution.classList.add('is-selected');
+          cardPersonal.classList.remove('is-selected');
+          cardInstitution.querySelector('input').checked = true;
+
+          // Toggle Step 2 & 3 views
+          viewPersonalDetails.style.display = 'none';
+          viewInstitutionDetails.style.display = 'block';
+          viewPersonalPlans.style.display = 'none';
+          viewInstitutionPlans.style.display = 'block';
+          step3NavTitle.textContent = 'Students & Plans';
+        }
+      }
+
+      cardPersonal.addEventListener('click', () => setSubscriberType('personal'));
+      cardInstitution.addEventListener('click', () => setSubscriberType('institution'));
+
+      document.getElementById('btn-step-1-next').addEventListener('click', () => {
+        goToStep(2);
+      });
+
+      // ─── Step 2 Validation & Navigation ───
+      document.getElementById('btn-step-2-back').addEventListener('click', () => {
+        goToStep(1);
+      });
+
+      document.getElementById('btn-step-2-next').addEventListener('click', () => {
+        if (validateStep2()) {
+          // Pre-sync union coordinator name if institution
+          if (state.subscriberType === 'institution') {
+            const coord = document.getElementById('inst-coord-name').value.trim();
+            const inst = document.getElementById('inst-name').value.trim();
+            document.getElementById('union-display-title').textContent = `${coord || 'Union'} (${inst || 'Institution'}) Copy`;
+            renderStudents();
+          }
+          goToStep(3);
+        }
+      });
+
+      function validateStep2() {
+        let valid = true;
+
+        if (state.subscriberType === 'personal') {
+          const fields = [
+            { id: 'p-name', key: 'name' },
+            { id: 'p-phone', key: 'phone' },
+            { id: 'p-address', key: 'address' },
+            { id: 'p-city', key: 'city' },
+            { id: 'p-pincode', key: 'pincode' }
+          ];
+
+          fields.forEach(f => {
+            const el = document.getElementById(f.id);
+            if (!el.value.trim()) {
+              el.classList.add('has-error');
+              valid = false;
+            } else {
+              el.classList.remove('has-error');
+              state.personal[f.key] = el.value.trim();
+            }
+          });
+          state.personal.email = document.getElementById('p-email').value.trim();
+        } else {
+          const fields = [
+            { id: 'inst-name', key: 'name' },
+            { id: 'inst-coord-name', key: 'coordinatorName' },
+            { id: 'inst-phone', key: 'phone' },
+            { id: 'inst-address', key: 'address' },
+            { id: 'inst-city', key: 'city' },
+            { id: 'inst-pincode', key: 'pincode' }
+          ];
+
+          fields.forEach(f => {
+            const el = document.getElementById(f.id);
+            if (!el.value.trim()) {
+              el.classList.add('has-error');
+              valid = false;
+            } else {
+              el.classList.remove('has-error');
+              state.institution[f.key] = el.value.trim();
+            }
+          });
+        }
+
+        return valid;
+      }
+
+      // Clear validation errors on input
+      document.querySelectorAll('.am-input, .am-textarea').forEach(input => {
+        input.addEventListener('input', () => input.classList.remove('has-error'));
+      });
+
+      // ─── Step 3: Personal Plans Logic ───
+      const planBoxes = document.querySelectorAll('.am-plan-box');
+      planBoxes.forEach(box => {
+        box.addEventListener('click', () => {
+          planBoxes.forEach(b => b.classList.remove('is-selected'));
+          box.classList.add('is-selected');
+          state.personal.plan = box.dataset.plan;
+          state.personal.planName = box.dataset.name;
+          state.personal.planPrice = parseInt(box.dataset.price, 10);
+          updatePersonalTotal();
+        });
+      });
+
+      const qtyInput = document.getElementById('p-qty');
+      document.getElementById('qty-plus').addEventListener('click', () => {
+        let val = parseInt(qtyInput.value, 10) || 1;
+        qtyInput.value = ++val;
+        state.personal.copies = val;
+        updatePersonalTotal();
+      });
+
+      document.getElementById('qty-minus').addEventListener('click', () => {
+        let val = parseInt(qtyInput.value, 10) || 1;
+        if (val > 1) {
+          qtyInput.value = --val;
+          state.personal.copies = val;
+          updatePersonalTotal();
+        }
+      });
+
+      function updatePersonalTotal() {
+        const total = state.personal.planPrice * state.personal.copies;
+        document.getElementById('p-calc-desc').textContent = `${state.personal.planName} × ${state.personal.copies} ${state.personal.copies > 1 ? 'copies' : 'copy'}`;
+        document.getElementById('p-calc-total').textContent = `₹${total.toLocaleString('en-IN')}`;
+      }
+
+      // ─── Step 3: Institution Dynamic Students Logic ───
+      const studentsContainer = document.getElementById('students-container');
+      const addStudentBtn = document.getElementById('btn-add-student');
+      const unionPlanSelect = document.getElementById('union-plan');
+      let studentIdCounter = 1;
+
+      unionPlanSelect.addEventListener('change', (e) => {
+        state.institution.unionPlan = e.target.value;
+        state.institution.unionPrice = PLAN_RATES[e.target.value].price;
+        updateInstitutionTotal();
+      });
+
+      function renderStudents() {
+        studentsContainer.innerHTML = '';
+        state.institution.students.forEach((student, index) => {
+          const card = document.createElement('div');
+          card.className = 'am-student-card';
+          card.dataset.id = student.id;
+
+          card.innerHTML = `
+            <div class="am-student-card__top">
+              <span class="am-student-card__num">🎓 Student Member #${index + 1}</span>
+              ${state.institution.students.length > 1 ? `
+                <button type="button" class="am-remove-btn" data-remove="${student.id}">
+                  ✕ Remove
+                </button>
+              ` : ''}
+            </div>
+            <div class="am-student-grid">
+              <div class="am-field">
+                <label class="am-label">Full Name <span class="am-required">*</span></label>
+                <input type="text" class="am-input s-name" placeholder="Student name" value="${escapeHtml(student.name)}" required>
+              </div>
+              <div class="am-field">
+                <label class="am-label">Class / Dept <span class="am-required">*</span></label>
+                <input type="text" class="am-input s-class" placeholder="e.g. BA 2nd Year" value="${escapeHtml(student.classGrade)}" required>
+              </div>
+              <div class="am-field">
+                <label class="am-label">ID / Reg No <span class="am-required">*</span></label>
+                <input type="text" class="am-input s-reg" placeholder="Reg / Roll No" value="${escapeHtml(student.regNo)}" required>
+              </div>
+              <div class="am-field">
+                <label class="am-label">Selected Plan <span class="am-required">*</span></label>
+                <select class="am-select s-plan">
+                  <option value="annual" ${student.plan === 'annual' ? 'selected' : ''}>Annual (₹1,200)</option>
+                  <option value="halfyear" ${student.plan === 'halfyear' ? 'selected' : ''}>Half-Year (₹650)</option>
+                  <option value="monthly" ${student.plan === 'monthly' ? 'selected' : ''}>Monthly (₹120)</option>
+                </select>
+              </div>
+              <div class="am-field">
+                <label class="am-label">Phone <span class="am-optional">(opt)</span></label>
+                <input type="tel" class="am-input s-phone" placeholder="Mobile" value="${escapeHtml(student.phone)}">
+              </div>
+            </div>
+          `;
+
+          // Event Listeners for student card fields
+          card.querySelector('.s-name').addEventListener('input', (e) => {
+            student.name = e.target.value.trim();
+          });
+          card.querySelector('.s-class').addEventListener('input', (e) => {
+            student.classGrade = e.target.value.trim();
+          });
+          card.querySelector('.s-reg').addEventListener('input', (e) => {
+            student.regNo = e.target.value.trim();
+          });
+          card.querySelector('.s-phone').addEventListener('input', (e) => {
+            student.phone = e.target.value.trim();
+          });
+          card.querySelector('.s-plan').addEventListener('change', (e) => {
+            student.plan = e.target.value;
+            student.price = PLAN_RATES[e.target.value].price;
+            updateInstitutionTotal();
+          });
+
+          const removeBtn = card.querySelector('.am-remove-btn');
+          if (removeBtn) {
+            removeBtn.addEventListener('click', () => {
+              state.institution.students = state.institution.students.filter(s => s.id !== student.id);
+              renderStudents();
+              updateInstitutionTotal();
+            });
+          }
+
+          studentsContainer.appendChild(card);
+        });
+
+        document.getElementById('students-badge-count').textContent = `Students Added: ${state.institution.students.length}`;
+        updateInstitutionTotal();
+      }
+
+      addStudentBtn.addEventListener('click', () => {
+        studentIdCounter++;
+        state.institution.students.push({
+          id: studentIdCounter,
+          name: '',
+          institute: state.institution.name,
+          classGrade: '',
+          regNo: '',
+          phone: '',
+          plan: 'annual',
+          price: 1200
+        });
+        renderStudents();
+        updateInstitutionTotal();
+      });
+
+      document.getElementById('btn-set-all-annual').addEventListener('click', () => {
+        unionPlanSelect.value = 'annual';
+        state.institution.unionPlan = 'annual';
+        state.institution.unionPrice = 1200;
+        state.institution.students.forEach(s => {
+          s.plan = 'annual';
+          s.price = 1200;
+        });
+        renderStudents();
+      });
+
+      function updateInstitutionTotal() {
+        const studentSum = state.institution.students.reduce((acc, s) => acc + (s.price || 1200), 0);
+        const grandTotal = state.institution.unionPrice + studentSum;
+        const totalCopies = 1 + state.institution.students.length;
+
+        document.getElementById('inst-calc-desc').textContent = 
+          `1 Union Member + ${state.institution.students.length} Student${state.institution.students.length > 1 ? 's' : ''} = ${totalCopies} Copies Total`;
+        document.getElementById('inst-calc-total').textContent = `₹${grandTotal.toLocaleString('en-IN')}`;
+      }
+
+      // Step 3 Navigation
+      document.getElementById('btn-step-3-back').addEventListener('click', () => {
+        goToStep(2);
+      });
+
+      document.getElementById('btn-step-3-next').addEventListener('click', () => {
+        if (state.subscriberType === 'institution') {
+          // Validate student names
+          let valid = true;
+          state.institution.students.forEach((s, idx) => {
+            const card = studentsContainer.children[idx];
+            if (card) {
+              const nameInput = card.querySelector('.s-name');
+              const classInput = card.querySelector('.s-class');
+              const regInput = card.querySelector('.s-reg');
+
+              if (!s.name) { nameInput.classList.add('has-error'); valid = false; } else { nameInput.classList.remove('has-error'); }
+              if (!s.classGrade) { classInput.classList.add('has-error'); valid = false; } else { classInput.classList.remove('has-error'); }
+              if (!s.regNo) { regInput.classList.add('has-error'); valid = false; } else { regInput.classList.remove('has-error'); }
+            }
+          });
+
+          if (!valid) {
+            alert('Please fill in the required fields (Name, Class, and ID) for all added students.');
+            return;
+          }
+        }
+
+        populateReviewStep();
+        goToStep(4);
+      });
+
+      // ─── Step 4: Populate Review ───
+      function populateReviewStep() {
+        const contactGrid = document.getElementById('review-contact-grid');
+        const plansBody = document.getElementById('review-plans-body');
+
+        if (state.subscriberType === 'personal') {
+          contactGrid.innerHTML = `
+            <div class="am-review-item">
+              <label>Subscriber Name</label>
+              <p>${escapeHtml(state.personal.name)}</p>
+            </div>
+            <div class="am-review-item">
+              <label>Phone Number</label>
+              <p>${escapeHtml(state.personal.phone)}</p>
+            </div>
+            <div class="am-review-item">
+              <label>Email Address</label>
+              <p>${escapeHtml(state.personal.email || 'None provided')}</p>
+            </div>
+            <div class="am-review-item">
+              <label>Delivery Address</label>
+              <p>${escapeHtml(state.personal.address)}, ${escapeHtml(state.personal.city)} - ${escapeHtml(state.personal.pincode)}</p>
+            </div>
+          `;
+
+          const total = state.personal.planPrice * state.personal.copies;
+          plansBody.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--clr-border-light);">
+              <div>
+                <strong>${escapeHtml(state.personal.planName)}</strong>
+                <span style="font-size:12px; color:var(--clr-text-3); display:block;">Quantity: ${state.personal.copies} ${state.personal.copies > 1 ? 'copies' : 'copy'}</span>
+              </div>
+              <strong style="font-size:16px; color:var(--clr-accent);">₹${total.toLocaleString('en-IN')}</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding-top:14px;">
+              <span style="font-weight:700;">Grand Total Payable</span>
+              <strong style="font-size:20px; color:var(--clr-accent);">₹${total.toLocaleString('en-IN')}</strong>
+            </div>
+          `;
+          document.getElementById('submit-btn-text').textContent = `Submit & Pay ₹${total.toLocaleString('en-IN')}`;
+        } else {
+          // Institution
+          contactGrid.innerHTML = `
+            <div class="am-review-item">
+              <label>Institution Name</label>
+              <p>${escapeHtml(state.institution.name)}</p>
+            </div>
+            <div class="am-review-item">
+              <label>Coordinator / In-Charge</label>
+              <p>${escapeHtml(state.institution.coordinatorName)}</p>
+            </div>
+            <div class="am-review-item">
+              <label>Contact Phone</label>
+              <p>${escapeHtml(state.institution.phone)}</p>
+            </div>
+            <div class="am-review-item">
+              <label>Central Campus Address</label>
+              <p>${escapeHtml(state.institution.address)}, ${escapeHtml(state.institution.city)} - ${escapeHtml(state.institution.pincode)}</p>
+            </div>
+          `;
+
+          const studentSum = state.institution.students.reduce((acc, s) => acc + (s.price || 1200), 0);
+          const grandTotal = state.institution.unionPrice + studentSum;
+
+          let tableRows = `
+            <tr>
+              <td><strong>Union / Library Copy</strong></td>
+              <td>Coordinator / Office</td>
+              <td>—</td>
+              <td>${PLAN_RATES[state.institution.unionPlan].name}</td>
+              <td style="text-align:right;">₹${state.institution.unionPrice.toLocaleString('en-IN')}</td>
+            </tr>
+          `;
+
+          state.institution.students.forEach((s, idx) => {
+            tableRows += `
+              <tr>
+                <td><strong>${escapeHtml(s.name)}</strong></td>
+                <td>${escapeHtml(s.classGrade)}</td>
+                <td>${escapeHtml(s.regNo)}</td>
+                <td>${PLAN_RATES[s.plan].name}</td>
+                <td style="text-align:right;">₹${(s.price || 1200).toLocaleString('en-IN')}</td>
+              </tr>
+            `;
+          });
+
+          plansBody.innerHTML = `
+            <table class="am-review-table">
+              <thead>
+                <tr>
+                  <th>Recipient / Member</th>
+                  <th>Class / Dept</th>
+                  <th>ID / Reg</th>
+                  <th>Plan</th>
+                  <th style="text-align:right;">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${tableRows}
+              </tbody>
+            </table>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding-top:16px; margin-top:10px; border-top:1px solid var(--clr-border);">
+              <div>
+                <span style="font-weight:700; font-size:15px; display:block;">Total Batch Payable</span>
+                <span style="font-size:12px; color:var(--clr-text-3);">${1 + state.institution.students.length} Total copies dispatched together</span>
+              </div>
+              <strong style="font-size:22px; color:var(--clr-accent);">₹${grandTotal.toLocaleString('en-IN')}</strong>
+            </div>
+          `;
+          document.getElementById('submit-btn-text').textContent = `Submit Batch & Pay ₹${grandTotal.toLocaleString('en-IN')}`;
+        }
+      }
+
+      document.getElementById('edit-step-2').addEventListener('click', () => goToStep(2));
+      document.getElementById('edit-step-3').addEventListener('click', () => goToStep(3));
+      document.getElementById('btn-step-4-back').addEventListener('click', () => goToStep(3));
+
+      // Copy UPI
+      document.getElementById('btn-copy-upi').addEventListener('click', () => {
+        navigator.clipboard.writeText('arabicmagazine@okhdfcbank');
+        document.getElementById('btn-copy-upi').textContent = 'Copied!';
+        setTimeout(() => {
+          document.getElementById('btn-copy-upi').textContent = 'Copy';
+        }, 2000);
+      });
+
+      // ─── Form Submission ───
+      const form = document.getElementById('am-subscription-form');
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const payRefInput = document.getElementById('pay-ref');
+        const termsAgree = document.getElementById('terms-agree');
+        const termsError = document.getElementById('terms-error');
+
+        let valid = true;
+
+        if (!payRefInput.value.trim()) {
+          payRefInput.classList.add('has-error');
+          valid = false;
+        } else {
+          payRefInput.classList.remove('has-error');
+        }
+
+        if (!termsAgree.checked) {
+          termsError.style.display = 'block';
+          valid = false;
+        } else {
+          termsError.style.display = 'none';
+        }
+
+        if (!valid) return;
+
+        // Simulate Submission Processing
+        const submitBtn = document.getElementById('btn-submit-form');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span>Processing Application...</span>';
+
+        setTimeout(() => {
+          // Generate unique reference
+          const randomRef = 'SUB-' + Math.floor(100000 + Math.random() * 900000);
+          document.getElementById('success-ref-code').textContent = randomRef;
+
+          // Hide form & stepper, show success screen
+          form.style.display = 'none';
+          stepper.style.display = 'none';
+          document.getElementById('success-screen').classList.add('is-active');
+
+          // Scroll to top
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }, 900);
+      });
+
+      // Copy Ref
+      document.getElementById('btn-copy-ref').addEventListener('click', () => {
+        const ref = document.getElementById('success-ref-code').textContent;
+        navigator.clipboard.writeText(ref);
+        document.getElementById('btn-copy-ref').textContent = 'Copied!';
+        setTimeout(() => {
+          document.getElementById('btn-copy-ref').textContent = 'Copy';
+        }, 2000);
+      });
+
+      // Helper
+      function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      // Initial render
+      renderStudents();
+    })();
+  </script>
+</body>
+</html>

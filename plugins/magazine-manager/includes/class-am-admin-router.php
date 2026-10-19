@@ -1,0 +1,305 @@
+<?php
+/**
+ * Custom Admin Dashboard Router & Request Controller
+ *
+ * Handles routing for /magazine-admin/ outside standard wp-admin.
+ *
+ * @package MagazineManager
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+class AM_Admin_Router {
+
+    public static function init() {
+        add_action( 'init', [ __CLASS__, 'add_rewrite_rules' ] );
+        add_filter( 'query_vars', [ __CLASS__, 'add_query_vars' ] );
+        add_action( 'template_redirect', [ __CLASS__, 'handle_request' ] );
+        add_action( 'admin_menu', [ __CLASS__, 'register_wp_admin_menu' ] );
+    }
+
+    /**
+     * Add rewrite rules for /magazine-admin/
+     */
+    public static function add_rewrite_rules() {
+        add_rewrite_rule(
+            '^magazine-admin(?:/([^/]+))?/?$',
+            'index.php?magazine_admin=1&admin_page=$matches[1]',
+            'top'
+        );
+    }
+
+    /**
+     * Whitelist query variables.
+     */
+    public static function add_query_vars( $vars ) {
+        $vars[] = 'magazine_admin';
+        $vars[] = 'admin_page';
+        return $vars;
+    }
+
+    /**
+     * Register convenience link in standard /wp-admin/
+     */
+    public static function register_wp_admin_menu() {
+        add_menu_page(
+            __( 'Magazine Manager', 'magazine-manager' ),
+            __( 'Magazine Manager', 'magazine-manager' ),
+            'read',
+            'am-redirect-dashboard',
+            function () {
+                wp_redirect( home_url( '/magazine-admin/' ) );
+                exit;
+            },
+            'dashicons-book-alt',
+            3
+        );
+
+        // Access settings for Technical Administrators
+        add_submenu_page(
+            'am-redirect-dashboard',
+            __( 'Access Settings', 'magazine-manager' ),
+            __( 'Access Settings', 'magazine-manager' ),
+            'manage_options',
+            'am-access-settings',
+            [ __CLASS__, 'render_access_settings' ]
+        );
+    }
+
+    /**
+     * Settings page for Technical Administrator in /wp-admin/
+     */
+    public static function render_access_settings() {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( esc_html__( 'Unauthorized', 'magazine-manager' ) );
+        }
+        ?>
+        <div class="wrap">
+            <h1><?php esc_html_e( 'Magazine Access & Roles Settings', 'magazine-manager' ); ?></h1>
+            <p><?php esc_html_e( 'The Magazine Manager system provides dedicated staff roles with least-privilege security.', 'magazine-manager' ); ?></p>
+            <table class="widefat fixed striped" style="max-width:800px;margin-top:20px;">
+                <thead>
+                    <tr>
+                        <th><strong>Role</strong></th>
+                        <th><strong>Allowed Sections</strong></th>
+                        <th><strong>Capabilities</strong></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Magazine Manager</strong></td>
+                        <td>All daily operations (Dashboard, Subscriptions, Payments, Issues, Events, Articles, Inbox)</td>
+                        <td><code>am_access_dashboard</code>, <code>am_manage_subscriptions</code>, <code>am_verify_payments</code>, <code>am_manage_issues</code>, <code>am_manage_content</code>, <code>am_review_inbox</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Subscription Manager</strong></td>
+                        <td>Subscriptions, Institutes, Contracts, Applications</td>
+                        <td><code>am_access_dashboard</code>, <code>am_manage_subscriptions</code>, <code>am_manage_institutes</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Payment Manager</strong></td>
+                        <td>Payments, Verification, Balances, Financial Ledger</td>
+                        <td><code>am_access_dashboard</code>, <code>am_verify_payments</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Magazine Editor</strong></td>
+                        <td>Content, Issues, Events, Updates, Article Inbox</td>
+                        <td><code>am_access_dashboard</code>, <code>am_manage_issues</code>, <code>am_manage_content</code>, <code>am_review_inbox</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Article Reviewer</strong></td>
+                        <td>Assigned Inbox submissions and internal notes only</td>
+                        <td><code>am_access_dashboard</code>, <code>am_review_inbox</code></td>
+                    </tr>
+                </tbody>
+            </table>
+            <p style="margin-top:20px;">
+                <a href="<?php echo esc_url( home_url( '/magazine-admin/' ) ); ?>" class="button button-primary button-large" target="_blank">
+                    <?php esc_html_e( 'Open Custom Admin Dashboard (/magazine-admin/) &rarr;', 'magazine-manager' ); ?>
+                </a>
+            </p>
+        </div>
+        <?php
+    }
+
+    /**
+     * Main request controller for /magazine-admin/
+     */
+    public static function handle_request() {
+        if ( ! get_query_var( 'magazine_admin' ) ) {
+            // Also check direct REQUEST_URI in case rewrite rules need flush
+            $uri = trim( parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ), '/' );
+            if ( $uri !== 'magazine-admin' && strpos( $uri, 'magazine-admin/' ) !== 0 ) {
+                return;
+            }
+        }
+
+        // 1. Authentication check
+        if ( ! is_user_logged_in() ) {
+            auth_redirect();
+            exit;
+        }
+
+        // 2. Capability check
+        AM_Roles::check( 'am_access_dashboard', true );
+
+        // 3. Determine active tab
+        $tab = get_query_var( 'admin_page' );
+        if ( ! $tab && isset( $_GET['tab'] ) ) {
+            $tab = sanitize_key( $_GET['tab'] );
+        }
+        $valid_tabs = [ 'dashboard', 'subscriptions', 'payments', 'issues', 'events-updates', 'content', 'inbox' ];
+        if ( ! in_array( $tab, $valid_tabs, true ) ) {
+            $tab = 'dashboard';
+        }
+
+        // 4. Handle POST actions if submitted
+        self::handle_actions();
+
+        // 5. Render custom dashboard view
+        self::render_view( $tab );
+        exit;
+    }
+
+    /**
+     * Handle state-changing POST actions with server-side validation.
+     */
+    private static function handle_actions() {
+        if ( $_SERVER['REQUEST_METHOD'] !== 'POST' || empty( $_POST['am_admin_action'] ) ) {
+            return;
+        }
+
+        $action = sanitize_text_field( wp_unslash( $_POST['am_admin_action'] ) );
+        check_admin_referer( 'am_admin_action_nonce', 'am_nonce' );
+
+        $redirect_to = wp_get_referer() ?: home_url( '/magazine-admin/' );
+
+        // ── Subscription actions ──
+        if ( $action === 'create_subscriber' ) {
+            AM_Roles::check( 'am_manage_subscriptions' );
+            $result = AM_Subscriptions::create( $_POST );
+            if ( is_wp_error( $result ) ) {
+                $err_msg = urlencode( $result->get_error_message() );
+                wp_safe_redirect( add_query_arg( [ 'msg' => 'sub_create_error', 'err' => $err_msg ], $redirect_to ) );
+            } else {
+                wp_safe_redirect( add_query_arg( 'msg', 'sub_created', $redirect_to ) );
+            }
+            exit;
+        }
+
+        if ( $action === 'update_subscription_status' ) {
+            AM_Roles::check( 'am_manage_subscriptions' );
+            $sub_id = absint( $_POST['sub_id'] ?? 0 );
+            $status = sanitize_text_field( wp_unslash( $_POST['status'] ?? '' ) );
+            if ( $sub_id && $status ) {
+                AM_Subscriptions::update_status( $sub_id, $status );
+            }
+            wp_safe_redirect( add_query_arg( 'msg', 'sub_updated', $redirect_to ) );
+            exit;
+        }
+
+        // ── Payment record ──
+        if ( $action === 'record_payment' ) {
+            AM_Roles::check( 'am_verify_payments' );
+            $pay_id = AM_Payments::record_payment( [
+                'subscription_id'       => absint( $_POST['subscription_id'] ?? 0 ),
+                'amount'                => (float) ( $_POST['amount'] ?? 0 ),
+                'payment_method'        => sanitize_text_field( $_POST['payment_method'] ?? 'UPI' ),
+                'transaction_reference' => sanitize_text_field( $_POST['transaction_reference'] ?? '' ),
+                'status'                => sanitize_text_field( $_POST['status'] ?? 'pending' ),
+                'paid_at'               => sanitize_text_field( $_POST['paid_at'] ?? current_time( 'mysql' ) ),
+                'notes'                 => sanitize_textarea_field( $_POST['notes'] ?? '' ),
+            ] );
+            wp_safe_redirect( add_query_arg( 'msg', 'payment_recorded', $redirect_to ) );
+            exit;
+        }
+
+        // ── Payment verify ──
+        if ( $action === 'verify_payment' ) {
+            AM_Roles::check( 'am_verify_payments' );
+            $pay_id = absint( $_POST['payment_id'] ?? 0 );
+            $notes  = sanitize_textarea_field( $_POST['verification_notes'] ?? '' );
+            if ( $pay_id ) {
+                AM_Payments::verify( $pay_id, get_current_user_id(), $notes );
+            }
+            wp_safe_redirect( add_query_arg( 'msg', 'payment_verified', $redirect_to ) );
+            exit;
+        }
+
+        // ── Payment reject ──
+        if ( $action === 'reject_payment' ) {
+            AM_Roles::check( 'am_verify_payments' );
+            $pay_id = absint( $_POST['payment_id'] ?? 0 );
+            $reason = sanitize_textarea_field( $_POST['rejection_reason'] ?? '' );
+            if ( $pay_id ) {
+                AM_Payments::reject( $pay_id, get_current_user_id(), $reason );
+            }
+            wp_safe_redirect( add_query_arg( 'msg', 'payment_rejected', $redirect_to ) );
+            exit;
+        }
+
+        // ── Save Issue ──
+        if ( $action === 'save_issue' ) {
+            AM_Roles::check( 'am_manage_issues' );
+            $issue_id = absint( $_POST['issue_id'] ?? 0 );
+            AM_Issues::save( [
+                'issue_number'          => sanitize_text_field( $_POST['issue_number'] ?? '' ),
+                'title'                 => sanitize_text_field( $_POST['title'] ?? '' ),
+                'publication_date'      => sanitize_text_field( $_POST['publication_date'] ?? current_time( 'Y-m-d' ) ),
+                'cover_image_id'        => absint( $_POST['cover_image_id'] ?? 0 ),
+                'pdf_file'              => sanitize_text_field( $_POST['pdf_file'] ?? '' ),
+                'summary'               => sanitize_textarea_field( $_POST['summary'] ?? '' ),
+                'status'                => sanitize_text_field( $_POST['status'] ?? 'draft' ),
+                'digital_access_policy' => sanitize_text_field( $_POST['digital_access_policy'] ?? 'restricted' ),
+            ], $issue_id );
+            wp_safe_redirect( add_query_arg( 'msg', 'issue_saved', $redirect_to ) );
+            exit;
+        }
+
+        // ── Allocate Issue ──
+        if ( $action === 'allocate_issue' ) {
+            AM_Roles::check( 'am_manage_issues' );
+            $issue_id = absint( $_POST['issue_id'] ?? 0 );
+            $count = AM_Issues::allocate( $issue_id );
+            wp_safe_redirect( add_query_arg( [ 'msg' => 'issue_allocated', 'allocated' => $count ], $redirect_to ) );
+            exit;
+        }
+
+        // ── Inbox review & draft conversion ──
+        if ( $action === 'inbox_decision' ) {
+            AM_Roles::check( 'am_review_inbox' );
+            $submission_id = absint( $_POST['submission_id'] ?? 0 );
+            $decision      = sanitize_text_field( $_POST['decision'] ?? '' );
+            $notes         = sanitize_textarea_field( $_POST['notes'] ?? '' );
+
+            if ( $decision === 'Accepted' && ! empty( $_POST['convert_to_draft'] ) ) {
+                AM_Inbox::convert_to_draft( $submission_id, get_current_user_id() );
+                wp_safe_redirect( add_query_arg( 'msg', 'article_converted', $redirect_to ) );
+                exit;
+            } else {
+                AM_Inbox::update_decision( $submission_id, $decision, $notes, get_current_user_id() );
+                wp_safe_redirect( add_query_arg( 'msg', 'inbox_updated', $redirect_to ) );
+                exit;
+            }
+        }
+    }
+
+    /**
+     * Render the admin view.
+     */
+    private static function render_view( $tab ) {
+        $view_dir = AM_PLUGIN_DIR . 'admin/views/';
+        include $view_dir . 'layout-header.php';
+        
+        $tab_file = $view_dir . $tab . '.php';
+        if ( file_exists( $tab_file ) ) {
+            include $tab_file;
+        } else {
+            include $view_dir . 'dashboard.php';
+        }
+
+        include $view_dir . 'layout-footer.php';
+    }
+}

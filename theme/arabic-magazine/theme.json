@@ -1,0 +1,87 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/theme.json",
+  "version": 2,
+  "settings": {
+    "color": {
+      "palette": [
+        {
+          "slug": "am-text",
+          "color": "#1a1917",
+          "name": "Text"
+        },
+        {
+          "slug": "am-text-muted",
+          "color": "#7a7774",
+          "name": "Text Muted"
+        },
+        {
+          "slug": "am-surface",
+          "color": "#ffffff",
+          "name": "Surface"
+        },
+        {
+          "slug": "am-bg",
+          "color": "#fafaf9",
+          "name": "Background"
+        },
+        {
+          "slug": "am-accent",
+          "color": "#b5622e",
+          "name": "Accent"
+        },
+        {
+          "slug": "am-accent-light",
+          "color": "#f7ece4",
+          "name": "Accent Light"
+        },
+        {
+          "slug": "am-accent-dark",
+          "color": "#8c4a22",
+          "name": "Accent Dark"
+        }
+      ]
+    },
+    "typography": {
+      "fontFamilies": [
+        {
+          "name": "Noto Naskh Arabic",
+          "slug": "arabic",
+          "fontFamily": "'Noto Naskh Arabic', 'Amiri', serif"
+        },
+        {
+          "name": "Inter",
+          "slug": "ui",
+          "fontFamily": "'Inter', system-ui, sans-serif"
+        }
+      ]
+    },
+    "spacing": {
+      "spacingScale": {
+        "steps": 7,
+        "mediumStep": 1,
+        "unit": "rem",
+        "increment": 0.25,
+        "operator": "+",
+        "type": "linear"
+      }
+    },
+    "layout": {
+      "contentSize": "780px",
+      "wideSize": "1200px"
+    },
+    "border": {
+      "radius": true
+    }
+  },
+  "styles": {
+    "color": {
+      "background": "#fafaf9",
+      "text": "#1a1917"
+    },
+    "typography": {
+      "fontFamily": "var(--font-arabic)",
+      "fontSize": "1rem",
+      "lineHeight": "1.7"
+    }
+  }
+}

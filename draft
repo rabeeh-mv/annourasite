@@ -1,0 +1,32 @@
+subscription form structure and designs.
+first page :
+Subscriber Type select option.
+ Personal | Institution
+
+next button
+
+second page:
+if Personal :
+Your Details
+Full name *
+
+Phone number *
+Email address (optional)
+Address
+
+if Institution:
+ Institution Information
+Institution name
+Contract number
+Address
+
+third page:
+if personal show all detials and the number of coppy.
+
+if institution 
+add student
+
+
+
+
+

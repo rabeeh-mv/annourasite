@@ -1,0 +1,542 @@
+<?php
+/**
+ * Form Handlers & Public Routing
+ *
+ * Handles:
+ * 1. Subscription application submissions (am_subscription_apply)
+ * 2. External article submissions with secure file upload (am_article_submit)
+ * 3. AJAX live search suggestions (am_quick_search)
+ * 4. Automatic page template routing for seamless URL loading
+ * 5. Standalone fallback functions for plans and notices
+ *
+ * @package ArabicMagazine
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// 1. Standalone fallback functions for theme templates
+// ═════════════════════════════════════════════════════════════════════════════
+
+if ( ! function_exists( 'am_get_active_plans' ) ) {
+    /**
+     * Active subscription plans definition (queries plugin table if present, else fallback).
+     *
+     * @return array
+     */
+    function am_get_active_plans() {
+        global $wpdb;
+        $table = $wpdb->prefix . 'am_subscription_plans';
+
+        // Check if custom table exists
+        $table_exists = $wpdb->get_var( $wpdb->prepare( "SHOW TABLES LIKE %s", $table ) );
+        if ( $table_exists === $table ) {
+            $results = $wpdb->get_results( "SELECT * FROM $table WHERE is_active = 1 ORDER BY price DESC" );
+            if ( ! empty( $results ) ) {
+                $plans = [];
+                foreach ( $results as $row ) {
+                    $plans[ $row->slug ] = [
+                        'id'          => $row->slug,
+                        'db_id'       => $row->id,
+                        'name'        => $row->name,
+                        'period'      => $row->duration_months . ' months',
+                        'price'       => (float) $row->price,
+                        'issues'      => (int) $row->issues_included,
+                        'featured'    => ( $row->slug === 'annual' ),
+                        'description' => $row->description,
+                        'features'    => [
+                            $row->issues_included . ' issues included',
+                            'Physical delivery included',
+                            'All subscriber types eligible',
+                        ],
+                    ];
+                }
+                return $plans;
+            }
+        }
+
+        return [
+            'annual' => [
+                'id'          => 'annual',
+                'name'        => 'Annual',
+                'period'      => '12 months',
+                'price'       => get_option( 'am_plan_price_annual', 1200 ),
+                'issues'      => 6,
+                'featured'    => true,
+                'description' => 'Full annual subscription with all printed issues and digital access.',
+                'features'    => [
+                    '6 issues delivered to your door',
+                    'Complete access to digital archives',
+                    'Special annual supplements',
+                    'Complimentary priority delivery',
+                ],
+            ],
+            'halfyear' => [
+                'id'          => 'halfyear',
+                'name'        => 'Half-Year',
+                'period'      => '6 months',
+                'price'       => get_option( 'am_plan_price_halfyear', 650 ),
+                'issues'      => 3,
+                'featured'    => false,
+                'description' => 'Half-year subscription covering 3 consecutive magazine issues.',
+                'features'    => [
+                    '3 consecutive printed issues',
+                    'Digital archive access',
+                    'Physical delivery included',
+                ],
+            ],
+            'monthly' => [
+                'id'          => 'monthly',
+                'name'        => 'Monthly',
+                'period'      => '1 month',
+                'price'       => get_option( 'am_plan_price_monthly', 120 ),
+                'issues'      => 1,
+                'featured'    => false,
+                'description' => 'Single issue trial or monthly continuous reader plan.',
+                'features'    => [
+                    '1 issue delivered',
+                    'Standard physical delivery',
+                    'All subscriber types eligible',
+                ],
+            ],
+        ];
+    }
+}
+
+if ( ! function_exists( 'am_subscription_notices' ) ) {
+    /**
+     * Displays transient notices or URL-based messages on forms.
+     */
+    function am_subscription_notices() {
+        if ( isset( $_GET['am_error'] ) ) {
+            $msg = sanitize_text_field( wp_unslash( $_GET['am_error'] ) );
+            echo '<div class="am-alert am-alert--error" role="alert" style="margin-bottom:var(--sp-6);padding:var(--sp-4);background:#fef2f2;border:1px solid #fecaca;border-radius:var(--radius);color:#dc2626;">' . esc_html( $msg ) . '</div>';
+        }
+    }
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// 2. Subscription application handler
+// ═════════════════════════════════════════════════════════════════════════════
+
+function am_handle_subscription_apply() {
+    // 1. Verify nonce
+    if ( ! isset( $_POST['am_sub_nonce'] ) || ! wp_verify_nonce( $_POST['am_sub_nonce'], 'am_subscription_apply' ) ) {
+        wp_die( esc_html__( 'Security check failed. Please refresh the page and try again.', 'arabic-magazine' ), 403 );
+    }
+
+    // 2. Check honeypot (spam bot trap)
+    if ( ! empty( $_POST['am_hp'] ) ) {
+        // Silently redirect bot to home
+        wp_safe_redirect( home_url( '/' ) );
+        exit;
+    }
+
+    $redirect_base = ! empty( $_POST['redirect_to'] ) ? esc_url_raw( $_POST['redirect_to'] ) : home_url( '/subscriptions/' );
+
+    // 3. Sanitize inputs
+    $subscriber_type    = isset( $_POST['subscriber_type'] ) && in_array( $_POST['subscriber_type'], [ 'personal', 'institution' ], true ) ? sanitize_text_field( wp_unslash( $_POST['subscriber_type'] ) ) : 'personal';
+    $applicant_name     = isset( $_POST['applicant_name'] ) ? sanitize_text_field( wp_unslash( $_POST['applicant_name'] ) ) : '';
+    $phone              = isset( $_POST['phone'] ) ? sanitize_text_field( wp_unslash( $_POST['phone'] ) ) : '';
+    $email              = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
+    
+    // Address components
+    $street_address     = isset( $_POST['street_address'] ) ? sanitize_textarea_field( wp_unslash( $_POST['street_address'] ) ) : '';
+    $city               = isset( $_POST['city'] ) ? sanitize_text_field( wp_unslash( $_POST['city'] ) ) : '';
+    $pincode            = isset( $_POST['pincode'] ) ? sanitize_text_field( wp_unslash( $_POST['pincode'] ) ) : '';
+    $raw_address        = isset( $_POST['subscriber_address'] ) ? sanitize_textarea_field( wp_unslash( $_POST['subscriber_address'] ) ) : '';
+    
+    // Build combined delivery address
+    $full_address = $street_address;
+    if ( $city ) $full_address .= ( $full_address ? ', ' : '' ) . $city;
+    if ( $pincode ) $full_address .= ( $full_address ? ' - ' : '' ) . $pincode;
+    if ( ! $full_address && $raw_address ) $full_address = $raw_address;
+
+    $institution_name   = isset( $_POST['institution_name'] ) ? sanitize_text_field( wp_unslash( $_POST['institution_name'] ) ) : '';
+    $coordinator_name   = isset( $_POST['coordinator_name'] ) ? sanitize_text_field( wp_unslash( $_POST['coordinator_name'] ) ) : '';
+    $payment_ref        = isset( $_POST['payment_reference'] ) ? sanitize_text_field( wp_unslash( $_POST['payment_reference'] ) ) : '';
+    $plan_slug          = isset( $_POST['plan_id'] ) ? sanitize_text_field( wp_unslash( $_POST['plan_id'] ) ) : ( isset( $_POST['plan_slug'] ) ? sanitize_text_field( wp_unslash( $_POST['plan_slug'] ) ) : 'annual' );
+    $copy_quantity      = isset( $_POST['copy_quantity'] ) ? max( 1, absint( $_POST['copy_quantity'] ) ) : 1;
+    $agreed_amount      = isset( $_POST['agreed_amount'] ) ? (float) $_POST['agreed_amount'] : 0.00;
+    $accept_terms       = ! empty( $_POST['accept_terms'] );
+
+    // Parse students data if institution
+    $students_data = [];
+    if ( $subscriber_type === 'institution' && ! empty( $_POST['students_json'] ) ) {
+        $decoded = json_decode( wp_unslash( $_POST['students_json'] ), true );
+        if ( is_array( $decoded ) ) {
+            foreach ( $decoded as $st ) {
+                $students_data[] = [
+                    'name'        => sanitize_text_field( $st['name'] ?? '' ),
+                    'class_grade' => sanitize_text_field( $st['classGrade'] ?? ( $st['class'] ?? '' ) ),
+                    'reg_no'      => sanitize_text_field( $st['regNo'] ?? ( $st['reg_no'] ?? '' ) ),
+                    'phone'       => sanitize_text_field( $st['phone'] ?? '' ),
+                    'plan'        => sanitize_text_field( $st['plan'] ?? 'annual' ),
+                    'price'       => (float) ( $st['price'] ?? 1200 ),
+                ];
+            }
+        }
+    }
+
+    // Determine applicant name for institution
+    if ( $subscriber_type === 'institution' ) {
+        if ( empty( $applicant_name ) ) {
+            $applicant_name = $institution_name . ( $coordinator_name ? ' (Attn: ' . $coordinator_name . ')' : '' );
+        }
+        $copy_quantity = 1 + count( $students_data ); // 1 union copy + student copies
+    }
+
+    // 4. Validate mandatory fields
+    if ( empty( $applicant_name ) || empty( $phone ) || empty( $full_address ) || ! $accept_terms ) {
+        $error_url = add_query_arg( 'am_error', urlencode( 'Please complete all required fields and accept the terms.' ), $redirect_base );
+        wp_safe_redirect( $error_url );
+        exit;
+    }
+
+    // 5. Generate unique reference code
+    $ref = 'SUB-' . strtoupper( wp_generate_password( 7, false, false ) );
+
+    // 6. Save submission record
+    $application_record = [
+        'ref'                => $ref,
+        'subscriber_type'    => $subscriber_type,
+        'applicant_name'     => $applicant_name,
+        'institution_name'   => $institution_name,
+        'coordinator_name'   => $coordinator_name,
+        'phone'              => $phone,
+        'email'              => $email,
+        'plan'               => $plan_slug,
+        'copy_quantity'      => $copy_quantity,
+        'agreed_amount'      => $agreed_amount,
+        'subscriber_address' => $full_address,
+        'delivery_address'   => $full_address,
+        'students'           => $students_data,
+        'payment_reference'  => $payment_ref,
+        'status'             => 'Pending Review',
+        'created_at'         => current_time( 'mysql' ),
+        'ip'                 => sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ?? '' ) ),
+    ];
+
+    // If Magazine Manager plugin is active, save directly into custom database tables
+    if ( class_exists( 'AM_Subscriptions' ) ) {
+        $sub_id = AM_Subscriptions::create( [
+            'subscriber_code'    => $ref,
+            'application_source' => 'public_form',
+            'subscriber_type'    => $subscriber_type,
+            'name'               => $applicant_name,
+            'phone'              => $phone,
+            'email'              => $email,
+            'student_identifier' => $coordinator_name ?: $institution_name,
+            'plan_slug'          => $plan_slug,
+            'copies_count'       => $copy_quantity,
+            'agreed_amount'      => $agreed_amount,
+            'subscriber_address' => $full_address,
+            'delivery_address'   => $full_address,
+            'status'             => 'Pending Review',
+            'record_payment'     => ! empty( $payment_ref ) ? 1 : 0,
+            'payment_amount'     => $agreed_amount,
+            'payment_reference'  => $payment_ref,
+            'payment_method'     => 'UPI',
+            'payment_verification' => 'pending',
+        ] );
+
+        // If students exist, record notes/meta for admin fulfillment
+        if ( ! is_wp_error( $sub_id ) && ! empty( $students_data ) ) {
+            global $wpdb;
+            $notes = "Institutional Batch (" . count( $students_data ) . " students + 1 Union copy):\n";
+            $notes .= "Coordinator: " . $coordinator_name . " (" . $phone . ")\n";
+            foreach ( $students_data as $i => $st ) {
+                $notes .= ($i + 1) . ". " . $st['name'] . " | " . $st['class_grade'] . " | ID: " . $st['reg_no'] . " | Plan: " . $st['plan'] . "\n";
+            }
+            $wpdb->update(
+                $wpdb->prefix . 'am_subscriptions',
+                [ 'delivery_address' => $full_address . "\n\n" . $notes ],
+                [ 'id' => $sub_id ]
+            );
+        }
+    }
+
+    $all_subscriptions = get_option( 'am_pending_subscriptions', [] );
+    if ( ! is_array( $all_subscriptions ) ) {
+        $all_subscriptions = [];
+    }
+    $all_subscriptions[ $ref ] = $application_record;
+    update_option( 'am_pending_subscriptions', $all_subscriptions, false );
+
+    // 7. Notification email to site administrator
+    $admin_email = get_option( 'admin_email' );
+    if ( is_email( $admin_email ) ) {
+        $subject = sprintf( '[%s] New %s Subscription Application #%s', get_bloginfo( 'name' ), ucfirst( $subscriber_type ), $ref );
+        $body    = "A new subscription application has been submitted on the website:\n\n"
+                 . "Reference: {$ref}\n"
+                 . "Applicant / Institution: {$applicant_name}\n"
+                 . "Subscriber Type: " . ucfirst( $subscriber_type ) . "\n"
+                 . "Phone: {$phone}\n"
+                 . "Email: {$email}\n"
+                 . "Total Copies: {$copy_quantity}\n"
+                 . "Total Amount: INR {$agreed_amount}\n"
+                 . "Payment UTR / Ref: {$payment_ref}\n"
+                 . "Delivery Address: {$full_address}\n"
+                 . ( ! empty( $students_data ) ? "\nStudents Included (" . count( $students_data ) . "):\n" . wp_json_encode( $students_data, JSON_PRETTY_PRINT ) . "\n" : "" )
+                 . "\nDate: " . current_time( 'mysql' ) . "\n"
+                 . "Status: Pending Review\n";
+        wp_mail( $admin_email, $subject, $body );
+    }
+
+    // 8. Redirect back with confirmation ref
+    $success_url = add_query_arg( [ 'ref' => $ref ], $redirect_base );
+    wp_safe_redirect( $success_url );
+    exit;
+}
+add_action( 'admin_post_nopriv_am_subscription_apply', 'am_handle_subscription_apply' );
+add_action( 'admin_post_am_subscription_apply',        'am_handle_subscription_apply' );
+
+// ═════════════════════════════════════════════════════════════════════════════
+// 3. Article submission handler (with secure file upload)
+// ═════════════════════════════════════════════════════════════════════════════
+
+function am_handle_article_submit() {
+    // 1. Verify nonce
+    if ( ! isset( $_POST['am_article_nonce'] ) || ! wp_verify_nonce( $_POST['am_article_nonce'], 'am_article_submit' ) ) {
+        wp_die( esc_html__( 'Security check failed. Please refresh the page and try again.', 'arabic-magazine' ), 403 );
+    }
+
+    // 2. Check honeypot
+    if ( ! empty( $_POST['am_hp'] ) ) {
+        wp_safe_redirect( home_url( '/' ) );
+        exit;
+    }
+
+    $redirect_base = ! empty( $_POST['redirect_to'] ) ? esc_url_raw( $_POST['redirect_to'] ) : home_url( '/submit-article/' );
+
+    // 3. Sanitize inputs
+    $author_name     = isset( $_POST['author_name'] ) ? sanitize_text_field( wp_unslash( $_POST['author_name'] ) ) : '';
+    $author_email    = isset( $_POST['author_email'] ) ? sanitize_email( wp_unslash( $_POST['author_email'] ) ) : '';
+    $author_phone    = isset( $_POST['author_phone'] ) ? sanitize_text_field( wp_unslash( $_POST['author_phone'] ) ) : '';
+    $article_title   = isset( $_POST['article_title'] ) ? sanitize_text_field( wp_unslash( $_POST['article_title'] ) ) : '';
+    $article_cat     = isset( $_POST['article_category'] ) ? absint( $_POST['article_category'] ) : 0;
+    $article_summary = isset( $_POST['article_summary'] ) ? sanitize_textarea_field( wp_unslash( $_POST['article_summary'] ) ) : '';
+    $consent_contact = ! empty( $_POST['consent_contact'] );
+    $consent_publish = ! empty( $_POST['consent_publish'] );
+
+    // 4. Validation
+    if ( empty( $author_name ) || empty( $author_email ) || empty( $article_title ) || empty( $article_summary ) || ! $consent_contact || ! $consent_publish ) {
+        $error_url = add_query_arg( 'am_error', urlencode( 'Please fill in all required fields and accept the editorial terms.' ), $redirect_base );
+        wp_safe_redirect( $error_url );
+        exit;
+    }
+
+    // 5. Handle File Upload
+    $uploaded_file_data = [];
+    if ( isset( $_FILES['article_file'] ) && ! empty( $_FILES['article_file']['name'] ) ) {
+        $file = $_FILES['article_file'];
+
+        // Check upload error
+        if ( $file['error'] !== UPLOAD_ERR_OK ) {
+            $error_url = add_query_arg( 'am_error', urlencode( 'Error uploading file. Please try again.' ), $redirect_base );
+            wp_safe_redirect( $error_url );
+            exit;
+        }
+
+        // Validate file size (max 10MB)
+        $max_size = 10 * 1024 * 1024;
+        if ( $file['size'] > $max_size ) {
+            $error_url = add_query_arg( 'am_error', urlencode( 'File exceeds the 10 MB limit. Please compress or choose a smaller file.' ), $redirect_base );
+            wp_safe_redirect( $error_url );
+            exit;
+        }
+
+        // Validate extension
+        $file_info = pathinfo( $file['name'] );
+        $ext       = strtolower( $file_info['extension'] ?? '' );
+        $allowed   = [ 'pdf', 'doc', 'docx' ];
+
+        if ( ! in_array( $ext, $allowed, true ) ) {
+            $error_url = add_query_arg( 'am_error', urlencode( 'Only PDF, DOC, and DOCX files are permitted.' ), $redirect_base );
+            wp_safe_redirect( $error_url );
+            exit;
+        }
+
+        // Create secure upload directory
+        $wp_upload_dir = wp_upload_dir();
+        $target_dir    = $wp_upload_dir['basedir'] . '/am-submissions';
+
+        if ( ! file_exists( $target_dir ) ) {
+            wp_mkdir_p( $target_dir );
+            // Protect directory with .htaccess
+            $htaccess_file = $target_dir . '/.htaccess';
+            if ( ! file_exists( $htaccess_file ) ) {
+                file_put_contents( $htaccess_file, "Options -Indexes\n<Files *.php>\nDeny from all\n</Files>\n" );
+            }
+        }
+
+        // Generate unique, non-guessable stored filename
+        $safe_filename = 'submission-' . wp_generate_password( 12, false, false ) . '.' . $ext;
+        $target_path   = $target_dir . '/' . $safe_filename;
+
+        if ( move_uploaded_file( $file['tmp_name'], $target_path ) ) {
+            $uploaded_file_data = [
+                'original_name' => sanitize_file_name( $file['name'] ),
+                'stored_file'   => $safe_filename,
+                'file_path'     => $target_path,
+                'file_size'     => $file['size'],
+                'mime_type'     => $file['type'],
+            ];
+        } else {
+            $error_url = add_query_arg( 'am_error', urlencode( 'Could not save the uploaded document on the server.' ), $redirect_base );
+            wp_safe_redirect( $error_url );
+            exit;
+        }
+    } else {
+        $error_url = add_query_arg( 'am_error', urlencode( 'Please select an article document (PDF, DOC, or DOCX) to upload.' ), $redirect_base );
+        wp_safe_redirect( $error_url );
+        exit;
+    }
+
+    // 6. Generate unique submission reference
+    $ref = 'ART-' . strtoupper( wp_generate_password( 7, false, false ) );
+
+    // 7. Store submission record
+    $article_record = [
+        'ref'             => $ref,
+        'author_name'     => $author_name,
+        'author_email'    => $author_email,
+        'author_phone'    => $author_phone,
+        'article_title'   => $article_title,
+        'category_id'     => $article_cat,
+        'summary'         => $article_summary,
+        'file'            => $uploaded_file_data,
+        'status'          => 'Received', // Received, Under Review, Revision Requested, Accepted, Rejected
+        'created_at'      => current_time( 'mysql' ),
+        'ip'              => sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ?? '' ) ),
+    ];
+
+    $all_submissions = get_option( 'am_submitted_articles', [] );
+    if ( ! is_array( $all_submissions ) ) {
+        $all_submissions = [];
+    }
+    $all_submissions[ $ref ] = $article_record;
+    update_option( 'am_submitted_articles', $all_submissions, false );
+
+    // 8. Send notification email to editorial team
+    $admin_email = get_option( 'admin_email' );
+    if ( is_email( $admin_email ) ) {
+        $subject = sprintf( '[%s] New Article Submission #%s: %s', get_bloginfo( 'name' ), $ref, $article_title );
+        $body    = "A new article has been submitted for editorial review:\n\n"
+                 . "Reference: {$ref}\n"
+                 . "Title: {$article_title}\n"
+                 . "Author: {$author_name} ({$author_email})\n"
+                 . "Document: " . ( $uploaded_file_data['original_name'] ?? 'Attached' ) . "\n\n"
+                 . "Summary:\n{$article_summary}\n\n"
+                 . "Status: Received\n"
+                 . "Review this in the Magazine Manager Inbox.";
+        wp_mail( $admin_email, $subject, $body );
+    }
+
+    // 9. Redirect back with reference number
+    $success_url = add_query_arg( [ 'ref' => $ref ], $redirect_base );
+    wp_safe_redirect( $success_url );
+    exit;
+}
+add_action( 'admin_post_nopriv_am_article_submit', 'am_handle_article_submit' );
+add_action( 'admin_post_am_article_submit',        'am_handle_article_submit' );
+
+// ═════════════════════════════════════════════════════════════════════════════
+// 4. AJAX Live Search Handler
+// ═════════════════════════════════════════════════════════════════════════════
+
+function am_ajax_quick_search() {
+    check_ajax_referer( 'am_nonce', 'nonce' );
+
+    $query_str = isset( $_GET['q'] ) ? sanitize_text_field( wp_unslash( $_GET['q'] ) ) : '';
+    if ( mb_strlen( $query_str ) < 2 ) {
+        wp_send_json_success( [] );
+    }
+
+    $search_query = new WP_Query( [
+        'post_type'      => 'post',
+        'post_status'    => 'publish',
+        's'              => $query_str,
+        'posts_per_page' => 5,
+    ] );
+
+    $results = [];
+    if ( $search_query->have_posts() ) {
+        while ( $search_query->have_posts() ) {
+            $search_query->the_post();
+            $cats = get_the_category();
+            $results[] = [
+                'id'       => get_the_ID(),
+                'title'    => get_the_title(),
+                'url'      => get_permalink(),
+                'date'     => am_arabic_date(),
+                'category' => ! empty( $cats ) ? $cats[0]->name : '',
+            ];
+        }
+        wp_reset_postdata();
+    }
+
+    wp_send_json_success( $results );
+}
+add_action( 'wp_ajax_nopriv_am_quick_search', 'am_ajax_quick_search' );
+add_action( 'wp_ajax_am_quick_search',        'am_ajax_quick_search' );
+
+// ═════════════════════════════════════════════════════════════════════════════
+// 5. Automatic Page Template Routing
+// ═════════════════════════════════════════════════════════════════════════════
+
+/**
+ * Ensures pages load their respective template by slug even before an admin
+ * manually selects the Page Template in Page Attributes.
+ *
+ * @param string $template Path to the template.
+ * @return string
+ */
+function am_smart_template_router( $template ) {
+    if ( is_page() ) {
+        $post = get_queried_object();
+        if ( ! $post ) {
+            return $template;
+        }
+
+        $slug = $post->post_name;
+        $dir  = get_template_directory() . '/page-templates/';
+
+        // Map slug aliases to templates
+        $mapping = [
+            'subscriptions'      => $dir . 'page-subscriptions.php',
+            'subscription'       => $dir . 'page-subscriptions.php',
+            'subscribe'          => $dir . 'page-subscriptions.php',
+            'submit-article'     => $dir . 'page-submit-article.php',
+            'submit'             => $dir . 'page-submit-article.php',
+            'article-submission' => $dir . 'page-submit-article.php',
+            'events'             => $dir . 'page-events.php',
+            'event'              => $dir . 'page-events.php',
+            'updates'            => $dir . 'page-updates.php',
+            'update'             => $dir . 'page-updates.php',
+            'announcements'      => $dir . 'page-updates.php',
+            'about'              => $dir . 'page-about.php',
+            'about-us'           => $dir . 'page-about.php',
+            'packets'            => $dir . 'page-packets.php',
+            'packet'             => $dir . 'page-packets.php',
+            'resources'          => $dir . 'page-packets.php',
+        ];
+
+        if ( isset( $mapping[ $slug ] ) && file_exists( $mapping[ $slug ] ) ) {
+            return $mapping[ $slug ];
+        }
+
+        // If the page is titled "articles" or "المقالات", route to home.php or archive
+        if ( in_array( $slug, [ 'articles', 'mag-articles' ], true ) ) {
+            $home_tpl = get_template_directory() . '/home.php';
+            if ( file_exists( $home_tpl ) ) {
+                return $home_tpl;
+            }
+        }
+    }
+
+    return $template;
+}
+add_filter( 'template_include', 'am_smart_template_router', 99 );
