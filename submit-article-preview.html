@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Submit an Article | annoura - Author Submission Portal</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --clr-bg: #fafaf9;
+      --clr-surface: #ffffff;
+      --clr-border: #e2e2df;
+      --clr-border-light: #f0f0ee;
+      --clr-text: #191816;
+      --clr-text-2: #484643;
+      --clr-text-3: #75726e;
+      --clr-accent: #b5622e;
+      --clr-accent-hover: #9c4f22;
+      --clr-accent-lt: #fdf5f0;
+      --clr-accent-border: #f3cfba;
+      --clr-accent-dk: #7d3b15;
+      --clr-success: #15803d;
+      --clr-success-bg: #f0fdf4;
+      --clr-error: #dc2626;
+      --clr-error-bg: #fef2f2;
+      
+      --font-ui: 'Inter', system-ui, sans-serif;
+      --font-arabic: 'Amiri', serif;
+      
+      --radius-sm: 6px;
+      --radius: 10px;
+      --radius-lg: 14px;
+      --radius-xl: 20px;
+      
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      --shadow-lg: 0 10px 28px rgba(0, 0, 0, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--clr-bg);
+      color: var(--clr-text);
+      font-family: var(--font-ui);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 80px;
+    }
+
+    /* Header */
+    .am-header {
+      background: var(--clr-surface);
+      border-bottom: 1px solid var(--clr-border);
+      padding: 14px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .am-header__inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .am-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--clr-text);
+    }
+    .am-logo__badge {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      background: var(--clr-accent);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+    }
+    .am-logo__text {
+      font-weight: 700;
+      font-size: 16px;
+      display: block;
+    }
+    .am-logo__sub {
+      font-size: 12px;
+      color: var(--clr-text-3);
+      display: block;
+    }
+
+    /* Hero */
+    .am-hero {
+      text-align: center;
+      padding: 44px 20px 28px;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .am-hero__badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--clr-accent-lt);
+      color: var(--clr-accent-dk);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      border: 1px solid var(--clr-accent-border);
+    }
+    .am-hero__title {
+      font-size: clamp(26px, 4vw, 36px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--clr-text);
+      margin-bottom: 8px;
+    }
+    .am-hero__desc {
+      font-size: 15px;
+      color: var(--clr-text-2);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Container */
+    .am-wrapper {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    .am-card-grid {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 32px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .am-card-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .am-form-card {
+      background: var(--clr-surface);
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow);
+    }
+    .am-sidebar-card {
+      background: #fafaf8;
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+
+    /* Fields */
+    .am-form-group {
+      margin-bottom: 20px;
+    }
+    .am-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--clr-text);
+      margin-bottom: 6px;
+    }
+    .am-required {
+      color: var(--clr-error);
+    }
+    .am-input, .am-select, .am-textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 14px;
+      background: #fff;
+      color: var(--clr-text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .am-input:focus, .am-select:focus, .am-textarea:focus {
+      border-color: var(--clr-accent);
+      box-shadow: 0 0 0 3px var(--clr-accent-lt);
+    }
+    .am-input.has-error, .am-textarea.has-error {
+      border-color: var(--clr-error);
+      background-color: var(--clr-error-bg);
+    }
+    .am-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 560px) {
+      .am-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* File Dropzone */
+    .am-dropzone {
+      border: 2px dashed var(--clr-border);
+      border-radius: var(--radius);
+      padding: 32px 20px;
+      text-align: center;
+      background: #fafaf8;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .am-dropzone:hover, .am-dropzone.dragover {
+      border-color: var(--clr-accent);
+      background: var(--clr-accent-lt);
+    }
+    .am-dropzone input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .am-dropzone-icon {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+
+    /* Buttons */
+    .am-btn-submit {
+      width: 100%;
+      background: var(--clr-accent);
+      color: #fff;
+      border: none;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .am-btn-submit:hover {
+      background: var(--clr-accent-hover);
+    }
+
+    /* Success Card */
+    .am-success-box {
+      text-align: center;
+      padding: 48px 24px;
+      background: #fff;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--clr-border);
+      display: none;
+    }
+    .am-success-box.is-active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="am-header">
+    <div class="am-header__inner">
+      <a href="home-preview.html" class="am-logo">
+        <div class="am-logo__badge">ن</div>
+        <div>
+          <span class="am-logo__text">annoura / أنوارة</span>
+          <span class="am-logo__sub">Author Submission Portal</span>
+        </div>
+      </a>
+      <div style="display:flex; align-items:center; gap:16px;">
+        <nav style="display:flex; gap:16px; font-size:14px; font-weight:500;">
+          <a href="home-preview.html" style="text-decoration:none; color:var(--clr-text-2);">الرئيسية (Home)</a>
+          <a href="articles-preview.html" style="text-decoration:none; color:var(--clr-text-2);">المقالات</a>
+          <a href="issues-preview.html" style="text-decoration:none; color:var(--clr-text-2);">أعداد المجلة</a>
+        </nav>
+        <a href="admin-dashboard-preview.html" style="font-size:12px; font-weight:600; text-decoration:none; background:#f1f5f9; border:1px solid #e2e8f0; color:#475569; padding:4px 10px; border-radius:999px;">
+          ⚙️ Admin Portal
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <div class="am-hero">
+    <span class="am-hero__badge">✦ Section 3.8 Peer-Reviewed Workflow</span>
+    <h1 class="am-hero__title">Submit an Article for Publication</h1>
+    <p class="am-hero__desc">We welcome original research papers, intellectual essays, and critical studies in Arabic literature, Islamic thought, philosophy, and translation.</p>
+  </div>
+
+  <div class="am-wrapper">
+    
+    <!-- Submission View -->
+    <div class="am-card-grid" id="submission-wrapper">
+      
+      <!-- Main Form -->
+      <form id="author-submission-form" class="am-form-card" novalidate>
+        
+        <h2 style="font-size:18px; font-weight:700; margin-bottom:20px; border-bottom:1px solid var(--clr-border-light); padding-bottom:12px;">
+          1. Author Information
+        </h2>
+
+        <div class="am-grid-2">
+          <div class="am-form-group">
+            <label class="am-label" for="author-name">Full Name <span class="am-required">*</span></label>
+            <input type="text" id="author-name" class="am-input" placeholder="e.g. Dr. Zayd Al-Hashemi" required>
+          </div>
+          <div class="am-form-group">
+            <label class="am-label" for="author-email">Email Address <span class="am-required">*</span></label>
+            <input type="email" id="author-email" class="am-input" placeholder="name@university.edu" required>
+          </div>
+        </div>
+
+        <div class="am-grid-2">
+          <div class="am-form-group">
+            <label class="am-label" for="author-phone">Phone / WhatsApp Number</label>
+            <input type="tel" id="author-phone" class="am-input" placeholder="+91 98765 43210">
+          </div>
+          <div class="am-form-group">
+            <label class="am-label" for="author-affiliation">Academic Affiliation / University</label>
+            <input type="text" id="author-affiliation" class="am-input" placeholder="e.g. Department of Philosophy, Cairo University">
+          </div>
+        </div>
+
+        <h2 style="font-size:18px; font-weight:700; margin:28px 0 20px; border-bottom:1px solid var(--clr-border-light); padding-bottom:12px;">
+          2. Article Details &amp; Abstract
+        </h2>
+
+        <div class="am-form-group">
+          <label class="am-label" for="article-title">Article Title (in Arabic) <span class="am-required">*</span></label>
+          <input type="text" id="article-title" class="am-input" style="font-family:'Amiri', serif; font-size:16px;" placeholder="عنوان المقال أو البحث باللغة العربية" required dir="rtl">
+        </div>
+
+        <div class="am-grid-2">
+          <div class="am-form-group">
+            <label class="am-label" for="article-category">Disciplinary Category <span class="am-required">*</span></label>
+            <select id="article-category" class="am-select" required>
+              <option value="">Select category...</option>
+              <option value="فكر وفلسفة">فكر وفلسفة (Thought &amp; Philosophy)</option>
+              <option value="أدب ونقد">أدب ونقد (Literature &amp; Criticism)</option>
+              <option value="دراسات إسلامية">دراسات إسلامية (Islamic Studies)</option>
+              <option value="تراث وترجمة">تراث وترجمة (Heritage &amp; Translation)</option>
+              <option value="حوارات فكرية">حوارات فكرية (Intellectual Dialogue)</option>
+            </select>
+          </div>
+          <div class="am-form-group">
+            <label class="am-label" for="article-wordcount">Estimated Word Count</label>
+            <input type="number" id="article-wordcount" class="am-input" placeholder="e.g. 4500 words">
+          </div>
+        </div>
+
+        <div class="am-form-group">
+          <label class="am-label" for="article-abstract">Executive Summary / Abstract <span class="am-required">*</span></label>
+          <textarea id="article-abstract" class="am-textarea" rows="4" placeholder="Brief outline of the problem statement, thesis, methodology, and key findings..." required></textarea>
+        </div>
+
+        <h2 style="font-size:18px; font-weight:700; margin:28px 0 20px; border-bottom:1px solid var(--clr-border-light); padding-bottom:12px;">
+          3. Document Attachment
+        </h2>
+
+        <div class="am-form-group">
+          <div class="am-dropzone" id="file-dropzone">
+            <input type="file" id="article-file" accept=".doc,.docx,.pdf">
+            <div class="am-dropzone-icon">📄</div>
+            <strong style="display:block; margin-bottom:4px;" id="dropzone-text">Click or drag your manuscript file here</strong>
+            <span style="font-size:12px; color:var(--clr-text-3);">Allowed formats: Word (.doc, .docx) or PDF (.pdf) &nbsp;•&nbsp; Max size: 20 MB</span>
+          </div>
+        </div>
+
+        <div class="am-form-group" style="margin-top:24px;">
+          <label style="display:flex; align-items:flex-start; gap:10px; font-size:13px; color:var(--clr-text-2); cursor:pointer;">
+            <input type="checkbox" id="terms-agree" style="margin-top:3px; accent-color:var(--clr-accent);" required>
+            <span>I confirm that this is an original unpublished work. I understand that submitting does not guarantee publication, and that final acceptance requires rigorous double-blind editorial review.</span>
+          </label>
+        </div>
+
+        <button type="submit" class="am-btn-submit" id="submit-btn">
+          <span>🚀 Submit Article to Editorial Board</span>
+        </button>
+
+      </form>
+
+      <!-- Guidelines Sidebar -->
+      <aside class="am-sidebar-card">
+        <h3 style="font-size:15px; font-weight:700; color:var(--clr-text); margin-bottom:14px; display:flex; align-items:center; gap:6px;">
+          <span>📋</span>
+          <span>Editorial Guidelines</span>
+        </h3>
+        
+        <ul style="font-size:13px; color:var(--clr-text-2); line-height:1.8; margin-left:18px; margin-bottom:20px;">
+          <li>Articles should range between <strong>2,500 and 7,000 words</strong>.</li>
+          <li>Accurate citations using APA or Chicago footnote format are mandatory.</li>
+          <li>All submissions undergo double-blind peer review within <strong>14 working days</strong>.</li>
+          <li>Authors retain moral rights; the magazine holds first publication rights.</li>
+        </ul>
+
+        <div style="background:#fff; border:1px solid var(--clr-border); border-radius:var(--radius-sm); padding:14px; font-size:12px; color:var(--clr-text-3);">
+          <strong>Questions or special files?</strong><br>
+          Contact the editorial desk directly at <a href="mailto:submissions@annoura-magazine.com" style="color:var(--clr-accent);">submissions@annoura-magazine.com</a>
+        </div>
+      </aside>
+
+    </div>
+
+    <!-- Success Screen -->
+    <div class="am-success-box" id="success-screen">
+      <div style="width:64px; height:64px; border-radius:50%; background:var(--clr-success-bg); color:var(--clr-success); display:flex; align-items:center; justify-content:center; font-size:32px; margin:0 auto 16px; border:2px solid #bbf7d0;">✓</div>
+      <h2 style="font-size:24px; font-weight:800; margin-bottom:8px;">Article Submitted Successfully!</h2>
+      <p style="font-size:15px; color:var(--clr-text-2); max-width:540px; margin:0 auto 24px;">
+        Thank you for submitting your work to annoura. Your submission has been securely recorded and routed to the <strong>Inbox Article</strong> editorial desk for preliminary evaluation.
+      </p>
+
+      <div style="display:inline-block; background:var(--clr-bg); border:2px dashed var(--clr-border); padding:12px 28px; border-radius:var(--radius); font-family:monospace; font-size:20px; font-weight:800; color:var(--clr-accent); margin-bottom:28px;" id="submission-ref-code">
+        ART-891420
+      </div>
+
+      <div style="max-width:500px; margin:0 auto 32px; background:#fafaf8; border:1px solid var(--clr-border); border-radius:var(--radius); padding:18px; text-align:left; font-size:13px; color:var(--clr-text-2);">
+        <strong>What happens next?</strong>
+        <ol style="margin-left:18px; margin-top:8px; line-height:1.8;">
+          <li>Managing Editor reviews formatting, scope, and word count.</li>
+          <li>Sent to two external blind peer-reviewers.</li>
+          <li>Decision (Accept, Revisions Requested, or Decline) emailed within 14 days.</li>
+        </ol>
+      </div>
+
+      <div style="display:flex; justify-content:center; gap:14px;">
+        <a href="home-preview.html" class="am-btn-submit" style="width:auto; padding:10px 24px; text-decoration:none;">
+          Return to Homepage
+        </a>
+        <a href="admin-inbox-preview.html" class="am-btn-submit" style="width:auto; padding:10px 24px; text-decoration:none; background:#0f172a;">
+          View in Admin Inbox &rarr;
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const form = document.getElementById('author-submission-form');
+    const fileInput = document.getElementById('article-file');
+    const dropzoneText = document.getElementById('dropzone-text');
+
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length > 0) {
+        dropzoneText.textContent = `Attached: ${e.target.files[0].name} (${(e.target.files[0].size / 1024 / 1024).toFixed(2)} MB)`;
+      }
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById('author-name');
+      const email = document.getElementById('author-email');
+      const title = document.getElementById('article-title');
+      const category = document.getElementById('article-category');
+      const abstract = document.getElementById('article-abstract');
+      const terms = document.getElementById('terms-agree');
+
+      let valid = true;
+      [name, email, title, category, abstract].forEach(input => {
+        if (!input.value.trim()) {
+          input.classList.add('has-error');
+          valid = false;
+        } else {
+          input.classList.remove('has-error');
+        }
+      });
+
+      if (!terms.checked) {
+        alert('Please review and check the confirmation checkbox before submitting.');
+        valid = false;
+      }
+
+      if (!valid) return;
+
+      const submitBtn = document.getElementById('submit-btn');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span>Uploading and Generating Reference...</span>';
+
+      setTimeout(() => {
+        const ref = 'ART-' + Math.floor(100000 + Math.random() * 900000);
+        document.getElementById('submission-ref-code').textContent = ref;
+
+        document.getElementById('submission-wrapper').style.display = 'none';
+        document.getElementById('success-screen').classList.add('is-active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 900);
+    });
+  </script>
+</body>
+</html>

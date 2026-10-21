@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>المقالات والدراسات | annoura - أرشيف المقالات والبحوث</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --clr-bg: #fafaf9;
+      --clr-surface: #ffffff;
+      --clr-border: #e6d6c8;
+      --clr-border-light: #f0f0ee;
+      --clr-text: #1f1a17;
+      --clr-text-2: #484643;
+      --clr-text-3: #6b615a;
+      --clr-accent: #b5622f;
+      --clr-accent-lt: #f7ede4;
+      --clr-accent-border: #e6d6c8;
+      --clr-accent-dk: #8f4a1f;
+      
+      --font-arabic: 'Amiri', serif;
+      --font-ui: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+      
+      --radius-sm: 4px;
+      --radius: 8px;
+      --radius-lg: 12px;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+      --shadow: 0 4px 12px rgba(31, 26, 23, 0.08);
+      --shadow-lg: 0 12px 28px rgba(31, 26, 23, 0.12);
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --dur: 250ms;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--clr-bg);
+      color: var(--clr-text);
+      font-family: var(--font-ui);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .site-header {
+      background: #ffffff;
+      border-bottom: 1px solid #e5e5e3;
+      padding: 14px 28px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .site-header__inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .site-logo {
+      font-family: var(--font-arabic);
+      font-size: 28px;
+      font-weight: 700;
+      color: #1f1a17;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .site-logo span {
+      width: 36px;
+      height: 36px;
+      background: var(--clr-accent);
+      color: #fff;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .site-nav {
+      display: flex;
+      gap: 20px;
+      list-style: none;
+      align-items: center;
+      margin: 0;
+      padding: 0;
+    }
+    .site-nav a {
+      text-decoration: none;
+      color: var(--clr-text-2);
+      font-weight: 500;
+      font-size: 15px;
+      transition: color 0.2s;
+      padding: 6px 4px;
+    }
+    .site-nav a:hover, .site-nav a.active {
+      color: var(--clr-accent);
+      font-weight: 600;
+    }
+    .site-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn-admin-pill {
+      font-size: 12px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      color: #64748b;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .btn-admin-pill:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .btn-primary {
+      background: var(--clr-accent);
+      color: #fff;
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .btn-primary:hover {
+      background: var(--clr-accent-dk);
+    }
+
+    /* Hero */
+    .am-archive-hero {
+      background: radial-gradient(circle at 15% 50%, var(--clr-accent-lt) 0, transparent 60%), #ffffff;
+      border-bottom: 1px solid var(--clr-border);
+      padding: 48px 24px;
+      text-align: right;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    .am-breadcrumbs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--clr-text-3);
+      margin-bottom: 16px;
+    }
+    .am-breadcrumbs a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .am-breadcrumbs a:hover {
+      color: var(--clr-accent);
+    }
+    .am-archive-hero h1 {
+      font-family: var(--font-arabic);
+      font-size: clamp(32px, 5vw, 44px);
+      font-weight: 700;
+      color: var(--clr-text);
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+    }
+    .am-archive-hero p {
+      font-size: 17px;
+      color: var(--clr-text-3);
+      max-width: 650px;
+      line-height: 1.8;
+    }
+
+    /* Controls Bar: Search & Category Filters */
+    .am-controls-bar {
+      background: #ffffff;
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      margin: -28px auto 40px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      position: relative;
+      z-index: 10;
+    }
+    .am-search-input-wrap {
+      flex: 1;
+      min-width: 260px;
+      position: relative;
+    }
+    .am-search-input {
+      width: 100%;
+      padding: 10px 16px 10px 40px;
+      border: 1px solid #d4c8be;
+      border-radius: var(--radius);
+      font-family: inherit;
+      font-size: 14px;
+      background: #fafaf9;
+      color: var(--clr-text);
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .am-search-input:focus {
+      border-color: var(--clr-accent);
+      background: #fff;
+    }
+    .am-search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #999;
+      font-size: 16px;
+      pointer-events: none;
+    }
+    .am-category-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .am-pill {
+      background: #f1f0ee;
+      border: 1px solid #e2dfdc;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--clr-text-2);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .am-pill:hover, .am-pill.is-active {
+      background: var(--clr-accent);
+      border-color: var(--clr-accent);
+      color: #fff;
+    }
+
+    /* Articles Grid */
+    .am-articles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 28px;
+      margin-bottom: 60px;
+    }
+    .am-article-card {
+      background: var(--clr-surface);
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+    }
+    .am-article-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+      border-color: #d8c2b0;
+    }
+    .am-article-thumb {
+      aspect-ratio: 16/9;
+      background: #f4ede6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 44px;
+      position: relative;
+    }
+    .am-article-tag {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(31, 26, 23, 0.85);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 4px;
+      backdrop-filter: blur(4px);
+    }
+    .am-article-issue-tag {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      background: var(--clr-accent-lt);
+      color: var(--clr-accent-dk);
+      border: 1px solid var(--clr-accent-border);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .am-article-body {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .am-article-meta {
+      font-size: 12px;
+      color: var(--clr-text-3);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .am-article-title {
+      font-family: var(--font-arabic);
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--clr-text);
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+    .am-article-excerpt {
+      font-size: 14px;
+      color: var(--clr-text-2);
+      line-height: 1.8;
+      margin-bottom: 18px;
+      flex: 1;
+    }
+    .am-article-footer {
+      border-top: 1px solid var(--clr-border-light);
+      padding-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--clr-text-3);
+    }
+    .am-author-name {
+      font-weight: 700;
+      color: #2e2824;
+    }
+    .am-read-link {
+      color: var(--clr-accent);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Article Reader Modal */
+    .am-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .am-modal-overlay.is-active {
+      display: flex;
+    }
+    .am-reader-box {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 820px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      position: relative;
+      animation: amZoomIn 0.25s var(--ease);
+    }
+    .am-reader-close {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      border: none;
+      cursor: pointer;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+      transition: all 0.2s;
+      z-index: 10;
+    }
+    .am-reader-close:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .am-reader-header {
+      padding: 40px 40px 24px;
+      border-bottom: 1px solid var(--clr-border-light);
+      background: radial-gradient(circle at 10% 20%, var(--clr-accent-lt) 0, transparent 70%), #fff;
+    }
+    .am-reader-content {
+      padding: 32px 40px 48px;
+      font-size: 17px;
+      line-height: 2.1;
+      color: #2b2825;
+    }
+    .am-reader-content p {
+      margin-bottom: 20px;
+    }
+    .am-reader-content blockquote {
+      border-right: 4px solid var(--clr-accent);
+      padding: 12px 24px;
+      background: var(--clr-accent-lt);
+      border-radius: 4px 0 0 4px;
+      font-family: var(--font-arabic);
+      font-size: 19px;
+      margin: 24px 0;
+      color: #3b2a1f;
+    }
+
+    /* Footer */
+    .am-main-footer {
+      background: #ffffff;
+      border-top: 1px solid #e5e5e3;
+      padding: 56px 24px 28px;
+    }
+    .am-footer-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 40px;
+      margin-bottom: 48px;
+    }
+    @media (max-width: 900px) {
+      .am-footer-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    @media (max-width: 560px) {
+      .am-footer-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .am-footer-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1a1917;
+      margin-bottom: 16px;
+    }
+    .am-footer-links {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .am-footer-links a {
+      color: #4a4845;
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 0.2s;
+    }
+    .am-footer-links a:hover {
+      color: var(--clr-accent);
+    }
+    .am-footer-bottom {
+      max-width: 1200px;
+      margin: 0 auto;
+      border-top: 1px solid #f0f0ee;
+      padding-top: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: #7a7774;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Nav Bar -->
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="home-preview.html" class="site-logo">
+        <span>ن</span>
+        annoura
+      </a>
+      <ul class="site-nav">
+        <li><a href="home-preview.html">الرئيسية</a></li>
+        <li><a href="articles-preview.html" class="active">المقالات</a></li>
+        <li><a href="issues-preview.html">أعداد المجلة</a></li>
+        <li><a href="events-preview.html">المستجدات والفعاليات</a></li>
+        <li><a href="about-preview.html">من نحن</a></li>
+        <li><a href="submit-article-preview.html">إرسال مقال</a></li>
+        <li><a href="subscription-preview.html">الاشتراكات</a></li>
+      </ul>
+      <div class="site-actions">
+        <a href="admin-dashboard-preview.html" class="btn-admin-pill" title="English Admin Management Portal">
+          <svg class="am-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Admin Portal</span>
+        </a>
+        <a href="subscription-preview.html" class="btn-primary">اشترك الآن</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Header -->
+  <div class="am-archive-hero">
+    <div class="container">
+      <nav class="am-breadcrumbs">
+        <a href="home-preview.html">الرئيسية</a>
+        <span>/</span>
+        <span>المقالات والبحوث</span>
+      </nav>
+      <h1>المقالات والدراسات الفكرية</h1>
+      <p>
+        مستودع البحوث والدراسات النقدية المحكمة، والمقالات الفكرية والأدبية لنخبة من كبار الباحثين والمفكرين في العالم العربي والإسلامي.
+      </p>
+    </div>
+  </div>
+
+  <div class="container">
+    
+    <!-- Search & Filter Controls -->
+    <div class="am-controls-bar">
+      <div class="am-search-input-wrap">
+        <span class="am-search-icon">
+          <svg class="am-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </span>
+        <input type="text" id="article-search" class="am-search-input" placeholder="ابحث بالعنوان، الكاتب، أو الكلمات المفتاحية...">
+      </div>
+
+      <div class="am-category-pills">
+        <button class="am-pill is-active" data-cat="all">الكل</button>
+        <button class="am-pill" data-cat="thought">فكر وفلسفة</button>
+        <button class="am-pill" data-cat="literature">أدب ونقد</button>
+        <button class="am-pill" data-cat="islamic">دراسات إسلامية</button>
+        <button class="am-pill" data-cat="translation">تراث وترجمة</button>
+        <button class="am-pill" data-cat="dialogue">حوارات</button>
+      </div>
+    </div>
+
+    <!-- Articles Grid -->
+    <div class="am-articles-grid" id="articles-container">
+      <!-- Injected via JavaScript -->
+    </div>
+
+  </div>
+
+  <!-- ═══════ FULL ARTICLE READER MODAL ═══════ -->
+  <div class="am-modal-overlay" id="reader-modal" role="dialog" aria-modal="true">
+    <div class="am-reader-box">
+      <button class="am-reader-close" onclick="closeReaderModal()" aria-label="إغلاق">&times;</button>
+      
+      <div class="am-reader-header">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+          <span class="am-pill is-active" style="padding:2px 10px; font-size:11px;" id="reader-tag">فكر وفلسفة</span>
+          <span style="font-size:12px; color:var(--clr-text-3);" id="reader-issue">العدد 12 – أكتوبر 2026 (ص 8-16)</span>
+        </div>
+        <h1 id="reader-title" style="font-family:var(--font-arabic); font-size:28px; font-weight:700; line-height:1.4; color:#1a1917; margin-bottom:14px;">
+          عنوان المقال
+        </h1>
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; font-size:13px; color:#6b615a;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-weight:700; color:#1a1917;" id="reader-author">اسم الكاتب</span>
+            <span>•</span>
+            <span id="reader-date">18 أكتوبر 2026</span>
+            <span>•</span>
+            <span id="reader-time" style="display:inline-flex;align-items:center;gap:4px;">
+              <svg class="am-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span>8 دقائق قراءة</span>
+            </span>
+          </div>
+          <button type="button" class="btn-primary" style="padding:4px 12px; font-size:12px; display:inline-flex; align-items:center; gap:6px;" onclick="alert('تم نسخ رابط المقال للمشاركة!')">
+            <svg class="am-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span>مشاركة المقال</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="am-reader-content" id="reader-body">
+        <!-- Text injected dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="am-main-footer">
+    <div class="am-footer-grid">
+      <div>
+        <a href="home-preview.html" class="site-logo" style="margin-bottom:14px;">
+          <span>ن</span>
+          annoura
+        </a>
+        <p style="font-size:14px; color:#6b615a; line-height:1.8; margin-bottom:18px;">
+          مجلة فكرية ثقافية تعنى بقضايا الفكر والأدب والبحث العلمي وتصدر دورياً في حلة ورقية وإلكترونية رصينة.
+        </p>
+      </div>
+
+      <div>
+        <h4 class="am-footer-title">صفحات المجلة</h4>
+        <ul class="am-footer-links">
+          <li><a href="home-preview.html">الرئيسية</a></li>
+          <li><a href="articles-preview.html">المقالات</a></li>
+          <li><a href="issues-preview.html">أعداد المجلة</a></li>
+          <li><a href="events-preview.html">المستجدات والفعاليات</a></li>
+          <li><a href="about-preview.html">من نحن</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="am-footer-title">الاشتراك</h4>
+        <ul class="am-footer-links">
+          <li><a href="subscription-preview.html">بوابة الاشتراكات (English)</a></li>
+          <li><a href="submit-article-preview.html">إرسال مقال للنشر</a></li>
+          <li><a href="admin-dashboard-preview.html">لوحة الإدارة (Admin)</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="am-footer-title">تواصل معنا</h4>
+        <ul class="am-footer-links" style="font-size:13px; color:#4a4845;">
+          <li style="display:flex;align-items:center;gap:8px;">
+            <svg class="am-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>مبنى المركز الثقافي، كيرلا، الهند</span>
+          </li>
+          <li style="display:flex;align-items:center;gap:8px;">
+            <svg class="am-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <span>contact@annoura-magazine.com</span>
+          </li>
+          <li style="display:flex;align-items:center;gap:8px;">
+            <svg class="am-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <span dir="ltr">+91 98765 43210</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="am-footer-bottom">
+      <div>&copy; 2026 مجلة أنوارة (annoura) — جميع الحقوق محفوظة.</div>
+      <div style="display:flex; gap:16px;">
+        <a href="home-preview.html" style="color:inherit; text-decoration:none;">الرئيسية</a>
+        <span>•</span>
+        <a href="admin-dashboard-preview.html" style="color:var(--clr-accent); font-weight:600; text-decoration:none;">Admin Portal</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const ARTICLES_DATA = [
+      {
+        id: 1,
+        title: "سؤال الهوية والنهضة في الفكر العربي والإسلامي المعاصر",
+        author: "د. رضوان الهاشمي",
+        category: "thought",
+        categoryName: "فكر وفلسفة",
+        icon: "🏛️",
+        date: "18 أكتوبر 2026",
+        time: "قراءة 8 دقائق",
+        issue: "العدد 12 – أكتوبر 2026 (ص 8-16)",
+        excerpt: "قراءة نقدية في تباين الرؤى بين الأصالة والمعاصرة، ومسارات تجديد العقل المعرفي في مواجهة تحديات العولمة والتحولات الرقمية.",
+        body: `
+          <p>شهد الفكر العربي والإسلامي المعاصر مخاضاً فكرياً حاداً حول سؤال الهوية ومقتضيات النهوض الحضاري. ولم تكن هذه المسألة مجرد سجال نظري ترفي، بل ارتبطت في جوهرها بالموقف من التراث واستحقاقات العصر الحديث.</p>
+          <blockquote>"إن استعادة الفاعلية الحضارية لا تتحقق بالانغلاق التام في الذاكرة التراثية، ولا بالاستلاب غير المشروط أمام الوافد الفكري، بل بممارسة نقد مزدوج يتجاوز الثنائيات العقيمة."</blockquote>
+          <p>تتناول هذه الدراسة تحليلاً معمقاً لثلاث مدارس فكرية رئيسية: الاتجاه السلفي التجديدي، والاتجاه الحداثي النقدي، وتيار التأصيل المعرفي المتكامل. وتبرز الورقة كيف أن إعادة بناء المفاهيم يمثل المدخل الحقيقي لأي مشروع نهضوي مستدام.</p>
+          <p>وفي الختام، يخلص البحث إلى جملة من التوصيات حول ضرورة إحياء أدوات الاجتهاد المركب، وربط العلوم الإنسانية الحديثة بالقيم الأخلاقية المنبثقة من الخصوصية الحضارية.</p>
+        `
+      },
+      {
+        id: 2,
+        title: "جماليات المكان وتفكيك البنية السردية في الرواية الحديثة",
+        author: "أ. فاطمة الزهراء",
+        category: "literature",
+        categoryName: "أدب ونقد",
+        icon: "📜",
+        date: "14 أكتوبر 2026",
+        time: "قراءة 6 دقائق",
+        issue: "العدد 12 – أكتوبر 2026 (ص 38-46)",
+        excerpt: "استكشاف لدور المكان كبطل محوري في الأعمال الروائية العربية المعاصرة، وتأثير الذاكرة المكانية في تشكيل الهوية النفسية للشخصيات.",
+        body: `
+          <p>لم يعد المكان في الرواية العربية مجرد وعاء جغرافي أو مسرح محايد تجري فوقه الأحداث، بل غدا فاعلاً نصياً ينتج الدلالة ويشارك في صياغة مصائر الشخصيات وصراعاتها الوجودية.</p>
+          <blockquote>"المكان الروائي كائن حي يتنفس ذاكرة سكانه، ويكتب جراحاتهم وتحولاتهم قبل أن تنطق بها ألسنتهم."</blockquote>
+          <p>تقف هذه القراءة عند نماذج روائية مميزة استطاعت أن تحول المدينة العتيقة والحي الشعبي إلى رمزية نقدية كبرى ترصد التحولات الاجتماعية والتصدعات النفسية في عالمنا العربي المعاصر.</p>
+        `
+      },
+      {
+        id: 3,
+        title: "حركة الترجمة ودورها في التلاقح الحضاري عبر التاريخ",
+        author: "د. كمال الدين عارف",
+        category: "translation",
+        categoryName: "تراث وترجمة",
+        icon: "📚",
+        date: "10 أكتوبر 2026",
+        time: "قراءة 11 دقيقة",
+        issue: "العدد 10 – أغسطس 2026 (ص 6-18)",
+        excerpt: "إضاءات تاريخية على بيت الحكمة والمترجمين الأوائل، وكيف أثرت النصوص المترجمة في فلسفة الغرب وعصر النهضة الأوروبية.",
+        body: `
+          <p>تثبت القراءة المتأنية لحركة الترجمة في العصر الذهبي للحضارة الإسلامية أن التفاعل المعرفي كان دائمًا طريقًا ذا اتجاهين؛ فقد تم استيعاب حكمة القدماء اليونان والفرس والهنود، ثم تطويرها وإعادة إنتاجها بأفق نقدي أصيل.</p>
+          <p>تسلط الورقة الضوء على جهود حنين بن إسحاق وثابت بن قرة، والمناهج العلمية الدقيقة التي تم ابتكارها لتحقيق النصوص وتوليد المصطلحات الفلسفية والطبية في اللغة العربية.</p>
+        `
+      },
+      {
+        id: 4,
+        title: "مقاصد الشريعة وأولويات الفقه في عالم اليوم",
+        author: "أ.د. عبد الرحمن الكواكبي",
+        category: "islamic",
+        categoryName: "دراسات إسلامية",
+        icon: "⚖️",
+        date: "05 أكتوبر 2026",
+        time: "قراءة 10 دقائق",
+        issue: "العدد 12 – أكتوبر 2026 (ص 22-34)",
+        excerpt: "تفعيل المنظومة المقاصدية في معالجة القضايا الاقتصادية والاجتماعية المستجدة، والتحرر من حرفية الفتاوى الجزئية.",
+        body: `
+          <p>يمثل فقه المقاصد البوصلة المعيارية التي تضمن حيوية الشريعة وملاءمتها لكل زمان ومكان. ويناقش هذا البحث كيف يمكن لنظرية الكليات الخمس والمصالح المرسلة أن تقدم إجابات راشدة لأعقد النوازل المعاصرة كالذكاء الاصطناعي والمعاملات المالية الرقمية.</p>
+        `
+      },
+      {
+        id: 5,
+        title: "حوار العدد: آفاق النشر الثقافي وصناعة الكتاب العربي",
+        author: "حوار: هيئة التحرير",
+        category: "dialogue",
+        categoryName: "حوارات",
+        icon: "🎙️",
+        date: "01 أكتوبر 2026",
+        time: "قراءة 9 دقائق",
+        issue: "العدد 12 – أكتوبر 2026 (ص 54-68)",
+        excerpt: "حوار صريح ومطول مع اتحاد الناشرين وأصحاب دور النشر المستقلة حول القرصنة الرقمية وأزمة التوزيع والقراءة في العالم العربي.",
+        body: `
+          <p>في هذا الحوار الموسع، نلتقي بنخبة من رواد صناعة النشر المستقل والمسؤولين عن المعارض الدولية لنفتح معهم ملفات التحديات الورقية والرقمية، وأسباب ارتفاع أسعار الكتب، ومستقبل المجلات الثقافية المتخصصة.</p>
+        `
+      },
+      {
+        id: 6,
+        title: "قراءة نقدية في كتاب فلسفة التأويل المعاصر",
+        author: "د. طارق السعداوي",
+        category: "thought",
+        categoryName: "فكر وفلسفة",
+        icon: "📖",
+        date: "25 سبتمبر 2026",
+        time: "قراءة 7 دقائق",
+        issue: "العدد 11 – سبتمبر 2026 (ص 72-82)",
+        excerpt: "استعراض ومناقشة تفكيكية لأهم الأطروحات الهيرمينوطيقية الواردة في الإصدار الأخير الصادر عن المعهد العربي للبحوث.",
+        body: `
+          <p>يقدم الدكتور السعداوي مراجعة استقرائية رصينة لأطروحة الكتاب، مناقشاً حدود التأويل وإشكالية القصدية وموت المؤلف في الفلسفة الغربية، وكيف تلتقي هذه النظريات مع قواعد أصول الفقه وعلم أصول التفسير في تراثنا الإسلامي.</p>
+        `
+      }
+    ];
+
+    let currentFilter = 'all';
+    let searchQuery = '';
+
+    function renderArticles() {
+      const container = document.getElementById('articles-container');
+      container.innerHTML = '';
+
+      const filtered = ARTICLES_DATA.filter(art => {
+        const matchesCat = (currentFilter === 'all' || art.category === currentFilter);
+        const matchesSearch = !searchQuery || 
+          art.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          art.author.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          art.excerpt.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchesCat && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align:center; padding: 60px 20px; background:#fff; border-radius:12px; border:1px solid #e5e5e3;">
+            <div style="font-size:48px; margin-bottom:12px;">🔍</div>
+            <h3 style="font-size:18px; font-weight:700; color:#1a1917; margin-bottom:6px;">لم يتم العثور على مقالات مطابقة</h3>
+            <p style="font-size:14px; color:#7a7774;">جرب استخدام كلمات بحث أخرى أو اختر تصنيفاً مختلفاً.</p>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(art => {
+        const card = document.createElement('article');
+        card.className = 'am-article-card';
+        card.onclick = () => openReaderModal(art.id);
+        card.innerHTML = `
+          <div class="am-article-thumb">
+            <span class="am-article-tag">${art.categoryName}</span>
+            <span class="am-article-issue-tag">${art.issue.split('–')[0]}</span>
+            <div>${art.icon}</div>
+          </div>
+          <div class="am-article-body">
+            <div class="am-article-meta">
+              <span>📅 ${art.date}</span>
+              <span>•</span>
+              <span>⏱️ ${art.time}</span>
+            </div>
+            <h2 class="am-article-title">${art.title}</h2>
+            <p class="am-article-excerpt">${art.excerpt}</p>
+            <div class="am-article-footer">
+              <span class="am-author-name">✍️ ${art.author}</span>
+              <span class="am-read-link">اقرأ المقال الكامل ←</span>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // Filter Pills
+    document.querySelectorAll('.am-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.am-pill').forEach(p => p.classList.remove('is-active'));
+        pill.classList.add('is-active');
+        currentFilter = pill.dataset.cat;
+        renderArticles();
+      });
+    });
+
+    // Search input
+    document.getElementById('article-search').addEventListener('input', (e) => {
+      searchQuery = e.target.value.trim();
+      renderArticles();
+    });
+
+    // Modal logic
+    function openReaderModal(id) {
+      const art = ARTICLES_DATA.find(a => a.id === id);
+      if (!art) return;
+
+      document.getElementById('reader-tag').textContent = art.categoryName;
+      document.getElementById('reader-issue').textContent = art.issue;
+      document.getElementById('reader-title').textContent = art.title;
+      document.getElementById('reader-author').textContent = 'بقلم: ' + art.author;
+      document.getElementById('reader-date').textContent = art.date;
+      document.getElementById('reader-time').textContent = '⏱️ ' + art.time;
+      document.getElementById('reader-body').innerHTML = art.body;
+
+      document.getElementById('reader-modal').classList.add('is-active');
+    }
+
+    function closeReaderModal() {
+      document.getElementById('reader-modal').classList.remove('is-active');
+    }
+
+    window.addEventListener('click', (e) => {
+      const modal = document.getElementById('reader-modal');
+      if (e.target === modal) {
+        closeReaderModal();
+      }
+    });
+
+    // Initial render
+    renderArticles();
+  </script>
+</body>
+</html>

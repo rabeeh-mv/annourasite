@@ -72,10 +72,10 @@ add_action( 'after_setup_theme', 'am_content_width', 0 );
 
 // ─── Enqueue assets ───────────────────────────────────────────────────────────
 function am_enqueue_assets() {
-    // Google Fonts — Noto Naskh Arabic + Inter
+    // Google Fonts — Amiri, IBM Plex Sans Arabic, Noto Naskh Arabic + Inter
     wp_enqueue_style(
         'am-fonts',
-        'https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap',
+        'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap',
         [],
         null
     );

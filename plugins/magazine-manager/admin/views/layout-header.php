@@ -26,20 +26,27 @@ $tabs = [
     'events-updates' => [ 'label' => 'Events & Updates','cap' => 'am_manage_content',       'badge' => 0 ],
     'content'        => [ 'label' => 'Content',         'cap' => 'am_manage_content',       'badge' => 0 ],
     'inbox'          => [ 'label' => 'Inbox Article',   'cap' => 'am_review_inbox',         'badge' => $received_inbox_count ],
+    'settings'       => [ 'label' => 'Plan Settings',   'cap' => 'am_manage_subscriptions', 'badge' => 0 ],
 ];
 
 $msg_code = sanitize_text_field( $_GET['msg'] ?? '' );
 $messages = [
-    'sub_created'       => 'New subscriber added successfully.',
-    'sub_create_error'  => isset( $_GET['err'] ) ? urldecode( sanitize_text_field( $_GET['err'] ) ) : 'Could not create subscriber. Please check required fields.',
-    'sub_updated'       => 'Subscription status updated successfully.',
-    'payment_recorded'  => 'Payment record created successfully.',
-    'payment_verified'  => 'Payment verified successfully and balance updated.',
-    'payment_rejected'  => 'Payment marked as rejected with reason recorded.',
-    'issue_saved'       => 'Magazine issue saved successfully.',
-    'issue_allocated'   => sprintf( 'Issue allocated to %d eligible active subscriptions.', absint( $_GET['allocated'] ?? 0 ) ),
-    'article_converted' => 'Article submission accepted and draft post created in WordPress.',
-    'inbox_updated'     => 'Article review decision recorded successfully.',
+    'sub_created'          => 'New subscriber added successfully.',
+    'sub_create_error'     => isset( $_GET['err'] ) ? urldecode( sanitize_text_field( $_GET['err'] ) ) : 'Could not create subscriber. Please check required fields.',
+    'sub_updated'          => 'Subscription status updated successfully.',
+    'payment_recorded'     => 'Payment record created successfully.',
+    'payment_verified'     => 'Payment verified successfully and balance updated.',
+    'payment_rejected'     => 'Payment marked as rejected with reason recorded.',
+    'issue_saved'          => 'Magazine issue saved successfully.',
+    'issue_allocated'      => sprintf( 'Issue allocated to %d eligible active subscriptions.', absint( $_GET['allocated'] ?? 0 ) ),
+    'distribution_updated' => 'Distribution allocations and tracking references updated successfully.',
+    'article_converted'    => 'Article submission accepted and draft post created in WordPress.',
+    'inbox_updated'        => 'Article review decision recorded successfully.',
+    'plan_saved'           => 'Subscription plan saved successfully.',
+    'plan_error'           => isset( $_GET['err'] ) ? urldecode( sanitize_text_field( $_GET['err'] ) ) : 'Could not save plan. Please check fields.',
+    'plan_deleted'         => 'Subscription plan deleted or deactivated successfully.',
+    'plan_status_toggled'  => 'Plan active status updated successfully.',
+    'settings_saved'       => 'Magazine pricing & payment settings saved successfully.',
 ];
 ?>
 <!DOCTYPE html>

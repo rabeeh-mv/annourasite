@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ANNOURA (أنوارة) | Complete Magazine &amp; Management Platform</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --clr-bg: #0b0f17;
+      --clr-surface: #131b26;
+      --clr-surface-card: #192433;
+      --clr-border: #223247;
+      --clr-border-light: #2d415b;
+      --clr-accent: #d97736;
+      --clr-accent-glow: rgba(217, 119, 54, 0.25);
+      --clr-accent-lt: #fdf5f0;
+      --clr-text: #f1f5f9;
+      --clr-text-muted: #94a3b8;
+      --clr-success: #10b981;
+      --clr-success-bg: rgba(16, 185, 129, 0.15);
+      
+      --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-arabic: 'Amiri', serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--clr-bg);
+      color: var(--clr-text);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Floating Hub Bar */
+    .am-hub-topbar {
+      background: rgba(19, 27, 38, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--clr-border);
+      padding: 16px 32px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .am-hub-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .am-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: #fff;
+    }
+    .am-brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #d97736 0%, #b5622e 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      font-weight: 700;
+      font-size: 22px;
+      box-shadow: 0 4px 16px var(--clr-accent-glow);
+    }
+    .am-brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .am-status-pill {
+      background: var(--clr-success-bg);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #34d399;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .am-status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.3); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Hero */
+    .am-hub-hero {
+      padding: 64px 24px 48px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 20%, rgba(217, 119, 54, 0.12) 0, transparent 70%);
+      border-bottom: 1px solid var(--clr-border);
+    }
+    .am-hub-hero h1 {
+      font-size: clamp(32px, 5vw, 48px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .am-hub-hero p {
+      color: var(--clr-text-muted);
+      font-size: 17px;
+      max-width: 680px;
+      margin: 0 auto 32px;
+    }
+
+    /* Container */
+    .am-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+      width: 100%;
+    }
+
+    /* Main Grid: 2 Big Columns */
+    .am-portals-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      margin-bottom: 48px;
+    }
+    @media (max-width: 960px) {
+      .am-portals-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .am-portal-card {
+      background: var(--clr-surface);
+      border: 1px solid var(--clr-border);
+      border-radius: 16px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s, border-color 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .am-portal-card:hover {
+      border-color: var(--clr-accent);
+      transform: translateY(-4px);
+    }
+    .am-portal-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--clr-accent), transparent);
+    }
+
+    .am-portal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .am-portal-badge {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #94a3b8;
+    }
+    .am-portal-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .am-portal-desc {
+      font-size: 14px;
+      color: var(--clr-text-muted);
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    /* Links List */
+    .am-page-links {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    @media (max-width: 600px) {
+      .am-page-links {
+        grid-template-columns: 1fr;
+      }
+    }
+    .am-link-item {
+      background: var(--clr-surface-card);
+      border: 1px solid var(--clr-border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      text-decoration: none;
+      color: #e2e8f0;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .am-link-item:hover {
+      background: #202e42;
+      border-color: var(--clr-accent);
+      color: #fff;
+      transform: translateX(4px);
+    }
+    .am-link-title {
+      font-size: 14px;
+      font-weight: 700;
+      display: block;
+    }
+    .am-link-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      display: block;
+      margin-top: 2px;
+    }
+    .am-link-arrow {
+      color: var(--clr-accent);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .am-btn-launch {
+      margin-top: auto;
+      background: var(--clr-accent);
+      color: #fff;
+      padding: 14px 24px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.2s;
+      box-shadow: 0 4px 14px var(--clr-accent-glow);
+    }
+    .am-btn-launch:hover {
+      background: #ea8540;
+      transform: translateY(-2px);
+    }
+    .am-btn-launch--dark {
+      background: #1e293b;
+      border: 1px solid var(--clr-border-light);
+      box-shadow: none;
+    }
+    .am-btn-launch--dark:hover {
+      background: #28374d;
+      border-color: #cbd5e1;
+    }
+
+    /* Verification Checklist Card */
+    .am-checklist-card {
+      background: var(--clr-surface);
+      border: 1px solid var(--clr-border);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    }
+    .am-checklist-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+    }
+    .am-checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .am-check-item {
+      background: var(--clr-surface-card);
+      border: 1px solid var(--clr-border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .am-check-icon {
+      color: #10b981;
+      font-size: 18px;
+      line-height: 1;
+      margin-top: 2px;
+    }
+
+    /* Footer */
+    .am-hub-footer {
+      border-top: 1px solid var(--clr-border);
+      padding: 24px;
+      text-align: center;
+      color: #64748b;
+      font-size: 13px;
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Floating Header -->
+  <header class="am-hub-topbar">
+    <div class="am-hub-inner">
+      <a href="index.html" class="am-brand">
+        <div class="am-brand-logo">ن</div>
+        <div>
+          <span class="am-brand-title">
+            ANNOURA Platform
+            <span class="am-status-pill"><span class="am-status-dot"></span> All Modules Active</span>
+          </span>
+        </div>
+      </a>
+
+      <div style="display:flex; align-items:center; gap:16px;">
+        <a href="home-preview.html" style="color:#cbd5e1; text-decoration:none; font-size:14px; font-weight:600;">
+          Public Site (العربية)
+        </a>
+        <a href="admin-dashboard-preview.html" style="color:var(--clr-accent); text-decoration:none; font-size:14px; font-weight:700;">
+          Operations Admin (English) &rarr;
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="am-hub-hero">
+    <span class="am-status-pill" style="margin-bottom:16px;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-1px;margin-right:4px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      Production-Ready Magazine &amp; ERP Architecture
+    </span>
+    <h1>annoura / مجلة أنوارة</h1>
+    <p>
+      Complete editorial publishing system and operational enterprise management portal for printed and digital magazine distribution.
+    </p>
+  </section>
+
+  <!-- Main Portals Grid -->
+  <main class="am-container">
+    
+    <div class="am-portals-grid">
+      
+      <!-- Left: Public Arabic Magazine -->
+      <section class="am-portal-card">
+        <div class="am-portal-header">
+          <span class="am-portal-badge" style="color:#38bdf8; background:rgba(56, 189, 248, 0.1);">RTL • Arabic • Public</span>
+          <span style="color:#38bdf8;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/><path d="M6 14h6"/></svg>
+          </span>
+        </div>
+
+        <h2 class="am-portal-title">Public Magazine Portal</h2>
+        <p class="am-portal-desc">
+          Modern, responsive Arabic editorial website featuring latest issues, peer-reviewed articles, events, contributor submissions, and subscriptions.
+        </p>
+
+        <div class="am-page-links">
+          <a href="home-preview.html" class="am-link-item">
+            <div>
+              <span class="am-link-title">الرئيسية (Home)</span>
+              <span class="am-link-sub">Hero Issue 12, Articles, Events</span>
+            </div>
+            <span class="am-link-arrow">&rarr;</span>
+          </a>
+
+          <a href="articles-preview.html" class="am-link-item">
+            <div>
+              <span class="am-link-title">المقالات (Articles)</span>
+              <span class="am-link-sub">Live search, categories, reader modal</span>
+            </div>
+            <span class="am-link-arrow">&rarr;</span>
+          </a>
+
+          <a href="issues-preview.html" class="am-link-item">
+            <div>
+              <span class="am-link-title">أعداد المجلة (Issues)</span>
+              <span class="am-link-sub">3D covers, Table of Contents</span>
+            </div>
+            <span class="am-link-arrow">&rarr;</span>
+          </a>
+
+          <a href="events-preview.html" class="am-link-item">
+            <div>
+              <span class="am-link-title">الفعاليات (Events &amp; Updates)</span>
+              <span class="am-link-sub">Calendar badges, registration</span>
+            </div>
+            <span class="am-link-arrow">&rarr;</span>
+          </a>
+
+          <a href="subscription-preview.html" class="am-link-item">
+            <div>
+              <span class="am-link-title">الاشتراكات (Subscriptions)</span>
+              <span class="am-link-sub">Personal &amp; Institutional multi-step</span>
+            </div>
+            <span class="am-link-arrow">&rarr;</span>
+          </a>
+
+          <a href="submit-article-preview.html" class="am-link-item">
+            <div>
+              <span class="am-link-title">إرسال مقال (Submit Article)</span>
+              <span class="am-link-sub">Author manuscript submission</span>
+            </div>
+            <span class="am-link-arrow">&rarr;</span>
+          </a>
+        </div>
+
+        <a href="home-preview.html" class="am-btn-launch">
+          <span style="display:flex;align-items:center;gap:8px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19 7-7 3 3-7 7-3-3z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="m2 2 7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+            Launch Public Arabic Magazine
+          </span>
+          <span>&rarr;</span>
+        </a>
+      </section>
+
+      <!-- Right: English Operations Admin -->
+      <section class="am-portal-card">
+        <div class="am-portal-header">
+          <span class="am-portal-badge" style="color:#fbbf24; background:rgba(251, 191, 36, 0.1);">LTR • English • Staff Operations</span>
+          <span style="color:#fbbf24;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          </span>
+        </div>
+
+        <h2 class="am-portal-title">Operations Admin Portal</h2>
+        <p class="am-portal-desc">
+          High-productivity English management dashboard for staff, finance verification, issue distribution manifests, and article peer review.
+        </p>
+
+        <div class="am-page-links">
+          <a href="admin-dashboard-preview.html" class="am-link-item">
+            <div>
+              <span class="am-link-title">Dashboard</span>
+              <span class="am-link-sub">Live KPI cards, priority queues</span>
+            </div>
+            <span class="am-link-arrow">&rarr;</span>
+          </a>
+
+          <a href="admin-subscriptions-preview.html" class="am-link-item">
+            <div>
+              <span class="am-link-title">Subscriptions</span>
+              <span class="am-link-sub">Personal, institutions, student rosters</span>
+            </div>
+            <span class="am-link-arrow">&rarr;</span>
+          </a>
+
+          <a href="admin-payment-preview.html" class="am-link-item">
+            <div>
+              <span class="am-link-title">Payments</span>
+              <span class="am-link-sub">UTR audit, verify &amp; credit ledger</span>
+            </div>
+            <span class="am-link-arrow">&rarr;</span>
+          </a>
+
+          <a href="admin-issues-preview.html" class="am-link-item">
+            <div>
+              <span class="am-link-title">Magazine Issues</span>
+              <span class="am-link-sub">Allocation &amp; bulk packing slips</span>
+            </div>
+            <span class="am-link-arrow">&rarr;</span>
+          </a>
+
+          <a href="admin-inbox-preview.html" class="am-link-item">
+            <div>
+              <span class="am-link-title">Inbox Article</span>
+              <span class="am-link-sub">Peer review, accept &amp; convert to draft</span>
+            </div>
+            <span class="am-link-arrow">&rarr;</span>
+          </a>
+
+          <a href="admin-settings-preview.html" class="am-link-item">
+            <div>
+              <span class="am-link-title">Plan Settings</span>
+              <span class="am-link-sub">Configure prices, duration &amp; rules</span>
+            </div>
+            <span class="am-link-arrow">&rarr;</span>
+          </a>
+        </div>
+
+        <a href="admin-dashboard-preview.html" class="am-btn-launch am-btn-launch--dark">
+          <span style="display:flex;align-items:center;gap:8px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Launch Operations Admin Portal
+          </span>
+          <span>&rarr;</span>
+        </a>
+      </section>
+
+    </div>
+
+    <!-- System Quality & Requirements Checklist Card -->
+    <div class="am-checklist-card">
+      <h3 class="am-checklist-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;"><polyline points="20 6 9 17 4 12"/></svg>
+        <span>Requirements &amp; Architecture Verification Status</span>
+      </h3>
+      
+      <div class="am-checklist-grid">
+        <div class="am-check-item">
+          <span class="am-check-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <div>
+            <strong style="color:#fff; font-size:13px; display:block;">Draft Subscription Flow Aligned</strong>
+            <span style="font-size:12px; color:#94a3b8;">Personal (Details &amp; Copies) &amp; Institutional (Contract No &amp; Student Roster) fully wired.</span>
+          </div>
+        </div>
+
+        <div class="am-check-item">
+          <span class="am-check-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <div>
+            <strong style="color:#fff; font-size:13px; display:block;">Full RTL Arabic Editorial Design</strong>
+            <span style="font-size:12px; color:#94a3b8;">Amiri &amp; IBM Plex Sans Arabic typography, 3D magazine covers, terracotta palette.</span>
+          </div>
+        </div>
+
+        <div class="am-check-item">
+          <span class="am-check-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <div>
+            <strong style="color:#fff; font-size:13px; display:block;">Comprehensive 7-Module Admin Desk</strong>
+            <span style="font-size:12px; color:#94a3b8;">Dashboard, Subscriptions, Payments, Issues, Events, Articles Content, and Inbox Submissions.</span>
+          </div>
+        </div>
+
+        <div class="am-check-item">
+          <span class="am-check-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <div>
+            <strong style="color:#fff; font-size:13px; display:block;">Mobile &amp; Desktop Responsive</strong>
+            <span style="font-size:12px; color:#94a3b8;">Zero horizontal overflow, collapsible layouts from 320px mobile to ultra-wide displays.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="am-hub-footer">
+    &copy; 2026 annoura (أنوارة) Platform • High Performance Editorial &amp; Operations Management System
+  </footer>
+
+</body>
+</html>

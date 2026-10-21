@@ -150,7 +150,7 @@ class AM_Admin_Router {
         if ( ! $tab && isset( $_GET['tab'] ) ) {
             $tab = sanitize_key( $_GET['tab'] );
         }
-        $valid_tabs = [ 'dashboard', 'subscriptions', 'payments', 'issues', 'events-updates', 'content', 'inbox' ];
+        $valid_tabs = [ 'dashboard', 'subscriptions', 'payments', 'issues', 'events-updates', 'content', 'inbox', 'settings' ];
         if ( ! in_array( $tab, $valid_tabs, true ) ) {
             $tab = 'dashboard';
         }
@@ -244,16 +244,35 @@ class AM_Admin_Router {
         if ( $action === 'save_issue' ) {
             AM_Roles::check( 'am_manage_issues' );
             $issue_id = absint( $_POST['issue_id'] ?? 0 );
+
+            $cover_image_id  = absint( $_POST['cover_image_id'] ?? 0 );
+            $cover_image_url = ! empty( $_POST['cover_image_url'] ) ? esc_url_raw( $_POST['cover_image_url'] ) : '';
+
+            // Handle cover image file upload
+            if ( ! empty( $_FILES['cover_image_file']['name'] ) && ! empty( $_FILES['cover_image_file']['tmp_name'] ) ) {
+                require_once ABSPATH . 'wp-admin/includes/image.php';
+                require_once ABSPATH . 'wp-admin/includes/file.php';
+                require_once ABSPATH . 'wp-admin/includes/media.php';
+
+                $attachment_id = media_handle_upload( 'cover_image_file', 0 );
+                if ( ! is_wp_error( $attachment_id ) ) {
+                    $cover_image_id = $attachment_id;
+                    $cover_image_url = wp_get_attachment_image_url( $attachment_id, 'full' );
+                }
+            }
+
             AM_Issues::save( [
                 'issue_number'          => sanitize_text_field( $_POST['issue_number'] ?? '' ),
                 'title'                 => sanitize_text_field( $_POST['title'] ?? '' ),
                 'publication_date'      => sanitize_text_field( $_POST['publication_date'] ?? current_time( 'Y-m-d' ) ),
-                'cover_image_id'        => absint( $_POST['cover_image_id'] ?? 0 ),
+                'cover_image_id'        => $cover_image_id ?: null,
+                'cover_image_url'       => $cover_image_url,
                 'pdf_file'              => sanitize_text_field( $_POST['pdf_file'] ?? '' ),
                 'summary'               => sanitize_textarea_field( $_POST['summary'] ?? '' ),
                 'status'                => sanitize_text_field( $_POST['status'] ?? 'draft' ),
                 'digital_access_policy' => sanitize_text_field( $_POST['digital_access_policy'] ?? 'restricted' ),
             ], $issue_id );
+
             wp_safe_redirect( add_query_arg( 'msg', 'issue_saved', $redirect_to ) );
             exit;
         }
@@ -264,6 +283,40 @@ class AM_Admin_Router {
             $issue_id = absint( $_POST['issue_id'] ?? 0 );
             $count = AM_Issues::allocate( $issue_id );
             wp_safe_redirect( add_query_arg( [ 'msg' => 'issue_allocated', 'allocated' => $count ], $redirect_to ) );
+            exit;
+        }
+
+        // ── Batch Update Distribution (Checkboxes Action) ──
+        if ( $action === 'batch_update_distribution' ) {
+            AM_Roles::check( 'am_manage_issues' );
+            $issue_id  = absint( $_POST['issue_id'] ?? 0 );
+            $alloc_ids = ! empty( $_POST['alloc_ids'] ) ? (array) $_POST['alloc_ids'] : [];
+            $status    = sanitize_text_field( $_POST['delivery_status'] ?? '' );
+            $tracking  = sanitize_text_field( $_POST['tracking_reference'] ?? '' );
+
+            if ( ! empty( $alloc_ids ) && ! empty( $status ) ) {
+                AM_Issues::batch_update_delivery( $alloc_ids, $status, $tracking );
+            }
+
+            $redir = add_query_arg( [ 'tab' => 'issues', 'issue_id' => $issue_id, 'msg' => 'distribution_updated' ], $redirect_to );
+            wp_safe_redirect( $redir );
+            exit;
+        }
+
+        // ── Single Distribution Status / Tracking Update ──
+        if ( $action === 'update_single_distribution' ) {
+            AM_Roles::check( 'am_manage_issues' );
+            $alloc_id  = absint( $_POST['alloc_id'] ?? 0 );
+            $issue_id  = absint( $_POST['issue_id'] ?? 0 );
+            $status    = sanitize_text_field( $_POST['status'] ?? 'allocated' );
+            $tracking  = sanitize_text_field( $_POST['tracking_reference'] ?? '' );
+
+            if ( $alloc_id ) {
+                AM_Issues::update_delivery( $alloc_id, $status, $tracking );
+            }
+
+            $redir = add_query_arg( [ 'tab' => 'issues', 'issue_id' => $issue_id, 'msg' => 'distribution_updated' ], $redirect_to );
+            wp_safe_redirect( $redir );
             exit;
         }
 
@@ -283,6 +336,46 @@ class AM_Admin_Router {
                 wp_safe_redirect( add_query_arg( 'msg', 'inbox_updated', $redirect_to ) );
                 exit;
             }
+        }
+
+        // ── Plan Settings Actions ──
+        if ( $action === 'save_plan' ) {
+            AM_Roles::check( 'am_manage_subscriptions' );
+            $result = AM_Plans::save( $_POST );
+            if ( is_wp_error( $result ) ) {
+                $err = urlencode( $result->get_error_message() );
+                wp_safe_redirect( add_query_arg( [ 'tab' => 'settings', 'msg' => 'plan_error', 'err' => $err ], $redirect_to ) );
+            } else {
+                wp_safe_redirect( add_query_arg( [ 'tab' => 'settings', 'msg' => 'plan_saved' ], $redirect_to ) );
+            }
+            exit;
+        }
+
+        if ( $action === 'delete_plan' ) {
+            AM_Roles::check( 'am_manage_subscriptions' );
+            $plan_id = absint( $_POST['plan_id'] ?? 0 );
+            if ( $plan_id ) {
+                AM_Plans::delete( $plan_id );
+            }
+            wp_safe_redirect( add_query_arg( [ 'tab' => 'settings', 'msg' => 'plan_deleted' ], $redirect_to ) );
+            exit;
+        }
+
+        if ( $action === 'toggle_plan_status' ) {
+            AM_Roles::check( 'am_manage_subscriptions' );
+            $plan_id = absint( $_POST['plan_id'] ?? 0 );
+            if ( $plan_id ) {
+                AM_Plans::toggle_active( $plan_id );
+            }
+            wp_safe_redirect( add_query_arg( [ 'tab' => 'settings', 'msg' => 'plan_status_toggled' ], $redirect_to ) );
+            exit;
+        }
+
+        if ( $action === 'save_pricing_settings' ) {
+            AM_Roles::check( 'am_manage_subscriptions' );
+            AM_Plans::save_settings( $_POST );
+            wp_safe_redirect( add_query_arg( [ 'tab' => 'settings', 'msg' => 'settings_saved' ], $redirect_to ) );
+            exit;
         }
     }
 

@@ -233,6 +233,7 @@ class AM_Subscriptions {
             'email'                    => $email,
             'institute_id'             => $institute_id,
             'student_identifier'       => $student_identifier,
+            'students_json'            => ! empty( $data['students_json'] ) ? ( is_array( $data['students_json'] ) ? wp_json_encode( $data['students_json'] ) : $data['students_json'] ) : null,
             'subscriber_address'       => $address,
             'delivery_address'         => $delivery_address,
             'plan_id'                  => $plan ? $plan->id : null,
@@ -278,5 +279,33 @@ class AM_Subscriptions {
         }
 
         return $sub_id;
+    }
+
+    /**
+     * Get students list for an institutional subscription.
+     */
+    public static function get_students( $sub ) {
+        if ( is_numeric( $sub ) ) {
+            $sub = self::get( $sub );
+        }
+        if ( ! $sub ) {
+            return [];
+        }
+
+        // 1. Direct from students_json column
+        if ( ! empty( $sub->students_json ) ) {
+            $decoded = json_decode( $sub->students_json, true );
+            if ( is_array( $decoded ) && ! empty( $decoded ) ) {
+                return $decoded;
+            }
+        }
+
+        // 2. From am_pending_subscriptions option
+        $pending = get_option( 'am_pending_subscriptions', [] );
+        if ( ! empty( $sub->subscriber_code ) && isset( $pending[ $sub->subscriber_code ]['students'] ) ) {
+            return $pending[ $sub->subscriber_code ]['students'];
+        }
+
+        return [];
     }
 }

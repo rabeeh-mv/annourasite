@@ -55,75 +55,100 @@ $events_query = new WP_Query( [
 ] );
 ?>
 
-<!-- ═══════ HERO: Featured Issue ═══════ -->
-<section class="am-hero" aria-label="<?php esc_attr_e( 'العدد المميز', 'arabic-magazine' ); ?>">
-    <div class="container">
-        <div class="am-hero__inner">
+<?php
+// ─── ANNOURA Hero Data Setup ──────────────────────────────────────────────────
+$hero_title         = 'annoura';
+$hero_issue_label   = 'العدد 12 – أكتوبر 2026';
+$hero_desc          = 'مجلة فكرية ثقافية تعنى بقضايا الفكر والأدب والبحث العلمي، وتقدّم دراسات نقدية معمقة وحوارات فكرية رصينة.';
+$hero_issue_url     = home_url( '/issue/latest/' );
+$hero_subscribe_url = home_url( '/subscriptions/' );
 
-            <!-- Issue info -->
-            <div class="am-hero__content">
-                <div class="am-hero__meta">
-                    <span class="am-hero__issue-badge">
-                        <?php
-                        if ( $featured_issue_id ) {
-                            $issue_number = get_post_meta( $featured_issue_id, '_am_issue_number', true );
-                            /* translators: %s: issue number */
-                            echo esc_html( sprintf( __( 'العدد %s', 'arabic-magazine' ), $issue_number ) );
-                        } else {
-                            esc_html_e( 'آخر إصدار', 'arabic-magazine' );
-                        }
-                        ?>
-                    </span>
+if ( $featured_issue_id ) {
+    $issue_num = get_post_meta( $featured_issue_id, '_am_issue_number', true );
+    $pub_date  = get_post_meta( $featured_issue_id, '_am_publication_date', true );
+    $summary   = get_post_meta( $featured_issue_id, '_am_summary', true );
 
-                    <?php if ( $featured_issue_id ) : ?>
-                    <span class="am-hero__date">
-                        <?php
-                        $pub_date = get_post_meta( $featured_issue_id, '_am_publication_date', true );
-                        if ( $pub_date ) {
-                            echo esc_html( date_i18n( get_option( 'date_format' ), strtotime( $pub_date ) ) );
-                        }
-                        ?>
-                    </span>
-                    <?php endif; ?>
-                </div>
+    if ( $issue_num || $pub_date ) {
+        $hero_issue_label = sprintf(
+            'العدد %s %s',
+            $issue_num ?: '12',
+            $pub_date ? '– ' . date_i18n( 'F Y', strtotime( $pub_date ) ) : '– أكتوبر 2026'
+        );
+    }
+    if ( $summary ) {
+        $hero_desc = $summary;
+    }
+    $hero_issue_url = get_permalink( $featured_issue_id );
+}
 
-                <?php if ( $featured_issue_id ) : ?>
-                    <h1 class="am-hero__title"><?php echo esc_html( get_the_title( $featured_issue_id ) ); ?></h1>
-                    <p class="am-hero__summary">
-                        <?php echo esc_html( get_post_meta( $featured_issue_id, '_am_summary', true ) ); ?>
-                    </p>
-                <?php else : ?>
-                    <h1 class="am-hero__title"><?php bloginfo( 'name' ); ?></h1>
-                    <p class="am-hero__summary"><?php bloginfo( 'description' ); ?></p>
-                <?php endif; ?>
+// 3 Featured Topics (from latest articles or curated defaults)
+$hero_topics = [];
+if ( $latest_query->have_posts() ) {
+    $posts_arr = $latest_query->posts;
+    for ( $i = 0; $i < min( 3, count( $posts_arr ) ); $i++ ) {
+        $hero_topics[] = get_the_title( $posts_arr[$i]->ID );
+    }
+}
+if ( empty( $hero_topics ) ) {
+    $hero_topics = [
+        'سؤال الهوية وتجديد الفكر العربي المعاصر',
+        'مقاربات نقدية في الرواية والنص الأدبي الحديث',
+        'حوار خاص: آفاق النشر والترجمة وأسئلة المستقبل',
+    ];
+}
 
-                <div class="am-hero__actions">
-                    <?php if ( $featured_issue_id ) : ?>
-                    <a href="<?php echo esc_url( get_permalink( $featured_issue_id ) ); ?>" class="btn btn--primary btn--lg" id="hero-issue-link">
-                        <?php esc_html_e( 'تصفح العدد', 'arabic-magazine' ); ?>
-                    </a>
-                    <?php endif; ?>
-                    <a href="<?php echo esc_url( home_url( '/subscriptions/' ) ); ?>" class="btn btn--outline btn--lg" id="hero-subscribe-btn">
-                        <?php esc_html_e( 'اشترك الآن', 'arabic-magazine' ); ?>
-                    </a>
-                </div>
-            </div><!-- /.am-hero__content -->
+// Cover image URL
+$cover_img_url = '';
+if ( $featured_issue_id && has_post_thumbnail( $featured_issue_id ) ) {
+    $cover_img_url = get_the_post_thumbnail_url( $featured_issue_id, 'full' );
+}
+if ( empty( $cover_img_url ) ) {
+    $cover_img_url = get_template_directory_uri() . '/assets/images/cover-issue-12.svg';
+}
+?>
 
-            <!-- Issue cover -->
-            <div class="am-hero__cover" aria-hidden="true">
-                <?php if ( $featured_issue_id && has_post_thumbnail( $featured_issue_id ) ) : ?>
-                    <?php echo get_the_post_thumbnail( $featured_issue_id, 'am-issue', [ 'alt' => get_the_title( $featured_issue_id ), 'loading' => 'eager' ] ); ?>
-                <?php else : ?>
-                    <!-- Placeholder cover -->
-                    <div style="aspect-ratio:3/4;background:var(--clr-accent-lt);border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;color:var(--clr-accent);font-size:var(--fs-2xl);font-weight:700;">
-                        <?php bloginfo( 'name' ); ?>
-                    </div>
-                <?php endif; ?>
-            </div>
+<!-- ═══════ ANNOURA: Latest Issue Hero Section ═══════ -->
+<section class="an-hero" dir="rtl" lang="ar" aria-labelledby="an-hero-title">
+  <div class="an-hero__inner">
 
-        </div><!-- /.am-hero__inner -->
-    </div><!-- /.container -->
-</section><!-- /.am-hero -->
+    <!-- DETAILS (first in HTML = right side in RTL) -->
+    <div class="an-hero__text">
+      <span class="an-hero__badge"><?php esc_html_e( 'آخر إصدار', 'arabic-magazine' ); ?></span>
+
+      <h1 id="an-hero-title" class="an-hero__title"><?php echo esc_html( $hero_title ); ?></h1>
+      <p class="an-hero__issue"><?php echo esc_html( $hero_issue_label ); ?></p>
+
+      <p class="an-hero__desc">
+        <?php echo esc_html( $hero_desc ); ?>
+      </p>
+
+      <ul class="an-hero__topics" aria-label="<?php esc_attr_e( 'في هذا العدد', 'arabic-magazine' ); ?>">
+        <?php foreach ( $hero_topics as $topic ) : ?>
+        <li><?php echo esc_html( $topic ); ?></li>
+        <?php endforeach; ?>
+      </ul>
+
+      <dl class="an-hero__meta">
+        <div><dt><?php esc_html_e( 'الصفحات', 'arabic-magazine' ); ?></dt><dd>96</dd></div>
+        <div><dt><?php esc_html_e( 'المقالات', 'arabic-magazine' ); ?></dt><dd>14</dd></div>
+        <div><dt><?php esc_html_e( 'الصدور', 'arabic-magazine' ); ?></dt><dd><?php esc_html_e( 'شهري', 'arabic-magazine' ); ?></dd></div>
+      </dl>
+
+      <div class="an-hero__actions">
+        <a class="an-btn an-btn--solid" href="<?php echo esc_url( $hero_subscribe_url ); ?>"><?php esc_html_e( 'اشترك الآن', 'arabic-magazine' ); ?></a>
+        <a class="an-btn an-btn--ghost" href="<?php echo esc_url( $hero_issue_url ); ?>"><?php esc_html_e( 'تصفّح العدد', 'arabic-magazine' ); ?></a>
+      </div>
+    </div>
+
+    <!-- COVER (second in HTML = left side in RTL) -->
+    <a class="an-hero__cover" href="<?php echo esc_url( $hero_issue_url ); ?>" aria-label="<?php esc_attr_e( 'تصفّح العدد الأخير', 'arabic-magazine' ); ?>">
+      <span class="an-hero__cover-frame">
+        <img src="<?php echo esc_url( $cover_img_url ); ?>" alt="<?php echo esc_attr( sprintf( __( 'غلاف العدد الأخير من %s', 'arabic-magazine' ), $hero_title ) ); ?>" width="480" height="640">
+      </span>
+    </a>
+
+  </div>
+</section>
 
 <!-- ═══════ LATEST ARTICLES ═══════ -->
 <?php if ( $latest_query->have_posts() ) : ?>

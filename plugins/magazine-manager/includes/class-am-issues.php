@@ -56,6 +56,7 @@ class AM_Issues {
             'title'                 => sanitize_text_field( $data['title'] ?? '' ),
             'publication_date'      => sanitize_text_field( $data['publication_date'] ?? current_time( 'Y-m-d' ) ),
             'cover_image_id'        => ! empty( $data['cover_image_id'] ) ? absint( $data['cover_image_id'] ) : null,
+            'cover_image_url'       => ! empty( $data['cover_image_url'] ) ? esc_url_raw( $data['cover_image_url'] ) : '',
             'pdf_file'              => sanitize_text_field( $data['pdf_file'] ?? '' ),
             'summary'               => sanitize_textarea_field( $data['summary'] ?? '' ),
             'status'                => sanitize_text_field( $data['status'] ?? 'draft' ),
@@ -70,6 +71,60 @@ class AM_Issues {
             $wpdb->insert( $table, $save_data );
             return $wpdb->insert_id;
         }
+    }
+
+    /**
+     * Get published issues only (for public website).
+     */
+    public static function get_published() {
+        return self::get_all( [ 'status' => 'published' ] );
+    }
+
+    /**
+     * Get cover image URL for an issue (uploaded attachment, custom URL, or theme fallback).
+     */
+    public static function get_cover_url( $issue ) {
+        if ( ! empty( $issue->cover_image_id ) ) {
+            $attach_url = wp_get_attachment_image_url( $issue->cover_image_id, 'full' );
+            if ( $attach_url ) {
+                return $attach_url;
+            }
+        }
+
+        if ( ! empty( $issue->cover_image_url ) ) {
+            return $issue->cover_image_url;
+        }
+
+        // Default editorial fallback
+        if ( function_exists( 'get_template_directory_uri' ) ) {
+            return get_template_directory_uri() . '/assets/images/cover-issue-12.svg';
+        }
+
+        return '';
+    }
+
+    /**
+     * Get all articles connected to this magazine issue.
+     */
+    public static function get_connected_articles( $issue_id ) {
+        if ( ! $issue_id ) {
+            return [];
+        }
+
+        return get_posts( [
+            'post_type'      => 'post',
+            'post_status'    => 'publish',
+            'posts_per_page' => -1,
+            'meta_query'     => [
+                [
+                    'key'     => '_am_magazine_issue_id',
+                    'value'   => $issue_id,
+                    'compare' => '=',
+                ],
+            ],
+            'orderby'        => 'meta_value_num date',
+            'order'          => 'ASC',
+        ] );
     }
 
     /**
@@ -119,7 +174,7 @@ class AM_Issues {
         $table_alloc = $wpdb->prefix . 'am_subscription_issues';
         $table_subs  = $wpdb->prefix . 'am_subscriptions';
 
-        $sql = "SELECT a.*, s.subscriber_code, s.name, s.phone, s.delivery_address, s.subscriber_type
+        $sql = "SELECT a.*, s.subscriber_code, s.name, s.phone, s.email, s.delivery_address, s.subscriber_type, s.student_identifier, s.students_json
                 FROM $table_alloc a
                 LEFT JOIN $table_subs s ON a.subscription_id = s.id
                 WHERE a.magazine_issue_id = %d
@@ -137,7 +192,7 @@ class AM_Issues {
 
         $update = [ 'status' => $status ];
         if ( ! empty( $tracking ) ) {
-            $update['tracking_reference'] = $tracking;
+            $update['tracking_reference'] = sanitize_text_field( $tracking );
         }
 
         if ( $status === 'dispatched' ) {
@@ -146,6 +201,47 @@ class AM_Issues {
             $update['delivered_at'] = current_time( 'mysql' );
         }
 
-        return $wpdb->update( $table, $update, [ 'id' => $alloc_id ] );
+        return $wpdb->update( $table, $update, [ 'id' => absint( $alloc_id ) ] );
+    }
+
+    /**
+     * Batch update delivery status and tracking references.
+     */
+    public static function batch_update_delivery( $alloc_ids, $status, $tracking = '' ) {
+        global $wpdb;
+        $table = $wpdb->prefix . 'am_subscription_issues';
+
+        if ( empty( $alloc_ids ) ) {
+            return 0;
+        }
+
+        $clean_ids = array_filter( array_map( 'absint', (array) $alloc_ids ) );
+        if ( empty( $clean_ids ) ) {
+            return 0;
+        }
+
+        $ids_in = implode( ',', $clean_ids );
+        $update_data = [ 'status' => $status ];
+
+        if ( ! empty( $tracking ) ) {
+            $update_data['tracking_reference'] = sanitize_text_field( $tracking );
+        }
+
+        if ( $status === 'dispatched' ) {
+            $update_data['dispatched_at'] = current_time( 'mysql' );
+        } elseif ( $status === 'delivered' ) {
+            $update_data['delivered_at'] = current_time( 'mysql' );
+        }
+
+        $set_parts = [];
+        $params    = [];
+        foreach ( $update_data as $col => $val ) {
+            $set_parts[] = "$col = %s";
+            $params[]    = $val;
+        }
+        $set_sql = implode( ', ', $set_parts );
+
+        $sql = "UPDATE $table SET $set_sql WHERE id IN ($ids_in)";
+        return $wpdb->query( $wpdb->prepare( $sql, $params ) );
     }
 }

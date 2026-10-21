@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ANNOURA Admin — Payment Verification & Financial Ledger</title>
+    <link rel="stylesheet" href="plugins/magazine-manager/admin/assets/css/admin.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f8fafc;
+            margin: 0;
+            padding: 0;
+            color: #1e293b;
+        }
+        .am-admin-body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .am-admin-topbar {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 14px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .am-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800;
+            font-size: 17px;
+            color: #0f172a;
+        }
+        .am-brand-badge {
+            background: #b5622e;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 4px;
+            letter-spacing: 0.05em;
+        }
+
+        /* Primary Admin Tabs Bar */
+        .am-admin-tabs-bar {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0 32px;
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+        }
+        .am-admin-tab-link {
+            padding: 14px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #64748b;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .am-admin-tab-link:hover {
+            color: #0f172a;
+            border-bottom-color: #cbd5e1;
+        }
+        .am-admin-tab-link.is-active {
+            color: #b5622e;
+            border-bottom-color: #b5622e;
+            font-weight: 700;
+        }
+        .am-tab-counter {
+            background: #fee2e2;
+            color: #dc2626;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 999px;
+        }
+
+        .am-content-wrap {
+            max-width: 1360px;
+            margin: 28px auto;
+            padding: 0 24px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* KPI Cards Grid */
+        .am-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+        .am-kpi-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 18px 22px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .am-kpi-label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #64748b;
+        }
+        .am-kpi-val {
+            font-size: 28px;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 6px 0 2px;
+        }
+        .am-kpi-sub {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        /* Filter Controls */
+        .am-filter-panel {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .am-search-input {
+            padding: 8px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 13px;
+            min-width: 280px;
+            outline: none;
+        }
+        .am-pill-btn {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .am-pill-btn.is-active, .am-pill-btn:hover {
+            background: #0f172a;
+            color: #fff;
+            border-color: #0f172a;
+        }
+
+        /* Table */
+        .am-panel {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            overflow: hidden;
+        }
+        .am-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .am-table th {
+            text-align: left;
+            padding: 12px 18px;
+            font-weight: 700;
+            color: #475569;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .am-table td {
+            padding: 14px 18px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #334155;
+            vertical-align: middle;
+        }
+        .am-table tr:hover td {
+            background: #fbfcfe;
+        }
+
+        .am-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .am-badge--success { background: #ecfdf5; color: #059669; }
+        .am-badge--warning { background: #fffbeb; color: #d97706; }
+        .am-badge--danger { background: #fef2f2; color: #dc2626; }
+
+        .am-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.15s;
+        }
+        .am-btn--verify { background: #059669; color: #fff; }
+        .am-btn--verify:hover { background: #047857; }
+        .am-btn--reject { background: #fff; border-color: #cbd5e1; color: #dc2626; }
+        .am-btn--reject:hover { background: #fee2e2; }
+        .am-btn--receipt { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+        .am-btn--receipt:hover { background: #e2e8f0; }
+
+        /* Modal */
+        .am-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        .am-modal.is-open { display: flex; }
+        .am-modal-box {
+            background: #fff;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 520px;
+            overflow: hidden;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .am-modal-header {
+            padding: 16px 22px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .am-modal-body {
+            padding: 20px 22px;
+        }
+        .am-modal-footer {
+            padding: 14px 22px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            background: #f8fafc;
+        }
+    </style>
+</head>
+<body class="am-admin-body">
+
+    <!-- Topbar -->
+    <header class="am-admin-topbar">
+        <div class="am-brand">
+            <span>أنوارة</span>
+            <span class="am-brand-badge">MANAGEMENT</span>
+            <span style="color:#64748b;font-weight:500;font-size:14px;">| Payment Desk &amp; Ledger</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:16px;">
+            <a href="home-preview.html" style="font-size:13px;color:#b5622e;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;gap:4px;">
+                👁️ View Public Site &rarr;
+            </a>
+            <div style="font-size:13px;color:#64748b;">
+                Role: <strong>Payment Manager</strong>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="am-admin-tabs-bar" aria-label="Admin Sections">
+        <a href="admin-dashboard-preview.html" class="am-admin-tab-link">
+            <span>📊</span> Dashboard
+        </a>
+        <a href="admin-subscriptions-preview.html" class="am-admin-tab-link">
+            <span>👥</span> Subscriptions
+        </a>
+        <a href="admin-payment-preview.html" class="am-admin-tab-link is-active">
+            <span>💳</span> Payments <span class="am-tab-counter">3</span>
+        </a>
+        <a href="admin-issues-preview.html" class="am-admin-tab-link">
+            <span>📦</span> Magazine Issues
+        </a>
+        <a href="admin-events-preview.html" class="am-admin-tab-link">
+            <span>🗓️</span> Events &amp; Updates
+        </a>
+        <a href="admin-content-preview.html" class="am-admin-tab-link">
+            <span>📝</span> Articles Content
+        </a>
+        <a href="admin-inbox-preview.html" class="am-admin-tab-link">
+            <span>📥</span> Inbox Article <span class="am-tab-counter">3</span>
+        </a>
+        <a href="admin-settings-preview.html" class="am-admin-tab-link">
+            <span>⚙️</span> Plan Settings
+        </a>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="am-content-wrap">
+
+        <!-- KPI Grid -->
+        <div class="am-kpi-grid">
+            <div class="am-kpi-card">
+                <span class="am-kpi-label">Verified Collections (Total)</span>
+                <div class="am-kpi-val" style="color:#059669;">₹17,78,400</div>
+                <span class="am-kpi-sub">Across 1,482 active subscriptions</span>
+            </div>
+            <div class="am-kpi-card">
+                <span class="am-kpi-label">Pending Verification Queue</span>
+                <div class="am-kpi-val" style="color:#d97706;">₹16,800</div>
+                <span class="am-kpi-sub">3 transactions awaiting bank audit</span>
+            </div>
+            <div class="am-kpi-card">
+                <span class="am-kpi-label">Verified Collections (This Month)</span>
+                <div class="am-kpi-val">₹2,84,000</div>
+                <span class="am-kpi-sub">October 2026 issue cycle</span>
+            </div>
+            <div class="am-kpi-card">
+                <span class="am-kpi-label">Payment Mode Share</span>
+                <div class="am-kpi-val" style="font-size:22px;">86% UPI</div>
+                <span class="am-kpi-sub">14% Bank NEFT/RTGS Transfer</span>
+            </div>
+        </div>
+
+        <!-- Filter & Search Toolbar -->
+        <div class="am-filter-panel">
+            <div style="display:flex; align-items:center; gap:8px;">
+                <button class="am-pill-btn is-active" onclick="filterTable('all', this)">All Transactions (8)</button>
+                <button class="am-pill-btn" onclick="filterTable('pending', this)">Pending Verification (3)</button>
+                <button class="am-pill-btn" onclick="filterTable('verified', this)">Verified (4)</button>
+                <button class="am-pill-btn" onclick="filterTable('rejected', this)">Rejected / Flagged (1)</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px;">
+                <input type="text" id="pay-search" class="am-search-input" placeholder="Search by UTR, reference, subscriber...">
+                <button type="button" class="am-btn am-btn--verify" onclick="openRecordPaymentModal()">+ Record Manual Payment</button>
+            </div>
+        </div>
+
+        <!-- Transactions Ledger Table -->
+        <div class="am-panel">
+            <table class="am-table" id="payments-table">
+                <thead>
+                    <tr>
+                        <th>Date &amp; Time</th>
+                        <th>Reference / UTR</th>
+                        <th>Subscriber &amp; Plan</th>
+                        <th>Method</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Verified By</th>
+                        <th style="text-align:right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr data-status="pending">
+                        <td>Today, 02:40 PM</td>
+                        <td>
+                            <strong style="color:#b5622e;">SUB-819204</strong>
+                            <span style="font-size:11px; color:#64748b; display:block;">UTR: <code>UPI-7491028391</code></span>
+                        </td>
+                        <td>
+                            <strong>Dr. Farooq Abdullah</strong>
+                            <span style="font-size:11px; color:#64748b; display:block;">Personal • Annual Plan (1 Copy)</span>
+                        </td>
+                        <td>UPI (GPay)</td>
+                        <td><strong>₹1,200</strong></td>
+                        <td><span class="am-badge am-badge--warning">Pending Check</span></td>
+                        <td><span style="color:#94a3b8;">Awaiting Staff</span></td>
+                        <td style="text-align:right;">
+                            <button class="am-btn am-btn--verify" onclick="verifyPayment(this, 'SUB-819204', '₹1,200')">Verify</button>
+                            <button class="am-btn am-btn--reject" onclick="rejectPayment(this, 'SUB-819204')">Reject</button>
+                        </td>
+                    </tr>
+                    <tr data-status="pending">
+                        <td>Today, 11:15 AM</td>
+                        <td>
+                            <strong style="color:#b5622e;">SUB-491028</strong>
+                            <span style="font-size:11px; color:#64748b; display:block;">UTR: <code>NEFT-20261019028</code></span>
+                        </td>
+                        <td>
+                            <strong>Al-Jamia Islamic University</strong>
+                            <span style="font-size:11px; color:#64748b; display:block;">Institution • Annual (24 Copies)</span>
+                        </td>
+                        <td>NEFT / RTGS</td>
+                        <td><strong>₹28,800</strong></td>
+                        <td><span class="am-badge am-badge--warning">Pending Check</span></td>
+                        <td><span style="color:#94a3b8;">Awaiting Staff</span></td>
+                        <td style="text-align:right;">
+                            <button class="am-btn am-btn--verify" onclick="verifyPayment(this, 'SUB-491028', '₹28,800')">Verify</button>
+                            <button class="am-btn am-btn--reject" onclick="rejectPayment(this, 'SUB-491028')">Reject</button>
+                        </td>
+                    </tr>
+                    <tr data-status="pending">
+                        <td>Yesterday, 05:20 PM</td>
+                        <td>
+                            <strong style="color:#b5622e;">SUB-381920</strong>
+                            <span style="font-size:11px; color:#64748b; display:block;">UTR: <code>UPI-9018274619</code></span>
+                        </td>
+                        <td>
+                            <strong>Madeenathunnoor Academy</strong>
+                            <span style="font-size:11px; color:#64748b; display:block;">Institution • Annual (12 Copies)</span>
+                        </td>
+                        <td>UPI (PhonePe)</td>
+                        <td><strong>₹14,400</strong></td>
+                        <td><span class="am-badge am-badge--warning">Pending Check</span></td>
+                        <td><span style="color:#94a3b8;">Awaiting Staff</span></td>
+                        <td style="text-align:right;">
+                            <button class="am-btn am-btn--verify" onclick="verifyPayment(this, 'SUB-381920', '₹14,400')">Verify</button>
+                            <button class="am-btn am-btn--reject" onclick="rejectPayment(this, 'SUB-381920')">Reject</button>
+                        </td>
+                    </tr>
+                    <tr data-status="verified">
+                        <td>18 Oct 2026</td>
+                        <td>
+                            <strong>SUB-771920</strong>
+                            <span style="font-size:11px; color:#64748b; display:block;">UTR: <code>UPI-4819203810</code></span>
+                        </td>
+                        <td>
+                            <strong>Prof. Khalid Al-Mansoor</strong>
+                            <span style="font-size:11px; color:#64748b; display:block;">Personal • Annual Plan (1 Copy)</span>
+                        </td>
+                        <td>UPI</td>
+                        <td><strong>₹1,200</strong></td>
+                        <td><span class="am-badge am-badge--success">Verified</span></td>
+                        <td>Admin (Finance)</td>
+                        <td style="text-align:right;">
+                            <button class="am-btn am-btn--receipt" onclick="printReceipt('SUB-771920', 'Prof. Khalid Al-Mansoor', '₹1,200')">📄 Receipt</button>
+                        </td>
+                    </tr>
+                    <tr data-status="verified">
+                        <td>16 Oct 2026</td>
+                        <td>
+                            <strong>SUB-661028</strong>
+                            <span style="font-size:11px; color:#64748b; display:block;">UTR: <code>NEFT-20261016012</code></span>
+                        </td>
+                        <td>
+                            <strong>Markaz Knowledge City Campus</strong>
+                            <span style="font-size:11px; color:#64748b; display:block;">Institution • Annual (35 Copies)</span>
+                        </td>
+                        <td>Bank Transfer</td>
+                        <td><strong>₹42,000</strong></td>
+                        <td><span class="am-badge am-badge--success">Verified</span></td>
+                        <td>Admin (Finance)</td>
+                        <td style="text-align:right;">
+                            <button class="am-btn am-btn--receipt" onclick="printReceipt('SUB-661028', 'Markaz Campus', '₹42,000')">📄 Receipt</button>
+                        </td>
+                    </tr>
+                    <tr data-status="verified">
+                        <td>15 Oct 2026</td>
+                        <td>
+                            <strong>SUB-552019</strong>
+                            <span style="font-size:11px; color:#64748b; display:block;">UTR: <code>UPI-3819208371</code></span>
+                        </td>
+                        <td>
+                            <strong>Zainab Al-Ghamdi</strong>
+                            <span style="font-size:11px; color:#64748b; display:block;">Personal • Half-Year (1 Copy)</span>
+                        </td>
+                        <td>UPI</td>
+                        <td><strong>₹650</strong></td>
+                        <td><span class="am-badge am-badge--success">Verified</span></td>
+                        <td>Staff (Habeeb)</td>
+                        <td style="text-align:right;">
+                            <button class="am-btn am-btn--receipt" onclick="printReceipt('SUB-552019', 'Zainab Al-Ghamdi', '₹650')">📄 Receipt</button>
+                        </td>
+                    </tr>
+                    <tr data-status="verified">
+                        <td>12 Oct 2026</td>
+                        <td>
+                            <strong>SUB-441920</strong>
+                            <span style="font-size:11px; color:#64748b; display:block;">UTR: <code>CASH-2026-091</code></span>
+                        </td>
+                        <td>
+                            <strong>Omar Farooq</strong>
+                            <span style="font-size:11px; color:#64748b; display:block;">Personal • Annual (2 Copies)</span>
+                        </td>
+                        <td>Cash at Office</td>
+                        <td><strong>₹2,400</strong></td>
+                        <td><span class="am-badge am-badge--success">Verified</span></td>
+                        <td>Staff (Desk)</td>
+                        <td style="text-align:right;">
+                            <button class="am-btn am-btn--receipt" onclick="printReceipt('SUB-441920', 'Omar Farooq', '₹2,400')">📄 Receipt</button>
+                        </td>
+                    </tr>
+                    <tr data-status="rejected">
+                        <td>10 Oct 2026</td>
+                        <td>
+                            <strong>SUB-110291</strong>
+                            <span style="font-size:11px; color:#64748b; display:block;">UTR: <code>INVALID-99102</code></span>
+                        </td>
+                        <td>
+                            <strong>Tariq Aziz</strong>
+                            <span style="font-size:11px; color:#64748b; display:block;">Personal • Annual (1 Copy)</span>
+                        </td>
+                        <td>UPI (Screenshot)</td>
+                        <td><strong>₹1,200</strong></td>
+                        <td><span class="am-badge am-badge--danger">Rejected (Fake UTR)</span></td>
+                        <td>Admin (Finance)</td>
+                        <td style="text-align:right;">
+                            <span style="font-size:12px; color:#dc2626;">Fraud Flagged</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+
+    <!-- Modal: Record Payment -->
+    <div class="am-modal" id="record-pay-modal">
+        <div class="am-modal-box">
+            <div class="am-modal-header">
+                <strong style="font-size:15px;">Record Offline / Manual Payment</strong>
+                <button type="button" onclick="closeRecordPaymentModal()" style="background:none; border:none; font-size:18px; cursor:pointer;">&times;</button>
+            </div>
+            <form onsubmit="handleManualPaymentSubmit(event)">
+                <div class="am-modal-body">
+                    <div style="margin-bottom:14px;">
+                        <label style="font-size:12px; font-weight:700; color:#475569; display:block; margin-bottom:4px;">Subscriber Reference / Code</label>
+                        <input type="text" required placeholder="e.g. SUB-940128" style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; box-sizing:border-box;">
+                    </div>
+                    <div style="margin-bottom:14px;">
+                        <label style="font-size:12px; font-weight:700; color:#475569; display:block; margin-bottom:4px;">Amount Received (₹ INR)</label>
+                        <input type="number" required placeholder="1200" style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; box-sizing:border-box;">
+                    </div>
+                    <div style="margin-bottom:14px;">
+                        <label style="font-size:12px; font-weight:700; color:#475569; display:block; margin-bottom:4px;">Payment Method</label>
+                        <select style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; box-sizing:border-box;">
+                            <option>Cash Receipt at Office</option>
+                            <option>Direct Bank Transfer / NEFT</option>
+                            <option>Cheque / Demand Draft</option>
+                            <option>UPI QR Counter</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-size:12px; font-weight:700; color:#475569; display:block; margin-bottom:4px;">Transaction / Receipt Note</label>
+                        <textarea rows="2" placeholder="e.g. Received by counter desk receipt #819" style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; box-sizing:border-box;"></textarea>
+                    </div>
+                </div>
+                <div class="am-modal-footer">
+                    <button type="button" class="am-btn am-btn--receipt" onclick="closeRecordPaymentModal()">Cancel</button>
+                    <button type="submit" class="am-btn am-btn--verify">Save &amp; Verify Payment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function filterTable(status, btn) {
+            document.querySelectorAll('.am-pill-btn').forEach(b => b.classList.remove('is-active'));
+            btn.classList.add('is-active');
+
+            const rows = document.querySelectorAll('#payments-table tbody tr');
+            rows.forEach(r => {
+                if (status === 'all' || r.dataset.status === status) {
+                    r.style.display = '';
+                } else {
+                    r.style.display = 'none';
+                }
+            });
+        }
+
+        document.getElementById('pay-search').addEventListener('input', (e) => {
+            const q = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('#payments-table tbody tr');
+            rows.forEach(r => {
+                const text = r.textContent.toLowerCase();
+                r.style.display = text.includes(q) ? '' : 'none';
+            });
+        });
+
+        function verifyPayment(btn, ref, amount) {
+            if (confirm(`Confirm verification of payment for ${ref} (${amount}) after bank check?`)) {
+                const row = btn.closest('tr');
+                row.dataset.status = 'verified';
+                row.cells[5].innerHTML = '<span class="am-badge am-badge--success">Verified</span>';
+                row.cells[6].textContent = 'Admin (Just now)';
+                row.cells[7].innerHTML = `<button class="am-btn am-btn--receipt" onclick="printReceipt('${ref}', 'Subscriber', '${amount}')">📄 Receipt</button>`;
+                alert(`Payment for ${ref} successfully verified! Subscriber account is now fully credited and active.`);
+            }
+        }
+
+        function rejectPayment(btn, ref) {
+            const note = prompt(`Enter rejection reason for ${ref} (e.g. UTR not found on bank statement):`);
+            if (note) {
+                const row = btn.closest('tr');
+                row.dataset.status = 'rejected';
+                row.cells[5].innerHTML = '<span class="am-badge am-badge--danger">Rejected</span>';
+                row.cells[6].textContent = 'Admin (Flagged)';
+                row.cells[7].innerHTML = `<span style="font-size:12px; color:#dc2626;">Rejected (${note})</span>`;
+            }
+        }
+
+        function printReceipt(ref, name, amount) {
+            alert(`Receipt for ${name} (${ref}) for ${amount}:\n\nReceipt #REC-${Math.floor(10000+Math.random()*90000)}\nDate: ${new Date().toLocaleDateString()}\nStatus: Verified & Settled\nAccount: Al-Majallah Al-Arabiyya`);
+        }
+
+        function openRecordPaymentModal() {
+            document.getElementById('record-pay-modal').classList.add('is-open');
+        }
+
+        function closeRecordPaymentModal() {
+            document.getElementById('record-pay-modal').classList.remove('is-open');
+        }
+
+        function handleManualPaymentSubmit(e) {
+            e.preventDefault();
+            alert('Manual payment logged and verified successfully! Updated in ledger.');
+            closeRecordPaymentModal();
+        }
+    </script>
+</body>
+</html>

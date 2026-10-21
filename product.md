@@ -184,12 +184,15 @@ more information from the custom admin.
 balance/payment-history view, or subscriber outstanding-payment page in
 this release.**
 
-### 3.5 Packets --- label/content to confirm
+### 3.5 Magazine Issues --- أعداد المجلة
 
-Keep the requested public page label "Packets". Its precise meaning
-should be confirmed with the client rather than assumed. It can support
-a title, description, category, thumbnail, date, attachment/link, and
-visibility/status.
+Public archive and catalog for magazine issues. Displays published magazine
+issues with cover page uploads, issue titles, issue numbers, publication dates,
+short editorial summaries, and the list of connected articles published in each issue.
+
+- Admin uploads cover image (file upload or URL) and editorial summary in the Magazine Issues module.
+- Strict visibility rule: Only issues marked as 'Published' are shown on the public site.
+- Articles in WordPress can be connected to specific magazine issues with page numbers.
 
 ### 3.6 About Us --- من نحن
 

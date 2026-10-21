@@ -40,6 +40,24 @@ while ( have_posts() ) :
         <!-- Meta -->
         <div class="am-single-hero__meta">
             <?php echo am_category_badge(); ?>
+
+            <?php
+            // Connected Magazine Issue Badge
+            $connected_issue_id = (int) get_post_meta( get_the_ID(), '_am_magazine_issue_id', true );
+            if ( $connected_issue_id && class_exists( 'AM_Issues' ) ) {
+                $issue_obj = AM_Issues::get( $connected_issue_id );
+                if ( $issue_obj && $issue_obj->status === 'published' ) {
+                    $page_num = get_post_meta( get_the_ID(), '_am_article_issue_page', true );
+                    ?>
+                    <a href="<?php echo esc_url( home_url( '/issues/?issue=' . $issue_obj->id ) ); ?>" class="am-badge" style="background:var(--clr-accent-lt);color:var(--clr-accent-dk);border:1px solid var(--clr-accent-border);text-decoration:none;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:4px;font-size:var(--fs-xs);font-weight:600;">
+                        <span>📖</span>
+                        <span>العدد <?php echo esc_html( $issue_obj->issue_number ); ?><?php if ( $page_num ) echo ' (ص ' . esc_html( $page_num ) . ')'; ?></span>
+                    </a>
+                    <?php
+                }
+            }
+            ?>
+
             <time class="am-card__date" datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>">
                 <?php echo am_icon( 'calendar' ); ?>
                 <?php echo am_arabic_date(); ?>

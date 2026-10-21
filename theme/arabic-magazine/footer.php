@@ -93,7 +93,7 @@
                         <li><a href="<?php echo esc_url( home_url( '/subscriptions/' ) ); ?>"><?php esc_html_e( 'اشترك الآن', 'arabic-magazine' ); ?></a></li>
                         <li><a href="<?php echo esc_url( home_url( '/subscriptions/#plans' ) ); ?>"><?php esc_html_e( 'خطط الاشتراك', 'arabic-magazine' ); ?></a></li>
                         <li><a href="<?php echo esc_url( home_url( '/submit-article/' ) ); ?>"><?php esc_html_e( 'إرسال مقال', 'arabic-magazine' ); ?></a></li>
-                        <li><a href="<?php echo esc_url( home_url( '/packets/' ) ); ?>"><?php esc_html_e( 'الحزم', 'arabic-magazine' ); ?></a></li>
+                        <li><a href="<?php echo esc_url( home_url( '/issues/' ) ); ?>"><?php esc_html_e( 'أعداد المجلة', 'arabic-magazine' ); ?></a></li>
                     </ul>
                 <?php endif; ?>
             </div>

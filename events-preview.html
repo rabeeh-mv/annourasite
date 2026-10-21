@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>المستجدات والفعاليات | annoura - الأنشطة والندوات والإعلانات</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --clr-bg: #fafaf9;
+      --clr-surface: #ffffff;
+      --clr-border: #e6d6c8;
+      --clr-border-light: #f0f0ee;
+      --clr-text: #1f1a17;
+      --clr-text-2: #484643;
+      --clr-text-3: #6b615a;
+      --clr-accent: #b5622f;
+      --clr-accent-lt: #f7ede4;
+      --clr-accent-border: #e6d6c8;
+      --clr-accent-dk: #8f4a1f;
+      
+      --font-arabic: 'Amiri', serif;
+      --font-ui: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+      
+      --radius-sm: 4px;
+      --radius: 8px;
+      --radius-lg: 12px;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+      --shadow: 0 4px 12px rgba(31, 26, 23, 0.08);
+      --shadow-lg: 0 12px 28px rgba(31, 26, 23, 0.12);
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --dur: 250ms;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--clr-bg);
+      color: var(--clr-text);
+      font-family: var(--font-ui);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .site-header {
+      background: #ffffff;
+      border-bottom: 1px solid #e5e5e3;
+      padding: 14px 28px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .site-header__inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .site-logo {
+      font-family: var(--font-arabic);
+      font-size: 28px;
+      font-weight: 700;
+      color: #1f1a17;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .site-logo span {
+      width: 36px;
+      height: 36px;
+      background: var(--clr-accent);
+      color: #fff;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .site-nav {
+      display: flex;
+      gap: 20px;
+      list-style: none;
+      align-items: center;
+      margin: 0;
+      padding: 0;
+    }
+    .site-nav a {
+      text-decoration: none;
+      color: var(--clr-text-2);
+      font-weight: 500;
+      font-size: 15px;
+      transition: color 0.2s;
+      padding: 6px 4px;
+    }
+    .site-nav a:hover, .site-nav a.active {
+      color: var(--clr-accent);
+      font-weight: 600;
+    }
+    .site-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn-admin-pill {
+      font-size: 12px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      color: #64748b;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .btn-admin-pill:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .btn-primary {
+      background: var(--clr-accent);
+      color: #fff;
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .btn-primary:hover {
+      background: var(--clr-accent-dk);
+    }
+
+    /* Hero */
+    .am-archive-hero {
+      background: radial-gradient(circle at 15% 50%, var(--clr-accent-lt) 0, transparent 60%), #ffffff;
+      border-bottom: 1px solid var(--clr-border);
+      padding: 48px 24px;
+      text-align: right;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    .am-breadcrumbs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--clr-text-3);
+      margin-bottom: 16px;
+    }
+    .am-breadcrumbs a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .am-breadcrumbs a:hover {
+      color: var(--clr-accent);
+    }
+    .am-archive-hero h1 {
+      font-family: var(--font-arabic);
+      font-size: clamp(32px, 5vw, 44px);
+      font-weight: 700;
+      color: var(--clr-text);
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+    }
+    .am-archive-hero p {
+      font-size: 17px;
+      color: var(--clr-text-3);
+      max-width: 650px;
+      line-height: 1.8;
+    }
+
+    /* Filter Tabs */
+    .am-filter-nav {
+      display: flex;
+      gap: 8px;
+      margin: -24px auto 36px;
+      background: #fff;
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius-lg);
+      padding: 8px;
+      box-shadow: var(--shadow);
+      width: fit-content;
+      position: relative;
+      z-index: 10;
+    }
+    .am-tab-btn {
+      padding: 8px 20px;
+      border-radius: var(--radius);
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--clr-text-2);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .am-tab-btn.is-active {
+      background: var(--clr-accent);
+      color: #fff;
+    }
+
+    /* Events List */
+    .am-events-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 24px;
+      margin-bottom: 60px;
+    }
+    .am-event-card {
+      background: var(--clr-surface);
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .am-event-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+      border-color: #d8c2b0;
+    }
+    .am-event-card__head {
+      padding: 20px 22px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--clr-border-light);
+    }
+    .am-event-date-box {
+      width: 64px;
+      height: 64px;
+      background: var(--clr-accent-lt);
+      border: 1px solid var(--clr-accent-border);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--clr-accent);
+      flex-shrink: 0;
+      text-align: center;
+    }
+    .am-event-day {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .am-event-month {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+    .am-event-card__title {
+      font-family: var(--font-arabic);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--clr-text);
+      line-height: 1.45;
+      margin-bottom: 6px;
+    }
+    .am-event-status-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    .am-event-status-badge--past {
+      background: #f1f5f9;
+      color: #64748b;
+    }
+    .am-event-status-badge--update {
+      background: #fef3c7;
+      color: #b45309;
+    }
+    .am-event-card__body {
+      padding: 20px 22px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .am-event-meta-info {
+      font-size: 13px;
+      color: var(--clr-text-3);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .am-event-desc {
+      font-size: 14px;
+      color: var(--clr-text-2);
+      line-height: 1.8;
+      margin-bottom: 20px;
+      flex: 1;
+    }
+    .am-event-card__foot {
+      border-top: 1px solid var(--clr-border-light);
+      padding: 14px 22px;
+      background: #fafaf9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Modal */
+    .am-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .am-modal-overlay.is-active {
+      display: flex;
+    }
+    .am-event-modal-box {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 650px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      position: relative;
+      animation: amZoomIn 0.25s var(--ease);
+      padding: 36px 36px 32px;
+    }
+    .am-event-modal-close {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      border: none;
+      cursor: pointer;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+    }
+
+    /* Footer */
+    .am-main-footer {
+      background: #ffffff;
+      border-top: 1px solid #e5e5e3;
+      padding: 56px 24px 28px;
+    }
+    .am-footer-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 40px;
+      margin-bottom: 48px;
+    }
+    @media (max-width: 900px) {
+      .am-footer-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    @media (max-width: 560px) {
+      .am-footer-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .am-footer-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1a1917;
+      margin-bottom: 16px;
+    }
+    .am-footer-links {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .am-footer-links a {
+      color: #4a4845;
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 0.2s;
+    }
+    .am-footer-links a:hover {
+      color: var(--clr-accent);
+    }
+    .am-footer-bottom {
+      max-width: 1200px;
+      margin: 0 auto;
+      border-top: 1px solid #f0f0ee;
+      padding-top: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: #7a7774;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Nav Bar -->
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="home-preview.html" class="site-logo">
+        <span>ن</span>
+        annoura
+      </a>
+      <ul class="site-nav">
+        <li><a href="home-preview.html">الرئيسية</a></li>
+        <li><a href="articles-preview.html">المقالات</a></li>
+        <li><a href="issues-preview.html">أعداد المجلة</a></li>
+        <li><a href="events-preview.html" class="active">المستجدات والفعاليات</a></li>
+        <li><a href="about-preview.html">من نحن</a></li>
+        <li><a href="submit-article-preview.html">إرسال مقال</a></li>
+        <li><a href="subscription-preview.html">الاشتراكات</a></li>
+      </ul>
+      <div class="site-actions">
+        <a href="admin-dashboard-preview.html" class="btn-admin-pill" title="English Admin Management Portal">
+          <span>⚙️</span>
+          <span>Admin Portal</span>
+        </a>
+        <a href="subscription-preview.html" class="btn-primary">اشترك الآن</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Header -->
+  <div class="am-archive-hero">
+    <div class="container">
+      <nav class="am-breadcrumbs">
+        <a href="home-preview.html">الرئيسية</a>
+        <span>/</span>
+        <span>المستجدات والفعاليات</span>
+      </nav>
+      <h1>المستجدات والفعاليات الثقافية</h1>
+      <p>
+        متابعة حية لجميع الندوات، المؤتمرات الفكرية، وحلقات النقاش التي تنظمها مجلة أنوارة، بالإضافة إلى البيانات الصحفية ومستجدات أعداد المجلة.
+      </p>
+    </div>
+  </div>
+
+  <div class="container">
+    
+    <!-- Filter Tabs -->
+    <div class="am-filter-nav">
+      <button class="am-tab-btn is-active" data-filter="all">جميع الأنشطة</button>
+      <button class="am-tab-btn" data-filter="upcoming">الفعاليات القادمة</button>
+      <button class="am-tab-btn" data-filter="update">المستجدات والإعلانات</button>
+      <button class="am-tab-btn" data-filter="past">الفعاليات السابقة</button>
+    </div>
+
+    <!-- Events Grid -->
+    <div class="am-events-grid" id="events-container">
+      <!-- Injected via JavaScript -->
+    </div>
+
+  </div>
+
+  <!-- Registration / Detail Modal -->
+  <div class="am-modal-overlay" id="event-modal" role="dialog" aria-modal="true">
+    <div class="am-event-modal-box">
+      <button class="am-event-modal-close" onclick="closeEventModal()" aria-label="إغلاق">&times;</button>
+      
+      <span class="am-event-status-badge" id="modal-ev-badge" style="margin-bottom:12px;">قادمة</span>
+      <h2 id="modal-ev-title" style="font-family:var(--font-arabic); font-size:24px; font-weight:700; margin-bottom:14px; color:#1a1917;">
+        عنوان الفعالية
+      </h2>
+      
+      <div style="background:#fafaf8; border:1px solid #e5e5e3; border-radius:8px; padding:14px 18px; margin-bottom:20px; font-size:13px; color:#4a4845; display:flex; flex-direction:column; gap:8px;" id="modal-ev-meta">
+        <!-- Meta details -->
+      </div>
+
+      <p id="modal-ev-desc" style="font-size:15px; color:#2e2824; line-height:1.9; margin-bottom:24px;">
+        وصف كامل ومحاور الندوة أو المستجد
+      </p>
+
+      <div style="border-top:1px solid #f0f0ee; padding-top:20px; display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:13px; color:#6b615a;">الدخول مجاني مع التسجيل المسبق</span>
+        <button type="button" class="btn-primary" onclick="alert('تم تأكيد حجز مقعدك بنجاح! سيصلك رابط الحضور عبر البريد.')">
+          تسجيل الحضور الآن
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="am-main-footer">
+    <div class="am-footer-grid">
+      <div>
+        <a href="home-preview.html" class="site-logo" style="margin-bottom:14px;">
+          <span>ن</span>
+          annoura
+        </a>
+        <p style="font-size:14px; color:#6b615a; line-height:1.8; margin-bottom:18px;">
+          مجلة فكرية ثقافية تعنى بقضايا الفكر والأدب والبحث العلمي وتصدر دورياً في حلة ورقية وإلكترونية رصينة.
+        </p>
+      </div>
+
+      <div>
+        <h4 class="am-footer-title">صفحات المجلة</h4>
+        <ul class="am-footer-links">
+          <li><a href="home-preview.html">الرئيسية</a></li>
+          <li><a href="articles-preview.html">المقالات</a></li>
+          <li><a href="issues-preview.html">أعداد المجلة</a></li>
+          <li><a href="events-preview.html">المستجدات والفعاليات</a></li>
+          <li><a href="about-preview.html">من نحن</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="am-footer-title">الاشتراك</h4>
+        <ul class="am-footer-links">
+          <li><a href="subscription-preview.html">بوابة الاشتراكات (English)</a></li>
+          <li><a href="submit-article-preview.html">إرسال مقال للنشر</a></li>
+          <li><a href="admin-dashboard-preview.html">لوحة الإدارة (Admin)</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="am-footer-title">تواصل معنا</h4>
+        <ul class="am-footer-links" style="font-size:13px; color:#4a4845;">
+          <li>📍 مبنى المركز الثقافي، كيرلا، الهند</li>
+          <li>✉️ contact@annoura-magazine.com</li>
+          <li>📞 +91 98765 43210</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="am-footer-bottom">
+      <div>&copy; 2026 مجلة أنوارة (annoura) — جميع الحقوق محفوظة.</div>
+      <div style="display:flex; gap:16px;">
+        <a href="home-preview.html" style="color:inherit; text-decoration:none;">الرئيسية</a>
+        <span>•</span>
+        <a href="admin-dashboard-preview.html" style="color:var(--clr-accent); font-weight:600; text-decoration:none;">Admin Portal</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const EVENTS_DATA = [
+      {
+        id: 1,
+        type: "upcoming",
+        statusText: "فعالية قادمة",
+        statusClass: "",
+        day: "26",
+        month: "أكتوبر",
+        title: "ندوة: آفاق الترجمة الفلسفية وتحديات المصطلح العربي",
+        time: "⏰ 4:30 مساءً بتوقيت مكة المكرمة",
+        location: "📍 قاعة المحاضرات الكبرى & بث مباشر عبر زوم",
+        desc: "تتناول هذه الندوة المعمقة إشكاليات تعريب المصطلحات الفلسفية الحديثة في العلوم الإنسانية، بمشاركة نخبة من المترجمين الأكاديميين وأعضاء المجامع اللغوية."
+      },
+      {
+        id: 2,
+        type: "upcoming",
+        statusText: "فعالية قادمة",
+        statusClass: "",
+        day: "05",
+        month: "نوفمبر",
+        title: "حلقة نقاشية: السرد الروائي الجديد وأسئلة النقد الأدبي",
+        time: "⏰ 5:00 مساءً",
+        location: "📍 صالون المجلة الثقافي، المركز الرئيسي",
+        desc: "قراءة نقدية في النصوص الروائية الفائزة بالجوائز الأخيرة، ومناقشة تقنيات تيار الوعي والتخييل التاريخي في الرواية العربية الشابة."
+      },
+      {
+        id: 3,
+        type: "update",
+        statusText: "إعلان رسمي",
+        statusClass: "am-event-status-badge--update",
+        day: "16",
+        month: "أكتوبر",
+        title: "فتح باب استقبال الأبحاث والدراسات للعدد 13",
+        time: "📅 الموعد النهائي: 10 نوفمبر 2026",
+        location: "🌐 عبر بوابة التقديم الإلكترونية",
+        desc: "يسر هيئة تحرير مجلة أنوارة دعوة الكتاب والباحثين المتخصصين لإرسال دراساتهم المحكمة للعدد القادم المخصص لملف 'الذكاء الاصطناعي والعلوم الإنسانية'."
+      },
+      {
+        id: 4,
+        type: "upcoming",
+        statusText: "مؤتمر دوري",
+        statusClass: "",
+        day: "18",
+        month: "نوفمبر",
+        title: "مؤتمر النشر الثقافي وصناعة المجلات المحكمة في العالم العربي",
+        time: "⏰ 9:00 صباحاً – 4:00 عصراً",
+        location: "📍 مدرج المركز الثقافي الدولي",
+        desc: "مؤتمر سنوي يناقش معايير التحكيم الأكاديمي، وآليات تمويل واستدامة المجلات الثقافية المستقلة، والتحديات اللوجستية للطباعة والتوزيع الورقي."
+      },
+      {
+        id: 5,
+        type: "update",
+        statusText: "تحديث الشحن",
+        statusClass: "am-event-status-badge--update",
+        day: "08",
+        month: "أكتوبر",
+        title: "بدء شحن وتوزيع أعداد المشتركين للعدد 12",
+        time: "📦 طرود الشحن السريع",
+        location: "📍 جميع الولايات وممثليات الجامعات",
+        desc: "تم الانتهاء من تجهيز وتغليف جميع النسخ المطبوعة لاشتراكات الأفراد والجامعات والمكتبات المركزية وتسليمها لمندوبي البريد السريع."
+      },
+      {
+        id: 6,
+        type: "past",
+        statusText: "فعالية منتهية",
+        statusClass: "am-event-status-badge--past",
+        day: "15",
+        month: "سبتمبر",
+        title: "جلسة حوارية: سؤال التجديد والتراث مع الدكتور رضوان الهاشمي",
+        time: "⏰ تم الانتهاء (متاح كفيديو مسجل)",
+        location: "🌐 مسجلة على قناة المجلة باليوتيوب",
+        desc: "جلسة حوارية مثرية ناقشت محاور العدد الحادي عشر وأسئلة النهضة، وشهدت حضور أكثر من 500 باحث عبر البث الرقمي."
+      }
+    ];
+
+    let activeFilter = 'all';
+
+    function renderEvents() {
+      const container = document.getElementById('events-container');
+      container.innerHTML = '';
+
+      const filtered = EVENTS_DATA.filter(ev => {
+        if (activeFilter === 'all') return true;
+        return ev.type === activeFilter;
+      });
+
+      filtered.forEach(ev => {
+        const card = document.createElement('div');
+        card.className = 'am-event-card';
+        card.innerHTML = `
+          <div class="am-event-card__head">
+            <div class="am-event-date-box">
+              <span class="am-event-day">${ev.day}</span>
+              <span class="am-event-month">${ev.month}</span>
+            </div>
+            <div>
+              <span class="am-event-status-badge ${ev.statusClass}">${ev.statusText}</span>
+              <h3 class="am-event-card__title" style="margin-top:6px;">${ev.title}</h3>
+            </div>
+          </div>
+          <div class="am-event-card__body">
+            <div class="am-event-meta-info">
+              <span>${ev.time}</span>
+              <span>${ev.location}</span>
+            </div>
+            <p class="am-event-desc">${ev.desc}</p>
+          </div>
+          <div class="am-event-card__foot">
+            <span style="font-size:12px; font-weight:600; color:var(--clr-text-3);">مجلة أنوارة</span>
+            <button type="button" class="btn-primary" style="padding:6px 14px; font-size:13px;" onclick="openEventModal(${ev.id})">
+              عرض التفاصيل والتسجيل
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll('.am-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.am-tab-btn').forEach(b => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        activeFilter = btn.dataset.filter;
+        renderEvents();
+      });
+    });
+
+    function openEventModal(id) {
+      const ev = EVENTS_DATA.find(e => e.id === id);
+      if (!ev) return;
+
+      document.getElementById('modal-ev-badge').textContent = ev.statusText;
+      document.getElementById('modal-ev-title').textContent = ev.title;
+      document.getElementById('modal-ev-meta').innerHTML = `
+        <div><strong>التاريخ:</strong> ${ev.day} ${ev.month} 2026</div>
+        <div><strong>التوقيت:</strong> ${ev.time}</div>
+        <div><strong>المكان:</strong> ${ev.location}</div>
+      `;
+      document.getElementById('modal-ev-desc').textContent = ev.desc;
+
+      document.getElementById('event-modal').classList.add('is-active');
+    }
+
+    function closeEventModal() {
+      document.getElementById('event-modal').classList.remove('is-active');
+    }
+
+    window.addEventListener('click', (e) => {
+      const modal = document.getElementById('event-modal');
+      if (e.target === modal) {
+        closeEventModal();
+      }
+    });
+
+    renderEvents();
+  </script>
+</body>
+</html>

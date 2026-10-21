@@ -79,6 +79,7 @@ $categories = get_categories( [ 'hide_empty' => false ] );
                     <th>Article Title</th>
                     <th>Author</th>
                     <th>Category</th>
+                    <th>Magazine Issue</th>
                     <th>Date</th>
                     <th>Status</th>
                     <th>Actions</th>
@@ -91,6 +92,9 @@ $categories = get_categories( [ 'hide_empty' => false ] );
                         $cats = get_the_category( $art->ID );
                         $edit_url = get_edit_post_link( $art->ID );
                         $view_url = get_permalink( $art->ID );
+                        $issue_id = (int) get_post_meta( $art->ID, '_am_magazine_issue_id', true );
+                        $issue_page = get_post_meta( $art->ID, '_am_article_issue_page', true );
+                        $connected_issue = $issue_id && class_exists('AM_Issues') ? AM_Issues::get( $issue_id ) : null;
 
                         $status_cls = 'neutral';
                         if ( $art->post_status === 'publish' ) $status_cls = 'success';
@@ -107,6 +111,16 @@ $categories = get_categories( [ 'hide_empty' => false ] );
                                 <span class="am-status-badge am-status-badge--neutral"><?php echo esc_html( $cats[0]->name ); ?></span>
                             <?php else : ?>
                                 <span style="color:var(--am-text-muted);">Uncategorized</span>
+                            <?php endif; ?>
+                        </td>
+                        <td>
+                            <?php if ( $connected_issue ) : ?>
+                                <span class="am-status-badge am-status-badge--success" style="font-size:11px;">
+                                    📖 Issue #<?php echo esc_html( $connected_issue->issue_number ); ?>
+                                    <?php if ( $issue_page ) echo ' (p. ' . esc_html( $issue_page ) . ')'; ?>
+                                </span>
+                            <?php else : ?>
+                                <span style="color:var(--am-text-muted);font-size:12px;">— Standalone</span>
                             <?php endif; ?>
                         </td>
                         <td><?php echo esc_html( get_the_date( 'M j, Y', $art->ID ) ); ?></td>

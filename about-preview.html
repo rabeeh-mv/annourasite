@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>من نحن | annoura - رسالة المجلة وهيئة التحرير</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --clr-bg: #fafaf9;
+      --clr-surface: #ffffff;
+      --clr-border: #e6d6c8;
+      --clr-border-light: #f0f0ee;
+      --clr-text: #1f1a17;
+      --clr-text-2: #484643;
+      --clr-text-3: #6b615a;
+      --clr-accent: #b5622f;
+      --clr-accent-lt: #f7ede4;
+      --clr-accent-border: #e6d6c8;
+      --clr-accent-dk: #8f4a1f;
+      
+      --font-arabic: 'Amiri', serif;
+      --font-ui: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+      
+      --radius-sm: 4px;
+      --radius: 8px;
+      --radius-lg: 12px;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+      --shadow: 0 4px 12px rgba(31, 26, 23, 0.08);
+      --shadow-lg: 0 12px 28px rgba(31, 26, 23, 0.12);
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --dur: 250ms;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--clr-bg);
+      color: var(--clr-text);
+      font-family: var(--font-ui);
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .site-header {
+      background: #ffffff;
+      border-bottom: 1px solid #e5e5e3;
+      padding: 14px 28px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .site-header__inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .site-logo {
+      font-family: var(--font-arabic);
+      font-size: 28px;
+      font-weight: 700;
+      color: #1f1a17;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .site-logo span {
+      width: 36px;
+      height: 36px;
+      background: var(--clr-accent);
+      color: #fff;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .site-nav {
+      display: flex;
+      gap: 20px;
+      list-style: none;
+      align-items: center;
+      margin: 0;
+      padding: 0;
+    }
+    .site-nav a {
+      text-decoration: none;
+      color: var(--clr-text-2);
+      font-weight: 500;
+      font-size: 15px;
+      transition: color 0.2s;
+      padding: 6px 4px;
+    }
+    .site-nav a:hover, .site-nav a.active {
+      color: var(--clr-accent);
+      font-weight: 600;
+    }
+    .site-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn-admin-pill {
+      font-size: 12px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      color: #64748b;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .btn-admin-pill:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .btn-primary {
+      background: var(--clr-accent);
+      color: #fff;
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .btn-primary:hover {
+      background: var(--clr-accent-dk);
+    }
+
+    /* Hero */
+    .am-archive-hero {
+      background: radial-gradient(circle at 15% 50%, var(--clr-accent-lt) 0, transparent 60%), #ffffff;
+      border-bottom: 1px solid var(--clr-border);
+      padding: 48px 24px;
+      text-align: right;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    .am-breadcrumbs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--clr-text-3);
+      margin-bottom: 16px;
+    }
+    .am-breadcrumbs a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .am-breadcrumbs a:hover {
+      color: var(--clr-accent);
+    }
+    .am-archive-hero h1 {
+      font-family: var(--font-arabic);
+      font-size: clamp(32px, 5vw, 44px);
+      font-weight: 700;
+      color: var(--clr-text);
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+    }
+    .am-archive-hero p {
+      font-size: 17px;
+      color: var(--clr-text-3);
+      max-width: 650px;
+      line-height: 1.8;
+    }
+
+    /* Grid Layout */
+    .am-about-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 48px;
+      padding: 56px 0 80px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .am-about-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .am-article-prose {
+      font-size: 16px;
+      color: #2b2825;
+      line-height: 2;
+    }
+    .am-article-prose h2 {
+      font-family: var(--font-arabic);
+      font-size: 26px;
+      font-weight: 700;
+      color: #1a1917;
+      margin: 36px 0 14px;
+      border-bottom: 2px solid var(--clr-accent-lt);
+      padding-bottom: 8px;
+    }
+    .am-article-prose h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--clr-accent-dk);
+      margin: 24px 0 10px;
+    }
+    .am-article-prose p {
+      margin-bottom: 18px;
+    }
+
+    .am-team-card {
+      background: #fff;
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .am-team-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--clr-accent-lt);
+      color: var(--clr-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    /* Sidebar info box */
+    .am-contact-sidebar {
+      background: #ffffff;
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 96px;
+    }
+    .am-contact-sidebar h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1a1917;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--clr-border-light);
+      padding-bottom: 12px;
+    }
+    .am-contact-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 24px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      font-size: 14px;
+    }
+
+    /* Footer */
+    .am-main-footer {
+      background: #ffffff;
+      border-top: 1px solid #e5e5e3;
+      padding: 56px 24px 28px;
+    }
+    .am-footer-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 40px;
+      margin-bottom: 48px;
+    }
+    @media (max-width: 900px) {
+      .am-footer-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    @media (max-width: 560px) {
+      .am-footer-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .am-footer-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1a1917;
+      margin-bottom: 16px;
+    }
+    .am-footer-links {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .am-footer-links a {
+      color: #4a4845;
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 0.2s;
+    }
+    .am-footer-links a:hover {
+      color: var(--clr-accent);
+    }
+    .am-footer-bottom {
+      max-width: 1200px;
+      margin: 0 auto;
+      border-top: 1px solid #f0f0ee;
+      padding-top: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: #7a7774;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Nav Bar -->
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="home-preview.html" class="site-logo">
+        <span>ن</span>
+        annoura
+      </a>
+      <ul class="site-nav">
+        <li><a href="home-preview.html">الرئيسية</a></li>
+        <li><a href="articles-preview.html">المقالات</a></li>
+        <li><a href="issues-preview.html">أعداد المجلة</a></li>
+        <li><a href="events-preview.html">المستجدات والفعاليات</a></li>
+        <li><a href="about-preview.html" class="active">من نحن</a></li>
+        <li><a href="submit-article-preview.html">إرسال مقال</a></li>
+        <li><a href="subscription-preview.html">الاشتراكات</a></li>
+      </ul>
+      <div class="site-actions">
+        <a href="admin-dashboard-preview.html" class="btn-admin-pill" title="English Admin Management Portal">
+          <svg class="am-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Admin Portal</span>
+        </a>
+        <a href="subscription-preview.html" class="btn-primary">اشترك الآن</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Header -->
+  <div class="am-archive-hero">
+    <div class="container">
+      <nav class="am-breadcrumbs">
+        <a href="home-preview.html">الرئيسية</a>
+        <span>/</span>
+        <span>من نحن</span>
+      </nav>
+      <h1>من نحن — عن مجلة أنوارة</h1>
+      <p>
+        مجلة فكرية ثقافية محكمة تسعى لبناء جسور الحوار المعرفي الرصين، ونشر البحوث النقدية الملتزمة بالمعايير الأكاديمية وروح التجديد الحضاري.
+      </p>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="am-about-grid">
+      
+      <!-- Main Story -->
+      <article class="am-article-prose">
+        <h2>الرؤية والرسالة</h2>
+        <p>
+          انطلقت مجلة <strong>أنوارة (annoura)</strong> لتكون فضاءً معرفياً مستقلاً يحتفي بالعقل النقدي، ويسائل قضايا الفكر العربي والإسلامي وأسئلة العصر الراهن بأدوات رصينة تستلهم أصالة التراث وتستوعب مناهج العلوم الإنسانية الحديثة.
+        </p>
+        <p>
+          نؤمن بأن الكتابة الجادة هي ركيزة النهوض، ولذلك تحرص المجلة في كل عدد على طرح ملفات نوعية تشتبك مع إشكاليات الهوية، وتحولات الرواية والنص الأدبي، وفلسفة اللغة والترجمة، ومقاصد الشريعة في ظل الثورة الرقمية والتغيرات المجتمعية.
+        </p>
+
+        <h2>الهيئة الاستشارية وهيئة التحرير</h2>
+        <div style="margin-top:20px;">
+          <div class="am-team-card">
+            <div class="am-team-avatar">ر</div>
+            <div>
+              <strong style="display:block; font-size:16px;">د. رضوان الهاشمي</strong>
+              <span style="font-size:13px; color:var(--clr-text-3);">رئيس التحرير العام &nbsp;•&nbsp; أستاذ الفلسفة والفكر المعاصر</span>
+            </div>
+          </div>
+
+          <div class="am-team-card">
+            <div class="am-team-avatar">ف</div>
+            <div>
+              <strong style="display:block; font-size:16px;">أ. فاطمة الزهراء البخاري</strong>
+              <span style="font-size:13px; color:var(--clr-text-3);">مديرة التحرير التنفيذية &nbsp;•&nbsp; ناقدة وباحثة في السرديات العربية</span>
+            </div>
+          </div>
+
+          <div class="am-team-card">
+            <div class="am-team-avatar">ك</div>
+            <div>
+              <strong style="display:block; font-size:16px;">د. كمال الدين عارف</strong>
+              <span style="font-size:13px; color:var(--clr-text-3);">مستشار الترجمة والدراسات التراثية &nbsp;•&nbsp; عضو الجمعية الدولية للترجمة</span>
+            </div>
+          </div>
+
+          <div class="am-team-card">
+            <div class="am-team-avatar">ع</div>
+            <div>
+              <strong style="display:block; font-size:16px;">أ.د. عبد الرحمن الكواكبي</strong>
+              <span style="font-size:13px; color:var(--clr-text-3);">رئيس الهيئة العلمية الاستشارية &nbsp;•&nbsp; أستاذ الدراسات الإسلامية ومقاصد الشريعة</span>
+            </div>
+          </div>
+        </div>
+
+        <h2>دورية الصدور والطباعة</h2>
+        <p>
+          تصدر المجلة في دورة مطبوعة وإلكترونية منتظمة (6 أعداد في السنة - كل شهرين عدد)، مع ملاحق سنوية خاصة تسلّم مباشرة إلى عناوين المشتركين والمكتبات الجامعية المشتركة.
+        </p>
+
+        <h2>معايير النشر والتحكيم</h2>
+        <p>
+          تلتزم المجلة بنظام التحكيم العلمي المزدوج المعمى (Double-Blind Peer Review) لضمان نزاهة التقييم ومطابقة المواد المعايير الأكاديمية العالمية.
+        </p>
+      </article>
+
+      <!-- Contact Sidebar -->
+      <aside class="am-contact-sidebar">
+        <h3>معلومات الاتصال والمقر</h3>
+        
+        <ul class="am-contact-list">
+          <li>
+            <strong style="display:block; color:var(--clr-accent); font-size:12px; margin-bottom:2px;">المقر الرئيسي:</strong>
+            <span>مبنى المركز الثقافي الإسلامي، الطابق الثالث، كيرلا، الهند</span>
+          </li>
+          <li>
+            <strong style="display:block; color:var(--clr-accent); font-size:12px; margin-bottom:2px;">البريد الإلكتروني للتحرير:</strong>
+            <a href="mailto:editor@annoura-magazine.com" style="color:inherit; text-decoration:none;">editor@annoura-magazine.com</a>
+          </li>
+          <li>
+            <strong style="display:block; color:var(--clr-accent); font-size:12px; margin-bottom:2px;">إدارة الاشتراكات والتوزيع:</strong>
+            <a href="mailto:subscriptions@annoura-magazine.com" style="color:inherit; text-decoration:none;">subscriptions@annoura-magazine.com</a>
+          </li>
+          <li>
+            <strong style="display:block; color:var(--clr-accent); font-size:12px; margin-bottom:2px;">هاتف الاستفسارات وواتساب:</strong>
+            <span dir="ltr">+91 98765 43210</span>
+          </li>
+        </ul>
+
+        <div style="border-top:1px solid var(--clr-border-light); padding-top:20px;">
+          <a href="submit-article-preview.html" class="btn-primary" style="display:block; text-align:center; padding:12px; font-size:14px;">
+            تقديم بحث أو مقال للنشر
+          </a>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="am-main-footer">
+    <div class="am-footer-grid">
+      <div>
+        <a href="home-preview.html" class="site-logo" style="margin-bottom:14px;">
+          <span>ن</span>
+          annoura
+        </a>
+        <p style="font-size:14px; color:#6b615a; line-height:1.8; margin-bottom:18px;">
+          مجلة فكرية ثقافية تعنى بقضايا الفكر والأدب والبحث العلمي وتصدر دورياً في حلة ورقية وإلكترونية رصينة.
+        </p>
+      </div>
+
+      <div>
+        <h4 class="am-footer-title">صفحات المجلة</h4>
+        <ul class="am-footer-links">
+          <li><a href="home-preview.html">الرئيسية</a></li>
+          <li><a href="articles-preview.html">المقالات</a></li>
+          <li><a href="issues-preview.html">أعداد المجلة</a></li>
+          <li><a href="events-preview.html">المستجدات والفعاليات</a></li>
+          <li><a href="about-preview.html">من نحن</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="am-footer-title">الاشتراك</h4>
+        <ul class="am-footer-links">
+          <li><a href="subscription-preview.html">بوابة الاشتراكات (English)</a></li>
+          <li><a href="submit-article-preview.html">إرسال مقال للنشر</a></li>
+          <li><a href="admin-dashboard-preview.html">لوحة الإدارة (Admin)</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="am-footer-title">تواصل معنا</h4>
+        <ul class="am-footer-links" style="font-size:13px; color:#4a4845;">
+          <li style="display:flex;align-items:center;gap:8px;">
+            <svg class="am-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>مبنى المركز الثقافي، كيرلا، الهند</span>
+          </li>
+          <li style="display:flex;align-items:center;gap:8px;">
+            <svg class="am-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <span>contact@annoura-magazine.com</span>
+          </li>
+          <li style="display:flex;align-items:center;gap:8px;">
+            <svg class="am-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <span dir="ltr">+91 98765 43210</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="am-footer-bottom">
+      <div>&copy; 2026 مجلة أنوارة (annoura) — جميع الحقوق محفوظة.</div>
+      <div style="display:flex; gap:16px;">
+        <a href="home-preview.html" style="color:inherit; text-decoration:none;">الرئيسية</a>
+        <span>•</span>
+        <a href="admin-dashboard-preview.html" style="color:var(--clr-accent); font-weight:600; text-decoration:none;">Admin Portal</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

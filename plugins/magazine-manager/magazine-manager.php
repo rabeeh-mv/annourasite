@@ -24,6 +24,7 @@ define( 'AM_PLUGIN_URL',     plugin_dir_url( __FILE__ ) );
 require_once AM_PLUGIN_DIR . 'includes/class-am-db.php';
 require_once AM_PLUGIN_DIR . 'includes/class-am-roles.php';
 require_once AM_PLUGIN_DIR . 'includes/class-am-cpt.php';
+require_once AM_PLUGIN_DIR . 'includes/class-am-plans.php';
 require_once AM_PLUGIN_DIR . 'includes/class-am-subscriptions.php';
 require_once AM_PLUGIN_DIR . 'includes/class-am-payments.php';
 require_once AM_PLUGIN_DIR . 'includes/class-am-issues.php';
@@ -33,6 +34,7 @@ require_once AM_PLUGIN_DIR . 'includes/class-am-admin-router.php';
 // ─── Activation & Deactivation ───────────────────────────────────────────────
 function am_plugin_activate() {
     AM_DB::install();
+    AM_Plans::ensure_schema();
     AM_Roles::init_roles();
     AM_Admin_Router::add_rewrite_rules();
     flush_rewrite_rules();
@@ -58,10 +60,14 @@ if ( ! function_exists( 'am_get_active_plans' ) ) {
      * Returns active subscription plans directly from the custom database table.
      */
     function am_get_active_plans() {
-        global $wpdb;
-        $table = $wpdb->prefix . 'am_subscription_plans';
+        if ( class_exists( 'AM_Plans' ) ) {
+            $results = AM_Plans::get_all( false );
+        } else {
+            global $wpdb;
+            $table = $wpdb->prefix . 'am_subscription_plans';
+            $results = $wpdb->get_results( "SELECT * FROM $table WHERE is_active = 1 ORDER BY price DESC" );
+        }
 
-        $results = $wpdb->get_results( "SELECT * FROM $table WHERE is_active = 1 ORDER BY price DESC" );
         if ( empty( $results ) ) {
             return [];
         }
@@ -69,17 +75,24 @@ if ( ! function_exists( 'am_get_active_plans' ) ) {
         $plans = [];
         foreach ( $results as $row ) {
             $plans[ $row->slug ] = [
-                'id'          => $row->slug,
-                'db_id'       => $row->id,
-                'name'        => $row->name,
-                'period'      => $row->duration_months . ' months',
-                'price'       => (float) $row->price,
-                'issues'      => (int) $row->issues_included,
-                'featured'    => ( $row->slug === 'annual' ),
-                'description' => $row->description,
-                'features'    => [
+                'id'                   => $row->slug,
+                'db_id'                => $row->id,
+                'name'                 => $row->name,
+                'period'               => $row->duration_months . ' months',
+                'price'                => (float) $row->price,
+                'issues'               => (int) $row->issues_included,
+                'copies_included'      => ! empty( $row->copies_included ) ? (int) $row->copies_included : 1,
+                'price_per_extra_copy' => ! empty( $row->price_per_extra_copy ) ? (float) $row->price_per_extra_copy : 0.00,
+                'min_copies'           => ! empty( $row->min_copies ) ? (int) $row->min_copies : 1,
+                'max_copies'           => ! empty( $row->max_copies ) ? (int) $row->max_copies : 50,
+                'digital_access'       => $row->digital_access ?? 'included',
+                'badge'                => ! empty( $row->badge_text ) ? $row->badge_text : ( $row->slug === 'annual' ? 'Most Popular' : '' ),
+                'featured'             => ( $row->slug === 'annual' || ! empty( $row->badge_text ) ),
+                'description'          => $row->description,
+                'eligible_types'       => ! empty( $row->eligible_types ) ? explode( ',', $row->eligible_types ) : [ 'personal', 'student', 'institution' ],
+                'features'             => [
                     $row->issues_included . ' issues included',
-                    'Physical delivery included',
+                    ( ( ! empty( $row->copies_included ) && $row->copies_included > 1 ) ? $row->copies_included . ' copies per issue' : 'Physical delivery included' ),
                     'All subscriber types eligible',
                 ],
             ];

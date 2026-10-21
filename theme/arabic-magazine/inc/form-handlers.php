@@ -156,6 +156,7 @@ function am_handle_subscription_apply() {
 
     $institution_name   = isset( $_POST['institution_name'] ) ? sanitize_text_field( wp_unslash( $_POST['institution_name'] ) ) : '';
     $coordinator_name   = isset( $_POST['coordinator_name'] ) ? sanitize_text_field( wp_unslash( $_POST['coordinator_name'] ) ) : '';
+    $contract_number    = isset( $_POST['contract_number'] ) ? sanitize_text_field( wp_unslash( $_POST['contract_number'] ) ) : '';
     $payment_ref        = isset( $_POST['payment_reference'] ) ? sanitize_text_field( wp_unslash( $_POST['payment_reference'] ) ) : '';
     $plan_slug          = isset( $_POST['plan_id'] ) ? sanitize_text_field( wp_unslash( $_POST['plan_id'] ) ) : ( isset( $_POST['plan_slug'] ) ? sanitize_text_field( wp_unslash( $_POST['plan_slug'] ) ) : 'annual' );
     $copy_quantity      = isset( $_POST['copy_quantity'] ) ? max( 1, absint( $_POST['copy_quantity'] ) ) : 1;
@@ -205,6 +206,7 @@ function am_handle_subscription_apply() {
         'applicant_name'     => $applicant_name,
         'institution_name'   => $institution_name,
         'coordinator_name'   => $coordinator_name,
+        'contract_number'    => $contract_number,
         'phone'              => $phone,
         'email'              => $email,
         'plan'               => $plan_slug,
@@ -229,11 +231,13 @@ function am_handle_subscription_apply() {
             'phone'              => $phone,
             'email'              => $email,
             'student_identifier' => $coordinator_name ?: $institution_name,
+            'contract_number'    => $contract_number,
             'plan_slug'          => $plan_slug,
             'copies_count'       => $copy_quantity,
             'agreed_amount'      => $agreed_amount,
             'subscriber_address' => $full_address,
             'delivery_address'   => $full_address,
+            'students_json'      => ! empty( $students_data ) ? wp_json_encode( $students_data ) : null,
             'status'             => 'Pending Review',
             'record_payment'     => ! empty( $payment_ref ) ? 1 : 0,
             'payment_amount'     => $agreed_amount,

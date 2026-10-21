@@ -142,6 +142,7 @@ function am_fallback_nav() {
     echo '<ul class="am-nav__list">';
     echo '<li><a href="' . esc_url( home_url( '/' ) ) . '">' . esc_html__( 'الرئيسية', 'arabic-magazine' ) . '</a></li>';
     echo '<li><a href="' . esc_url( home_url( '/articles/' ) ) . '">' . esc_html__( 'المقالات', 'arabic-magazine' ) . '</a></li>';
+    echo '<li><a href="' . esc_url( home_url( '/issues/' ) ) . '">' . esc_html__( 'أعداد المجلة', 'arabic-magazine' ) . '</a></li>';
     echo '<li><a href="' . esc_url( home_url( '/updates/' ) ) . '">' . esc_html__( 'المستجدات', 'arabic-magazine' ) . '</a></li>';
     echo '<li><a href="' . esc_url( home_url( '/events/' ) ) . '">' . esc_html__( 'الفعاليات', 'arabic-magazine' ) . '</a></li>';
     echo '<li><a href="' . esc_url( home_url( '/about/' ) ) . '">' . esc_html__( 'من نحن', 'arabic-magazine' ) . '</a></li>';

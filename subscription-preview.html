@@ -1180,14 +1180,25 @@
   <!-- Header -->
   <header class="am-header">
     <div class="am-header__inner">
-      <a href="#" class="am-logo">
-        <div class="am-logo__badge">ض</div>
+      <a href="home-preview.html" class="am-logo">
+        <div class="am-logo__badge">ن</div>
         <div>
-          <span class="am-logo__text">Al-Majallah Al-Arabiyya</span>
-          <span class="am-logo__sub">Official Subscription Portal</span>
+          <span class="am-logo__text">annoura / أنوارة</span>
+          <span class="am-logo__sub">Official Subscription Portal (English LTR)</span>
         </div>
       </a>
-      <span class="am-lang-tag">English LTR</span>
+      <div style="display:flex; align-items:center; gap:16px;">
+        <nav style="display:flex; gap:16px; font-size:14px; font-weight:500;">
+          <a href="home-preview.html" style="text-decoration:none; color:var(--clr-text-2);">الرئيسية (Home)</a>
+          <a href="articles-preview.html" style="text-decoration:none; color:var(--clr-text-2);">المقالات</a>
+          <a href="issues-preview.html" style="text-decoration:none; color:var(--clr-text-2);">أعداد المجلة</a>
+          <a href="events-preview.html" style="text-decoration:none; color:var(--clr-text-2);">الفعاليات</a>
+        </nav>
+        <a href="admin-dashboard-preview.html" style="font-size:12px; font-weight:600; text-decoration:none; background:#f1f5f9; border:1px solid #e2e8f0; color:#475569; padding:4px 10px; border-radius:999px;">
+          ⚙️ Admin Portal
+        </a>
+        <span class="am-lang-tag">English LTR</span>
+      </div>
     </div>
   </header>
 
@@ -1364,6 +1375,11 @@
               </div>
 
               <div class="am-field am-form-grid--full">
+                <label class="am-label" for="inst-contract-no">Contract Number <span class="am-field-hint" style="display:inline;">(optional / if institutional agreement exists)</span></label>
+                <input type="text" id="inst-contract-no" class="am-input" placeholder="e.g. CNT-2026-042 / MOU-108">
+              </div>
+
+              <div class="am-field am-form-grid--full">
                 <label class="am-label" for="inst-address">Campus Central Delivery Address <span class="am-required">*</span></label>
                 <textarea id="inst-address" class="am-textarea" rows="2" placeholder="Department / Union Office, Main Campus Building"></textarea>
                 <span class="am-error-msg">Campus delivery address is required.</span>
@@ -1401,9 +1417,24 @@
           
           <!-- SUB-VIEW 3A: PERSONAL PLAN SELECTION -->
           <div id="view-personal-plans">
+
+            <!-- Personal Details Summary (Draft: "if personal show all details and the number of copy") -->
+            <div id="p-step3-details-box" style="background:#fcfbfa; border:1px solid #ebdcd0; border-radius:var(--radius); padding:16px 20px; margin-bottom:24px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid #f2e6dc; padding-bottom:8px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:16px;">👤</span>
+                  <strong style="font-size:13px; text-transform:uppercase; letter-spacing:0.04em; color:var(--clr-text-2);">Your Details</strong>
+                </div>
+                <button type="button" id="btn-edit-p-step2" style="background:none; border:none; color:var(--clr-accent); font-weight:700; font-size:12px; cursor:pointer; text-decoration:underline;">Edit Details</button>
+              </div>
+              <div id="p-step3-details-content" style="font-size:13px; color:var(--clr-text-2); display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px;">
+                <!-- Filled dynamically via JS -->
+              </div>
+            </div>
+
             <div class="am-section-header">
-              <h2 class="am-section-title">Select Your Plan</h2>
-              <p class="am-section-subtitle">Choose the subscription frequency and number of copies.</p>
+              <h2 class="am-section-title">Select Plan &amp; Number of Copies</h2>
+              <p class="am-section-subtitle">Choose the subscription frequency and physical copies dispatched per issue.</p>
             </div>
 
             <div class="am-plans-grid">
@@ -1835,10 +1866,28 @@
             const inst = document.getElementById('inst-name').value.trim();
             document.getElementById('union-display-title').textContent = `${coord || 'Union'} (${inst || 'Institution'}) Copy`;
             renderStudents();
+          } else {
+            populateStep3PersonalDetails();
           }
           goToStep(3);
         }
       });
+
+      function populateStep3PersonalDetails() {
+        const container = document.getElementById('p-step3-details-content');
+        if (!container) return;
+        container.innerHTML = `
+          <div><strong>Full Name:</strong> <div>${escapeHtml(state.personal.name)}</div></div>
+          <div><strong>Phone Number:</strong> <div>${escapeHtml(state.personal.phone)}</div></div>
+          <div><strong>Email:</strong> <div>${escapeHtml(state.personal.email || 'None')}</div></div>
+          <div style="grid-column: 1 / -1;"><strong>Delivery Address:</strong> <div>${escapeHtml(state.personal.address)}, ${escapeHtml(state.personal.city)} - ${escapeHtml(state.personal.pincode)}</div></div>
+        `;
+      }
+
+      const btnEditPStep2 = document.getElementById('btn-edit-p-step2');
+      if (btnEditPStep2) {
+        btnEditPStep2.addEventListener('click', () => goToStep(2));
+      }
 
       function validateStep2() {
         let valid = true;
@@ -1883,6 +1932,8 @@
               state.institution[f.key] = el.value.trim();
             }
           });
+          const contractEl = document.getElementById('inst-contract-no');
+          state.institution.contractNo = contractEl ? contractEl.value.trim() : '';
         }
 
         return valid;
@@ -2144,6 +2195,12 @@
               <label>Contact Phone</label>
               <p>${escapeHtml(state.institution.phone)}</p>
             </div>
+            ${state.institution.contractNo ? `
+            <div class="am-review-item">
+              <label>Contract Number</label>
+              <p><code style="background:#f1f5f9; padding:2px 6px; border-radius:4px; font-weight:700;">${escapeHtml(state.institution.contractNo)}</code></p>
+            </div>
+            ` : ''}
             <div class="am-review-item">
               <label>Central Campus Address</label>
               <p>${escapeHtml(state.institution.address)}, ${escapeHtml(state.institution.city)} - ${escapeHtml(state.institution.pincode)}</p>

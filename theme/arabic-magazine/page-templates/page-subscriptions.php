@@ -276,6 +276,11 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
                                 </div>
                             </div>
 
+                            <div class="am-form-group" style="margin-bottom:var(--sp-4);">
+                                <label for="wp-inst-contract">Contract Number <span style="font-weight:400;color:var(--clr-text-3);">(optional / if assigned)</span></label>
+                                <input type="text" id="wp-inst-contract" name="contract_number" placeholder="e.g. CNT-2026-042 / MOU-108">
+                            </div>
+
                             <div class="am-form-group">
                                 <label for="wp-inst-street">Campus Central Delivery Address <span class="required">*</span></label>
                                 <textarea id="wp-inst-street" rows="2" placeholder="Union Office / Library / Campus Building Address"></textarea>
