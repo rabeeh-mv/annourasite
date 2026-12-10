@@ -202,11 +202,15 @@ class AM_DB {
             author_name varchar(150) NOT NULL,
             author_email varchar(150) NOT NULL,
             author_phone varchar(50) DEFAULT '',
+            academic_affiliation varchar(255) DEFAULT '',
             article_title varchar(255) NOT NULL,
             category_id bigint(20) unsigned DEFAULT NULL,
             summary text NOT NULL,
+            article_text longtext DEFAULT NULL,
             protected_file_path varchar(255) NOT NULL DEFAULT '',
             original_file_name varchar(255) NOT NULL DEFAULT '',
+            protected_file_path_2 varchar(255) NOT NULL DEFAULT '',
+            original_file_name_2 varchar(255) NOT NULL DEFAULT '',
             status varchar(50) NOT NULL DEFAULT 'Received',
             reviewer_user_id bigint(20) unsigned DEFAULT NULL,
             editorial_notes text DEFAULT NULL,
@@ -218,6 +222,9 @@ class AM_DB {
             KEY status (status)
         ) $charset_collate;";
         dbDelta( $sql_submissions );
+
+        // Upgrade existing submissions table with new columns if missing
+        self::upgrade_submissions_table();
 
         // 9. Payment Audit Log
         $table_audit = $wpdb->prefix . 'am_payment_audit_log';
@@ -238,6 +245,35 @@ class AM_DB {
         // Seed default plans and migrate any option-stored submissions
         self::seed_default_plans();
         self::migrate_theme_options_data();
+    }
+
+    /**
+     * Add new columns to existing am_article_submissions table (safe ALTER for upgrades).
+     */
+    public static function upgrade_submissions_table() {
+        global $wpdb;
+        $table = $wpdb->prefix . 'am_article_submissions';
+
+        $columns = $wpdb->get_col( "SHOW COLUMNS FROM $table", 0 );
+        if ( empty( $columns ) ) return;
+
+        $alters = [];
+        if ( ! in_array( 'academic_affiliation', $columns, true ) ) {
+            $alters[] = "ADD COLUMN academic_affiliation varchar(255) DEFAULT '' AFTER author_phone";
+        }
+        if ( ! in_array( 'article_text', $columns, true ) ) {
+            $alters[] = "ADD COLUMN article_text longtext DEFAULT NULL AFTER summary";
+        }
+        if ( ! in_array( 'protected_file_path_2', $columns, true ) ) {
+            $alters[] = "ADD COLUMN protected_file_path_2 varchar(255) NOT NULL DEFAULT '' AFTER original_file_name";
+        }
+        if ( ! in_array( 'original_file_name_2', $columns, true ) ) {
+            $alters[] = "ADD COLUMN original_file_name_2 varchar(255) NOT NULL DEFAULT '' AFTER protected_file_path_2";
+        }
+
+        if ( ! empty( $alters ) ) {
+            $wpdb->query( "ALTER TABLE $table " . implode( ', ', $alters ) );
+        }
     }
 
     /**

@@ -57,10 +57,8 @@ class AM_Issues {
             'publication_date'      => sanitize_text_field( $data['publication_date'] ?? current_time( 'Y-m-d' ) ),
             'cover_image_id'        => ! empty( $data['cover_image_id'] ) ? absint( $data['cover_image_id'] ) : null,
             'cover_image_url'       => ! empty( $data['cover_image_url'] ) ? esc_url_raw( $data['cover_image_url'] ) : '',
-            'pdf_file'              => sanitize_text_field( $data['pdf_file'] ?? '' ),
             'summary'               => sanitize_textarea_field( $data['summary'] ?? '' ),
             'status'                => sanitize_text_field( $data['status'] ?? 'draft' ),
-            'digital_access_policy' => sanitize_text_field( $data['digital_access_policy'] ?? 'restricted' ),
         ];
 
         if ( $id > 0 ) {
@@ -129,23 +127,68 @@ class AM_Issues {
 
     /**
      * Allocate issue to all active eligible subscriptions.
+     * Prevents subscribers whose plan has completed (e.g. 1-month subscriber who already received their edition)
+     * from being allocated again in subsequent issues, and prunes any spurious un-dispatched allocations on re-sync.
      */
     public static function allocate( $issue_id ) {
         global $wpdb;
         $table_subs  = $wpdb->prefix . 'am_subscriptions';
         $table_alloc = $wpdb->prefix . 'am_subscription_issues';
+        $table_plans = $wpdb->prefix . 'am_subscription_plans';
 
         $issue = self::get( $issue_id );
         if ( ! $issue ) {
             return 0;
         }
 
-        // Active subscriptions
-        $subs = $wpdb->get_results( "SELECT id, copies_count FROM $table_subs WHERE status = 'Active'" );
+        // 1. RE-SYNC CLEANUP:
+        // Find existing allocations on this issue that are still in 'allocated' status (pending dispatch).
+        // If the subscriber has already completed their plan quota prior to this issue,
+        // or their subscription is inactive/expired/cancelled, prune the allocation so re-syncing
+        // immediately removes any previously mistakenly allocated rows.
+        $pending_allocs = $wpdb->get_results( $wpdb->prepare(
+            "SELECT a.id, a.subscription_id, a.status 
+             FROM $table_alloc a 
+             WHERE a.magazine_issue_id = %d AND a.status = 'allocated'",
+            $issue_id
+        ) );
+
+        if ( ! empty( $pending_allocs ) ) {
+            foreach ( $pending_allocs as $pa ) {
+                $sub = AM_Subscriptions::get( $pa->subscription_id );
+                if ( ! $sub || in_array( $sub->status, [ 'Cancelled', 'Rejected', 'Expired' ], true ) || AM_Subscriptions::is_plan_completed( $sub, $issue_id ) ) {
+                    $wpdb->delete( $table_alloc, [ 'id' => $pa->id ] );
+                    if ( $sub && $sub->status === 'Active' && AM_Subscriptions::is_plan_completed( $sub, $issue_id ) ) {
+                        $wpdb->update( $table_subs, [ 'status' => 'Expired' ], [ 'id' => $sub->id ] );
+                    }
+                }
+            }
+        }
+
+        // 2. ALLOCATE TO ELIGIBLE ACTIVE SUBSCRIPTIONS:
+        $subs = $wpdb->get_results(
+            "SELECT s.*, p.issues_included, p.duration_months
+             FROM $table_subs s
+             LEFT JOIN $table_plans p ON s.plan_id = p.id
+             WHERE s.status = 'Active'"
+        );
         $count = 0;
+        $today = current_time( 'Y-m-d' );
 
         foreach ( $subs as $sub ) {
-            // Check if already allocated
+            // Check end_date expiration
+            if ( ! empty( $sub->end_date ) && $sub->end_date !== '0000-00-00' && $sub->end_date < $today ) {
+                $wpdb->update( $table_subs, [ 'status' => 'Expired' ], [ 'id' => $sub->id ] );
+                continue;
+            }
+
+            // Check if subscriber's plan quota is already completed (excluding this issue)
+            if ( AM_Subscriptions::is_plan_completed( $sub, $issue_id ) ) {
+                $wpdb->update( $table_subs, [ 'status' => 'Expired' ], [ 'id' => $sub->id ] );
+                continue;
+            }
+
+            // Check if already allocated to this specific issue
             $exists = $wpdb->get_var( $wpdb->prepare(
                 "SELECT id FROM $table_alloc WHERE subscription_id = %d AND magazine_issue_id = %d",
                 $sub->id, $issue_id
@@ -160,6 +203,13 @@ class AM_Issues {
                     'created_at'        => current_time( 'mysql' ),
                 ] );
                 $count++;
+
+                // Check if this newly added allocation now completes their total plan quota
+                $max_issues = AM_Subscriptions::get_plan_issues_limit( $sub );
+                $total_allocated = AM_Subscriptions::get_allocated_issues_count( $sub->id );
+                if ( $total_allocated >= $max_issues ) {
+                    $wpdb->update( $table_subs, [ 'status' => 'Expired' ], [ 'id' => $sub->id ] );
+                }
             }
         }
 
@@ -167,16 +217,21 @@ class AM_Issues {
     }
 
     /**
-     * Get allocations for an issue.
+     * Get allocations for an issue with plan and subscriber metadata.
      */
     public static function get_allocations( $issue_id ) {
         global $wpdb;
         $table_alloc = $wpdb->prefix . 'am_subscription_issues';
         $table_subs  = $wpdb->prefix . 'am_subscriptions';
+        $table_plans = $wpdb->prefix . 'am_subscription_plans';
 
-        $sql = "SELECT a.*, s.subscriber_code, s.name, s.phone, s.email, s.delivery_address, s.subscriber_type, s.student_identifier, s.students_json
+        $sql = "SELECT a.*, s.subscriber_code, s.name, s.phone, s.email, s.delivery_address, s.subscriber_type, 
+                       s.student_identifier, s.students_json, s.status AS sub_status,
+                       s.issues_included_snapshot, s.duration_months_snapshot,
+                       p.name AS plan_name, p.issues_included AS plan_issues_included
                 FROM $table_alloc a
                 LEFT JOIN $table_subs s ON a.subscription_id = s.id
+                LEFT JOIN $table_plans p ON s.plan_id = p.id
                 WHERE a.magazine_issue_id = %d
                 ORDER BY a.id DESC";
 

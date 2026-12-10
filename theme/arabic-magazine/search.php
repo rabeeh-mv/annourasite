@@ -48,7 +48,7 @@ get_header();
         <?php am_pagination(); ?>
         <?php else : ?>
         <div class="am-empty-state" role="status">
-            <div class="am-empty-state__icon" aria-hidden="true">🔍</div>
+            <div class="am-empty-state__icon" aria-hidden="true"><?php echo am_icon( 'search' ); ?></div>
             <h2><?php esc_html_e( 'لم يتم العثور على نتائج', 'arabic-magazine' ); ?></h2>
             <p>
                 <?php

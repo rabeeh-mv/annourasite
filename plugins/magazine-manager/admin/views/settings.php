@@ -538,7 +538,7 @@ $curr_sym = esc_html( $settings['currency_symbol'] );
                     <div class="am-form-group">
                         <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Digital Access Policy</label>
                         <select name="digital_access" id="plan-field-digital" style="width:100%;padding:8px 12px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;">
-                            <option value="included">Full Digital Archive (PDF) Included</option>
+                            <option value="included">Digital Access Included</option>
                             <option value="restricted">Restricted (Subscribers Only)</option>
                             <option value="none">Print Only (No digital)</option>
                         </select>

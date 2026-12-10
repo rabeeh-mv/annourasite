@@ -1,6 +1,6 @@
 <?php
 /**
- * Custom Admin Layout Footer
+ * Custom Admin Layout Footer — v2.0
  *
  * @package MagazineManager
  */
@@ -9,14 +9,17 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 ?>
-    </main><!-- /.am-admin-main -->
+        </main><!-- /.am-admin-main -->
 
-    <footer class="am-admin-footer">
-        <div>
-            Magazine Manager &bull; Version <?php echo esc_html( AM_PLUGIN_VERSION ); ?> &bull; Internal Operations Dashboard
-        </div>
-    </footer>
+        <footer class="am-admin-footer">
+            <div>Magazine Manager &bull; v<?php echo esc_html( AM_PLUGIN_VERSION ); ?> &bull; Internal Operations Dashboard</div>
+            <div><?php echo esc_html( date( 'l, F j, Y' ) ); ?></div>
+        </footer>
 
-    <script src="<?php echo esc_url( AM_PLUGIN_URL . 'admin/assets/js/admin.js?v=' . AM_PLUGIN_VERSION ); ?>"></script>
+    </div><!-- /.am-admin-content -->
+
+</div><!-- /.am-admin-layout -->
+
+<script src="<?php echo esc_url( AM_PLUGIN_URL . 'admin/assets/js/admin.js?v=' . AM_PLUGIN_VERSION ); ?>"></script>
 </body>
 </html>

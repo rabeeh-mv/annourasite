@@ -316,132 +316,160 @@ function am_handle_article_submit() {
     $redirect_base = ! empty( $_POST['redirect_to'] ) ? esc_url_raw( $_POST['redirect_to'] ) : home_url( '/submit-article/' );
 
     // 3. Sanitize inputs
-    $author_name     = isset( $_POST['author_name'] ) ? sanitize_text_field( wp_unslash( $_POST['author_name'] ) ) : '';
-    $author_email    = isset( $_POST['author_email'] ) ? sanitize_email( wp_unslash( $_POST['author_email'] ) ) : '';
-    $author_phone    = isset( $_POST['author_phone'] ) ? sanitize_text_field( wp_unslash( $_POST['author_phone'] ) ) : '';
-    $article_title   = isset( $_POST['article_title'] ) ? sanitize_text_field( wp_unslash( $_POST['article_title'] ) ) : '';
-    $article_cat     = isset( $_POST['article_category'] ) ? absint( $_POST['article_category'] ) : 0;
-    $article_summary = isset( $_POST['article_summary'] ) ? sanitize_textarea_field( wp_unslash( $_POST['article_summary'] ) ) : '';
-    $consent_contact = ! empty( $_POST['consent_contact'] );
-    $consent_publish = ! empty( $_POST['consent_publish'] );
+    $author_name       = isset( $_POST['author_name'] )       ? sanitize_text_field( wp_unslash( $_POST['author_name'] ) )       : '';
+    $author_email      = isset( $_POST['author_email'] )      ? sanitize_email( wp_unslash( $_POST['author_email'] ) )           : '';
+    $author_phone      = isset( $_POST['author_phone'] )      ? sanitize_text_field( wp_unslash( $_POST['author_phone'] ) )      : '';
+    $author_affiliation = isset( $_POST['author_affiliation'] ) ? sanitize_text_field( wp_unslash( $_POST['author_affiliation'] ) ) : '';
+    $article_title     = isset( $_POST['article_title'] )     ? sanitize_text_field( wp_unslash( $_POST['article_title'] ) )     : '';
+    $article_cat       = isset( $_POST['article_category'] )  ? absint( $_POST['article_category'] )                            : 0;
+    $article_summary   = isset( $_POST['article_summary'] )   ? sanitize_textarea_field( wp_unslash( $_POST['article_summary'] ) ) : '';
+    $article_text      = isset( $_POST['article_text'] )      ? wp_kses_post( wp_unslash( $_POST['article_text'] ) )            : '';
+    $consent_contact   = ! empty( $_POST['consent_contact'] );
+    $consent_publish   = ! empty( $_POST['consent_publish'] );
 
-    // 4. Validation
-    if ( empty( $author_name ) || empty( $author_email ) || empty( $article_title ) || empty( $article_summary ) || ! $consent_contact || ! $consent_publish ) {
+    // 4. Server-side validation
+    if ( empty( $author_name ) || empty( $author_email ) || empty( $author_phone ) ||
+         empty( $article_title ) || empty( $article_summary ) || ! $consent_contact || ! $consent_publish ) {
         $error_url = add_query_arg( 'am_error', urlencode( 'Please fill in all required fields and accept the editorial terms.' ), $redirect_base );
         wp_safe_redirect( $error_url );
         exit;
     }
 
-    // 5. Handle File Upload
-    $uploaded_file_data = [];
-    if ( isset( $_FILES['article_file'] ) && ! empty( $_FILES['article_file']['name'] ) ) {
-        $file = $_FILES['article_file'];
+    // 5. Handle file uploads (up to 2 files; both optional if article_text provided)
+    $allowed_ext   = [ 'pdf', 'doc', 'docx' ];
+    $max_size      = 10 * 1024 * 1024;
+    $uploaded_files = []; // array of file data arrays
 
-        // Check upload error
+    // Ensure secure upload directory exists
+    $wp_upload_dir = wp_upload_dir();
+    $target_dir    = $wp_upload_dir['basedir'] . '/am-submissions';
+    if ( ! file_exists( $target_dir ) ) {
+        wp_mkdir_p( $target_dir );
+        $htaccess_file = $target_dir . '/.htaccess';
+        if ( ! file_exists( $htaccess_file ) ) {
+            file_put_contents( $htaccess_file, "Options -Indexes\n<Files *.php>\nDeny from all\n</Files>\n" );
+        }
+    }
+
+    foreach ( [ 'article_file_1', 'article_file_2' ] as $file_key ) {
+        if ( ! isset( $_FILES[ $file_key ] ) || empty( $_FILES[ $file_key ]['name'] ) ) {
+            continue; // optional
+        }
+        $file = $_FILES[ $file_key ];
+
         if ( $file['error'] !== UPLOAD_ERR_OK ) {
             $error_url = add_query_arg( 'am_error', urlencode( 'Error uploading file. Please try again.' ), $redirect_base );
             wp_safe_redirect( $error_url );
             exit;
         }
-
-        // Validate file size (max 10MB)
-        $max_size = 10 * 1024 * 1024;
         if ( $file['size'] > $max_size ) {
-            $error_url = add_query_arg( 'am_error', urlencode( 'File exceeds the 10 MB limit. Please compress or choose a smaller file.' ), $redirect_base );
+            $error_url = add_query_arg( 'am_error', urlencode( 'A file exceeds the 10 MB limit. Please compress or choose a smaller file.' ), $redirect_base );
             wp_safe_redirect( $error_url );
             exit;
         }
-
-        // Validate extension
-        $file_info = pathinfo( $file['name'] );
-        $ext       = strtolower( $file_info['extension'] ?? '' );
-        $allowed   = [ 'pdf', 'doc', 'docx' ];
-
-        if ( ! in_array( $ext, $allowed, true ) ) {
+        $ext = strtolower( pathinfo( $file['name'], PATHINFO_EXTENSION ) );
+        if ( ! in_array( $ext, $allowed_ext, true ) ) {
             $error_url = add_query_arg( 'am_error', urlencode( 'Only PDF, DOC, and DOCX files are permitted.' ), $redirect_base );
             wp_safe_redirect( $error_url );
             exit;
         }
 
-        // Create secure upload directory
-        $wp_upload_dir = wp_upload_dir();
-        $target_dir    = $wp_upload_dir['basedir'] . '/am-submissions';
-
-        if ( ! file_exists( $target_dir ) ) {
-            wp_mkdir_p( $target_dir );
-            // Protect directory with .htaccess
-            $htaccess_file = $target_dir . '/.htaccess';
-            if ( ! file_exists( $htaccess_file ) ) {
-                file_put_contents( $htaccess_file, "Options -Indexes\n<Files *.php>\nDeny from all\n</Files>\n" );
-            }
-        }
-
-        // Generate unique, non-guessable stored filename
         $safe_filename = 'submission-' . wp_generate_password( 12, false, false ) . '.' . $ext;
         $target_path   = $target_dir . '/' . $safe_filename;
 
-        if ( move_uploaded_file( $file['tmp_name'], $target_path ) ) {
-            $uploaded_file_data = [
-                'original_name' => sanitize_file_name( $file['name'] ),
-                'stored_file'   => $safe_filename,
-                'file_path'     => $target_path,
-                'file_size'     => $file['size'],
-                'mime_type'     => $file['type'],
-            ];
-        } else {
+        if ( ! move_uploaded_file( $file['tmp_name'], $target_path ) ) {
             $error_url = add_query_arg( 'am_error', urlencode( 'Could not save the uploaded document on the server.' ), $redirect_base );
             wp_safe_redirect( $error_url );
             exit;
         }
-    } else {
-        $error_url = add_query_arg( 'am_error', urlencode( 'Please select an article document (PDF, DOC, or DOCX) to upload.' ), $redirect_base );
+
+        $uploaded_files[] = [
+            'original_name' => sanitize_file_name( $file['name'] ),
+            'stored_file'   => $safe_filename,
+            'file_path'     => $target_path,
+            'file_size'     => $file['size'],
+        ];
+    }
+
+    // 6. Require at least one content source (text or file)
+    if ( empty( trim( $article_text ) ) && empty( $uploaded_files ) ) {
+        $error_url = add_query_arg( 'am_error', urlencode( 'Please paste your article text or upload at least one document file.' ), $redirect_base );
         wp_safe_redirect( $error_url );
         exit;
     }
 
-    // 6. Generate unique submission reference
+    // 7. Generate unique submission reference
     $ref = 'ART-' . strtoupper( wp_generate_password( 7, false, false ) );
 
-    // 7. Store submission record
-    $article_record = [
-        'ref'             => $ref,
-        'author_name'     => $author_name,
-        'author_email'    => $author_email,
-        'author_phone'    => $author_phone,
-        'article_title'   => $article_title,
-        'category_id'     => $article_cat,
-        'summary'         => $article_summary,
-        'file'            => $uploaded_file_data,
-        'status'          => 'Received', // Received, Under Review, Revision Requested, Accepted, Rejected
-        'created_at'      => current_time( 'mysql' ),
-        'ip'              => sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ?? '' ) ),
-    ];
+    // Primary and secondary file data (for backward compat with DB columns)
+    $file_1 = $uploaded_files[0] ?? [];
+    $file_2 = $uploaded_files[1] ?? [];
 
-    $all_submissions = get_option( 'am_submitted_articles', [] );
-    if ( ! is_array( $all_submissions ) ) {
-        $all_submissions = [];
+    // 8. Store in DB via AM_Inbox (plugin) if available; fallback to wp_options
+    if ( class_exists( 'AM_Inbox' ) ) {
+        global $wpdb;
+        $table = $wpdb->prefix . 'am_article_submissions';
+        $wpdb->insert( $table, [
+            'submission_reference'  => $ref,
+            'author_name'           => $author_name,
+            'author_email'          => $author_email,
+            'author_phone'          => $author_phone,
+            'academic_affiliation'  => $author_affiliation,
+            'article_title'         => $article_title,
+            'category_id'           => $article_cat ?: null,
+            'summary'               => $article_summary,
+            'article_text'          => $article_text,
+            'protected_file_path'   => $file_1['file_path'] ?? '',
+            'original_file_name'    => $file_1['original_name'] ?? '',
+            'protected_file_path_2' => $file_2['file_path'] ?? '',
+            'original_file_name_2'  => $file_2['original_name'] ?? '',
+            'status'                => 'Received',
+            'submitted_at'          => current_time( 'mysql' ),
+        ] );
+    } else {
+        // Fallback: store in wp_options for migration later
+        $article_record = [
+            'ref'              => $ref,
+            'author_name'      => $author_name,
+            'author_email'     => $author_email,
+            'author_phone'     => $author_phone,
+            'author_affiliation' => $author_affiliation,
+            'article_title'    => $article_title,
+            'category_id'      => $article_cat,
+            'summary'          => $article_summary,
+            'article_text'     => $article_text,
+            'file'             => $file_1,
+            'file_2'           => $file_2,
+            'status'           => 'Received',
+            'created_at'       => current_time( 'mysql' ),
+        ];
+        $all_submissions = get_option( 'am_submitted_articles', [] );
+        if ( ! is_array( $all_submissions ) ) $all_submissions = [];
+        $all_submissions[ $ref ] = $article_record;
+        update_option( 'am_submitted_articles', $all_submissions, false );
     }
-    $all_submissions[ $ref ] = $article_record;
-    update_option( 'am_submitted_articles', $all_submissions, false );
 
-    // 8. Send notification email to editorial team
+    // 9. Notify editorial team by email
     $admin_email = get_option( 'admin_email' );
     if ( is_email( $admin_email ) ) {
+        $files_info = implode( ', ', array_column( $uploaded_files, 'original_name' ) ) ?: 'None (text only)';
         $subject = sprintf( '[%s] New Article Submission #%s: %s', get_bloginfo( 'name' ), $ref, $article_title );
         $body    = "A new article has been submitted for editorial review:\n\n"
                  . "Reference: {$ref}\n"
                  . "Title: {$article_title}\n"
                  . "Author: {$author_name} ({$author_email})\n"
-                 . "Document: " . ( $uploaded_file_data['original_name'] ?? 'Attached' ) . "\n\n"
-                 . "Summary:\n{$article_summary}\n\n"
+                 . "Phone: {$author_phone}\n"
+                 . ( $author_affiliation ? "Affiliation: {$author_affiliation}\n" : '' )
+                 . "Documents: {$files_info}\n"
+                 . ( $article_text ? "[Article text included in submission]\n" : '' ) . "\n"
+                 . "Abstract:\n{$article_summary}\n\n"
                  . "Status: Received\n"
                  . "Review this in the Magazine Manager Inbox.";
         wp_mail( $admin_email, $subject, $body );
     }
 
-    // 9. Redirect back with reference number
-    $success_url = add_query_arg( [ 'ref' => $ref ], $redirect_base );
-    wp_safe_redirect( $success_url );
+    // 10. Redirect with reference
+    wp_safe_redirect( add_query_arg( [ 'ref' => $ref ], $redirect_base ) );
     exit;
 }
 add_action( 'admin_post_nopriv_am_article_submit', 'am_handle_article_submit' );

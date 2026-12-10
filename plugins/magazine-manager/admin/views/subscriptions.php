@@ -1016,6 +1016,16 @@ foreach ( $all_subscriptions as $sub ) {
                             <?php if ( $sub->duration_months ) : ?>
                                 <span style="font-size:11px;color:var(--am-text-muted);">(<?php echo absint( $sub->duration_months ); ?> mos)</span>
                             <?php endif; ?>
+                            <?php
+                            $alloc_count = AM_Subscriptions::get_allocated_issues_count( $sub->id );
+                            $max_issues  = AM_Subscriptions::get_plan_issues_limit( $sub );
+                            ?>
+                            <div style="font-size:11px;margin-top:3px;color:#64748b;">
+                                Editions: <strong><?php echo $alloc_count; ?>/<?php echo $max_issues; ?></strong>
+                                <?php if ( $alloc_count >= $max_issues ) : ?>
+                                    <span style="color:#059669;font-weight:700;">✓ Completed</span>
+                                <?php endif; ?>
+                            </div>
                         </td>
                         <td style="max-width:240px;line-height:1.4;">
                             <span style="font-size:12px;color:#334155;">
@@ -1129,6 +1139,16 @@ foreach ( $all_subscriptions as $sub ) {
                             <?php if ( $sub->copies_count > 1 ) : ?>
                                 <span style="font-size:11px;color:var(--am-text-muted);">(&times;<?php echo absint( $sub->copies_count ); ?> copies)</span>
                             <?php endif; ?>
+                            <?php
+                            $st_alloc_count = AM_Subscriptions::get_allocated_issues_count( $sub->id );
+                            $st_max_issues  = AM_Subscriptions::get_plan_issues_limit( $sub );
+                            ?>
+                            <div style="font-size:11px;margin-top:3px;color:#64748b;">
+                                Editions: <strong><?php echo $st_alloc_count; ?>/<?php echo $st_max_issues; ?></strong>
+                                <?php if ( $st_alloc_count >= $st_max_issues ) : ?>
+                                    <span style="color:#059669;font-weight:700;">✓ Completed</span>
+                                <?php endif; ?>
+                            </div>
                         </td>
                         <td>₹<?php echo number_format_i18n( $sub->agreed_amount, 2 ); ?></td>
                         <td>

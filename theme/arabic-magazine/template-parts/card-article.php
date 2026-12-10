@@ -24,7 +24,7 @@ $card_class = 'am-card' . ( $featured ? ' am-card--featured' : '' );
     <?php else : ?>
     <div class="am-card__thumb" style="display:flex;align-items:center;justify-content:center;background:var(--clr-accent-lt);">
         <?php echo am_category_badge(); ?>
-        <span style="color:var(--clr-accent-lt);font-size:3rem;" aria-hidden="true">📰</span>
+        <span style="color:var(--clr-accent);display:inline-flex;" aria-hidden="true"><?php echo am_icon( 'newspaper' ); ?></span>
     </div>
     <?php endif; ?>
 

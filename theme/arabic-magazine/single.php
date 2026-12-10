@@ -50,7 +50,7 @@ while ( have_posts() ) :
                     $page_num = get_post_meta( get_the_ID(), '_am_article_issue_page', true );
                     ?>
                     <a href="<?php echo esc_url( home_url( '/issues/?issue=' . $issue_obj->id ) ); ?>" class="am-badge" style="background:var(--clr-accent-lt);color:var(--clr-accent-dk);border:1px solid var(--clr-accent-border);text-decoration:none;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:4px;font-size:var(--fs-xs);font-weight:600;">
-                        <span>📖</span>
+                        <?php echo am_icon( 'book' ); ?>
                         <span>العدد <?php echo esc_html( $issue_obj->issue_number ); ?><?php if ( $page_num ) echo ' (ص ' . esc_html( $page_num ) . ')'; ?></span>
                     </a>
                     <?php

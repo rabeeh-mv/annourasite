@@ -28,7 +28,8 @@ class AM_Inbox {
 
         if ( ! empty( $args['search'] ) ) {
             $like = '%' . $wpdb->esc_like( $args['search'] ) . '%';
-            $where[] = '(submission_reference LIKE %s OR author_name LIKE %s OR author_email LIKE %s OR article_title LIKE %s)';
+            $where[] = '(submission_reference LIKE %s OR author_name LIKE %s OR author_email LIKE %s OR article_title LIKE %s OR academic_affiliation LIKE %s)';
+            $params[] = $like;
             $params[] = $like;
             $params[] = $like;
             $params[] = $like;
@@ -85,10 +86,13 @@ class AM_Inbox {
             return false;
         }
 
+        $content          = ! empty( $sub->article_text ) ? $sub->article_text : $sub->summary;
+        $affiliation_note = ! empty( $sub->academic_affiliation ) ? " | {$sub->academic_affiliation}" : '';
+
         // Create draft post
         $post_data = [
             'post_title'    => $sub->article_title,
-            'post_content'  => "<!-- Submitted by: {$sub->author_name} ({$sub->author_email}) -->\n\n" . $sub->summary,
+            'post_content'  => "<!-- Submitted by: {$sub->author_name}{$affiliation_note} <{$sub->author_email}> -->\n\n" . $content,
             'post_status'   => 'draft',
             'post_type'     => 'post',
             'post_author'   => $actor_id ?: get_current_user_id(),
@@ -105,8 +109,20 @@ class AM_Inbox {
             update_post_meta( $post_id, '_am_submission_ref', $sub->submission_reference );
             update_post_meta( $post_id, '_am_original_author', $sub->author_name );
             update_post_meta( $post_id, '_am_original_email', $sub->author_email );
+            if ( ! empty( $sub->academic_affiliation ) ) {
+                update_post_meta( $post_id, '_am_academic_affiliation', $sub->academic_affiliation );
+            }
             if ( ! empty( $sub->protected_file_path ) ) {
                 update_post_meta( $post_id, '_am_submission_file', $sub->protected_file_path );
+            }
+            if ( ! empty( $sub->protected_file_path_2 ) ) {
+                update_post_meta( $post_id, '_am_submission_file_2', $sub->protected_file_path_2 );
+            }
+            if ( ! empty( $sub->original_file_name ) ) {
+                update_post_meta( $post_id, '_am_submission_filename', $sub->original_file_name );
+            }
+            if ( ! empty( $sub->original_file_name_2 ) ) {
+                update_post_meta( $post_id, '_am_submission_filename_2', $sub->original_file_name_2 );
             }
 
             // Update submission record with converted post ID and Accepted status

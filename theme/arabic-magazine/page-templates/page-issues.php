@@ -133,8 +133,8 @@ if ( empty( $published_issues ) ) {
                     </h2>
 
                     <div style="display:flex;gap:var(--sp-4);color:var(--clr-text-3);font-size:var(--fs-sm);margin-bottom:var(--sp-4);">
-                        <span>📅 <?php echo esc_html( date_i18n( 'F Y', strtotime( $focused_issue->publication_date ) ) ); ?></span>
-                        <span>📖 <?php echo count( $connected_articles ); ?> مقالات منشورة</span>
+                        <span><?php echo am_icon( 'calendar' ); ?> <?php echo esc_html( date_i18n( 'F Y', strtotime( $focused_issue->publication_date ) ) ); ?></span>
+                        <span><?php echo am_icon( 'book' ); ?> <?php echo count( $connected_articles ); ?> مقالات منشورة</span>
                     </div>
 
                     <div style="font-size:var(--fs-base);color:var(--clr-text-2);line-height:1.8;margin-bottom:var(--sp-6);border-top:1px solid var(--clr-border);padding-top:var(--sp-4);">
@@ -244,11 +244,11 @@ if ( empty( $published_issues ) ) {
                     </p>
 
                     <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--clr-border);padding-top:var(--sp-4);margin-top:auto;">
-                        <span style="font-size:var(--fs-xs);color:var(--clr-text-3);">
-                            📖 <?php echo $art_count; ?> مقالات
+                        <span style="font-size:var(--fs-xs);color:var(--clr-text-3);display:inline-flex;align-items:center;gap:4px;">
+                            <?php echo am_icon( 'book' ); ?> <?php echo $art_count; ?> مقالات
                         </span>
                         <a href="<?php echo esc_url( add_query_arg( 'issue', $issue->id, get_permalink() ) ); ?>" class="btn btn--outline btn--sm">
-                            <?php esc_html_e( 'تصفح العدد', 'arabic-magazine' ); ?> ←
+                            <?php esc_html_e( 'تصفح العدد', 'arabic-magazine' ); ?> <?php echo am_icon( 'arrow', 'icon-flip' ); ?>
                         </a>
                     </div>
                 </div>

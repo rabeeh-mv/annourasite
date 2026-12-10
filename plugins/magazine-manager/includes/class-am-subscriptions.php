@@ -140,6 +140,139 @@ class AM_Subscriptions {
     }
 
     /**
+     * Get the maximum number of issues included in a subscription's plan.
+     *
+     * @param object|int $sub Subscription object or ID.
+     * @return int
+     */
+    public static function get_plan_issues_limit( $sub ) {
+        if ( is_numeric( $sub ) ) {
+            $sub = self::get( $sub );
+        }
+        if ( ! $sub ) {
+            return 6;
+        }
+
+        // 1. Explicit snapshot on the subscription row
+        if ( ! empty( $sub->issues_included_snapshot ) && (int) $sub->issues_included_snapshot > 0 ) {
+            return (int) $sub->issues_included_snapshot;
+        }
+
+        // 2. Check the linked plan if present
+        if ( ! empty( $sub->issues_included ) && (int) $sub->issues_included > 0 ) {
+            return (int) $sub->issues_included;
+        }
+        if ( ! empty( $sub->plan_id ) ) {
+            global $wpdb;
+            $table_plans = $wpdb->prefix . 'am_subscription_plans';
+            $p_issues = $wpdb->get_var( $wpdb->prepare( "SELECT issues_included FROM $table_plans WHERE id = %d", $sub->plan_id ) );
+            if ( $p_issues && (int) $p_issues > 0 ) {
+                return (int) $p_issues;
+            }
+        }
+
+        // 3. Infer from duration months if issues count is not recorded
+        $months = ! empty( $sub->duration_months_snapshot ) ? (int) $sub->duration_months_snapshot : ( ! empty( $sub->duration_months ) ? (int) $sub->duration_months : 12 );
+        if ( $months <= 1 ) {
+            return 1;
+        } elseif ( $months <= 6 ) {
+            return 3;
+        }
+
+        return 6;
+    }
+
+    /**
+     * Get count of distinct magazine issues allocated to a subscription.
+     *
+     * @param int $sub_id Subscription ID.
+     * @param int $exclude_issue_id Optional issue ID to exclude (e.g. when checking eligibility for that issue).
+     * @return int
+     */
+    public static function get_allocated_issues_count( $sub_id, $exclude_issue_id = 0 ) {
+        global $wpdb;
+        $table_alloc = $wpdb->prefix . 'am_subscription_issues';
+
+        if ( $exclude_issue_id ) {
+            return (int) $wpdb->get_var( $wpdb->prepare(
+                "SELECT COUNT(DISTINCT magazine_issue_id) FROM $table_alloc WHERE subscription_id = %d AND magazine_issue_id != %d",
+                $sub_id, $exclude_issue_id
+            ) );
+        }
+
+        return (int) $wpdb->get_var( $wpdb->prepare(
+            "SELECT COUNT(DISTINCT magazine_issue_id) FROM $table_alloc WHERE subscription_id = %d",
+            $sub_id
+        ) );
+    }
+
+    /**
+     * Check if a subscription has completed all editions/issues included in their plan
+     * or expired, making them ineligible for further magazine issues.
+     *
+     * @param object|int $sub Subscription object or ID.
+     * @param int $for_issue_id Optional issue ID to check eligibility against (excludes that issue from count).
+     * @return bool True if plan is exhausted/completed/expired, False if still eligible for issues.
+     */
+    public static function is_plan_completed( $sub, $for_issue_id = 0 ) {
+        if ( is_numeric( $sub ) ) {
+            $sub = self::get( $sub );
+        }
+        if ( ! $sub ) {
+            return true;
+        }
+
+        // Definitively inactive statuses
+        if ( in_array( $sub->status, [ 'Expired', 'Cancelled', 'Rejected' ], true ) ) {
+            return true;
+        }
+
+        // Expiry by end_date
+        if ( ! empty( $sub->end_date ) && $sub->end_date !== '0000-00-00' ) {
+            $today = current_time( 'Y-m-d' );
+            if ( $sub->end_date < $today ) {
+                return true;
+            }
+        }
+
+        $max_issues      = self::get_plan_issues_limit( $sub );
+        $allocated_count = self::get_allocated_issues_count( $sub->id, $for_issue_id );
+
+        return ( $allocated_count >= $max_issues );
+    }
+
+    /**
+     * Synchronize and transition a subscription to 'Expired' status if its plan issues
+     * quota is exhausted or its end date has elapsed.
+     *
+     * @param int $sub_id Subscription ID.
+     * @return bool True if updated to Expired, False otherwise.
+     */
+    public static function sync_plan_completion( $sub_id ) {
+        global $wpdb;
+        $table_subs = $wpdb->prefix . 'am_subscriptions';
+
+        $sub = self::get( $sub_id );
+        if ( ! $sub || in_array( $sub->status, [ 'Expired', 'Cancelled', 'Rejected' ], true ) ) {
+            return false;
+        }
+
+        $max_issues      = self::get_plan_issues_limit( $sub );
+        $allocated_count = self::get_allocated_issues_count( $sub->id );
+        $today           = current_time( 'Y-m-d' );
+
+        $is_expired_date  = ( ! empty( $sub->end_date ) && $sub->end_date !== '0000-00-00' && $sub->end_date < $today );
+        $is_quota_reached = ( $allocated_count >= $max_issues );
+
+        if ( $is_quota_reached || $is_expired_date ) {
+            $wpdb->update( $table_subs, [ 'status' => 'Expired' ], [ 'id' => $sub_id ] );
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
      * Get list of active subscription plans.
      *
      * @return array

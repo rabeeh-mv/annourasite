@@ -631,18 +631,18 @@
     <script>
     // Mock Distribution Allocations Data
     let allocations = [
-        { id: 101, code: "AM-2026-001", name: "Dr. Tariq Al-Hashimi", phone: "+966 50 123 4567", email: "tariq@iau.edu.sa", address: "Imam Abdulrahman Bin Faisal University\nPO Box 1982, Dammam 31441\nSaudi Arabia", qty: 2, status: "delivered", type: "individual", tracking: "POST-SA-88319" },
-        { id: 102, code: "AM-2026-002", name: "Zainab Bint Khalid", phone: "+971 55 987 6543", email: "zainab.k@outlook.com", address: "Villa 14, Al Safa 2, Jumeirah\nDubai\nUAE", qty: 1, status: "dispatched", type: "individual", tracking: "EMS-DXB-90211" },
-        { id: 103, code: "AM-2026-003", name: "Fatima Zahra Mansouri", phone: "+212 66 112 3344", email: "f.mansouri@um5.ac.ma", address: "Department of Arabic Literature\nMohammed V University, Agdal\nRabat, Morocco", qty: 1, status: "dispatched", type: "individual", tracking: "DHL-MA-45102" },
-        { id: 104, code: "AM-2026-004", name: "Islamic Studies Student Council", phone: "+91 98471 23456", email: "studentunion@jamiadarulhuda.in", address: "Darul Huda Islamic University\nHidaya Nagar, Chemmad, Tirur\nKerala 676306, India", qty: 15, status: "allocated", type: "student", studentId: "DH-BATCH-2026", tracking: "" },
-        { id: 105, code: "AM-2026-005", name: "King Faisal Center for Research", phone: "+966 11 465 2255", email: "periodicals@kfcris.com", address: "Central Library & Archives, Al-Olaya\nPO Box 51049, Riyadh 11543\nSaudi Arabia", qty: 5, status: "delivered", type: "institution", tracking: "ARAMEX-RYD-7721" },
-        { id: 106, code: "AM-2026-006", name: "Omar Farooq Al-Sabbagh", phone: "+965 99 881 122", email: "o.sabbagh@ku.edu.kw", address: "Block 4, Street 12, House 8\nAdailiya\nKuwait City, Kuwait", qty: 1, status: "allocated", type: "individual", tracking: "" },
-        { id: 107, code: "AM-2026-007", name: "Amina El-Idrissi", phone: "+33 6 12 34 56 78", email: "amina.idrissi@sorbonne-nouvelle.fr", address: "Institut des Langues Orientales\n4 rue des Écoles, 75005\nParis, France", qty: 1, status: "dispatched", type: "individual", tracking: "COLISSIMO-FR-119" },
-        { id: 108, code: "AM-2026-008", name: "Markaz Knowledge City Arabic Dept", phone: "+91 97450 99887", email: "arabic@markazknowledgecity.in", address: "School of Islamic & Arabic Studies\nMarkaz Knowledge City, Kaithapoyil\nCalicut, Kerala 673586, India", qty: 4, status: "allocated", type: "student", studentId: "MKC-DEP-14", tracking: "" },
-        { id: 109, code: "AM-2026-009", name: "Dr. Nabil Qasim", phone: "+962 7 9123 4567", email: "n.qasim@ju.edu.jo", address: "University of Jordan, Faculty of Arts\nQueen Rania St, Jubaiha\nAmman 11942, Jordan", qty: 1, status: "delivered", type: "individual", tracking: "JORDAN-POST-552" },
-        { id: 110, code: "AM-2026-010", name: "Bilal Shamsuddin", phone: "+44 7700 900123", email: "bilal.s@soas.ac.uk", address: "Department of Languages & Cultures\nSOAS University of London, Thornhaugh St\nLondon WC1H 0XG, United Kingdom", qty: 1, status: "allocated", type: "individual", tracking: "" },
-        { id: 111, code: "AM-2026-011", name: "Leiden University Middle Eastern Library", phone: "+31 71 527 2826", email: "library@hum.leidenuniv.nl", address: "Witte Singel 27, 2311 BG\nLeiden\nNetherlands", qty: 2, status: "dispatched", type: "institution", tracking: "POSTNL-INTL-908" },
-        { id: 112, code: "AM-2026-012", name: "Hussein Al-Attas", phone: "+60 12 345 6789", email: "h.attas@iium.edu.my", address: "International Islamic University Malaysia\nJalan Gombak, 53100\nKuala Lumpur, Malaysia", qty: 1, status: "allocated", type: "individual", tracking: "" }
+        { id: 101, code: "AM-2026-001", name: "Dr. Tariq Al-Hashimi", phone: "+966 50 123 4567", email: "tariq@iau.edu.sa", address: "Imam Abdulrahman Bin Faisal University\nPO Box 1982, Dammam 31441\nSaudi Arabia", qty: 2, status: "delivered", type: "individual", plan: "Annual (6 issues)", tracking: "POST-SA-88319" },
+        { id: 102, code: "AM-2026-002", name: "Zainab Bint Khalid", phone: "+971 55 987 6543", email: "zainab.k@outlook.com", address: "Villa 14, Al Safa 2, Jumeirah\nDubai\nUAE", qty: 1, status: "dispatched", type: "individual", plan: "Half-Year (3 issues)", tracking: "EMS-DXB-90211" },
+        { id: 103, code: "AM-2026-003", name: "Fatima Zahra Mansouri", phone: "+212 66 112 3344", email: "f.mansouri@um5.ac.ma", address: "Department of Arabic Literature\nMohammed V University, Agdal\nRabat, Morocco", qty: 1, status: "dispatched", type: "individual", plan: "Annual (6 issues)", tracking: "DHL-MA-45102" },
+        { id: 104, code: "AM-2026-004", name: "Islamic Studies Student Council", phone: "+91 98471 23456", email: "studentunion@jamiadarulhuda.in", address: "Darul Huda Islamic University\nHidaya Nagar, Chemmad, Tirur\nKerala 676306, India", qty: 15, status: "allocated", type: "student", plan: "Annual (6 issues)", studentId: "DH-BATCH-2026", tracking: "" },
+        { id: 105, code: "AM-2026-005", name: "King Faisal Center for Research", phone: "+966 11 465 2255", email: "periodicals@kfcris.com", address: "Central Library & Archives, Al-Olaya\nPO Box 51049, Riyadh 11543\nSaudi Arabia", qty: 5, status: "delivered", type: "institution", plan: "Annual (6 issues)", tracking: "ARAMEX-RYD-7721" },
+        { id: 106, code: "AM-2026-006", name: "Omar Farooq Al-Sabbagh", phone: "+965 99 881 122", email: "o.sabbagh@ku.edu.kw", address: "Block 4, Street 12, House 8\nAdailiya\nKuwait City, Kuwait", qty: 1, status: "allocated", type: "individual", plan: "Half-Year (3 issues)", tracking: "" },
+        { id: 107, code: "AM-2026-007", name: "Amina El-Idrissi", phone: "+33 6 12 34 56 78", email: "amina.idrissi@sorbonne-nouvelle.fr", address: "Institut des Langues Orientales\n4 rue des Écoles, 75005\nParis, France", qty: 1, status: "dispatched", type: "individual", plan: "Annual (6 issues)", tracking: "COLISSIMO-FR-119" },
+        { id: 108, code: "AM-2026-008", name: "Markaz Knowledge City Arabic Dept", phone: "+91 97450 99887", email: "arabic@markazknowledgecity.in", address: "School of Islamic & Arabic Studies\nMarkaz Knowledge City, Kaithapoyil\nCalicut, Kerala 673586, India", qty: 4, status: "allocated", type: "student", plan: "Annual (6 issues)", studentId: "MKC-DEP-14", tracking: "" },
+        { id: 109, code: "AM-2026-009", name: "Dr. Nabil Qasim", phone: "+962 7 9123 4567", email: "n.qasim@ju.edu.jo", address: "University of Jordan, Faculty of Arts\nQueen Rania St, Jubaiha\nAmman 11942, Jordan", qty: 1, status: "delivered", type: "individual", plan: "Annual (6 issues)", tracking: "JORDAN-POST-552" },
+        { id: 110, code: "AM-2026-010", name: "Bilal Shamsuddin", phone: "+44 7700 900123", email: "bilal.s@soas.ac.uk", address: "Department of Languages & Cultures\nSOAS University of London, Thornhaugh St\nLondon WC1H 0XG, United Kingdom", qty: 1, status: "allocated", type: "individual", plan: "Annual (6 issues)", tracking: "" },
+        { id: 111, code: "AM-2026-011", name: "Leiden University Middle Eastern Library", phone: "+31 71 527 2826", email: "library@hum.leidenuniv.nl", address: "Witte Singel 27, 2311 BG\nLeiden\nNetherlands", qty: 2, status: "dispatched", type: "institution", plan: "Annual (6 issues)", tracking: "POSTNL-INTL-908" },
+        { id: 112, code: "AM-2026-012", name: "Hussein Al-Attas", phone: "+60 12 345 6789", email: "h.attas@iium.edu.my", address: "International Islamic University Malaysia\nJalan Gombak, 53100\nKuala Lumpur, Malaysia", qty: 1, status: "allocated", type: "individual", plan: "Monthly (1 issue - Plan Completed)", planCompleted: true, tracking: "" }
     ];
 
     function showToast(msg) {
@@ -690,6 +690,7 @@
                     <code>${alloc.code}</code>
                     ${alloc.type === 'student' ? '<span style="display:inline-block;margin-left:4px;font-size:10px;background:#eef2ff;color:#4338ca;padding:2px 6px;border-radius:4px;font-weight:700;">Student</span>' : ''}
                     ${alloc.type === 'institution' ? '<span style="display:inline-block;margin-left:4px;font-size:10px;background:#fef3c7;color:#92400e;padding:2px 6px;border-radius:4px;font-weight:700;">Institution</span>' : ''}
+                    ${alloc.plan ? `<div style="margin-top:3px;"><span class="am-badge am-badge--subtle" style="font-size:10px;font-weight:600;">${alloc.plan}</span></div>` : ''}
                 </td>
                 <td>
                     <strong>${alloc.name}</strong>
@@ -1040,7 +1041,14 @@
     }
 
     function amDistSyncAllocations() {
-        showToast('🔄 Synchronized allocations with active subscribers list!');
+        const completed = allocations.filter(a => a.planCompleted);
+        if (completed.length > 0) {
+            allocations = allocations.filter(a => !a.planCompleted);
+            renderTable();
+            showToast(`🔄 Synchronized! Excluded ${completed.length} completed subscriber (${completed.map(c => c.name).join(', ')} — 1-month plan finished).`);
+        } else {
+            showToast('🔄 Synchronized allocations! All active eligible subscribers verified. Completed plans excluded.');
+        }
     }
 
     function amDistSwitchIssue(issueId) {

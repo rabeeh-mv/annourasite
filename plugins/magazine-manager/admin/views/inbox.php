@@ -76,8 +76,11 @@ $submissions = AM_Inbox::get_all( [
                         <td>
                             <strong><?php echo esc_html( $sub->author_name ); ?></strong><br>
                             <span style="font-size:11px;color:var(--am-text-muted);"><?php echo esc_html( $sub->author_email ); ?></span>
-                            <?php if ( $sub->author_phone ) : ?>
+                            <?php if ( ! empty( $sub->author_phone ) ) : ?>
                                 <br><span style="font-size:11px;color:var(--am-text-muted);"><?php echo esc_html( $sub->author_phone ); ?></span>
+                            <?php endif; ?>
+                            <?php if ( ! empty( $sub->academic_affiliation ) ) : ?>
+                                <br><span style="font-size:11px;color:var(--am-text-muted);font-weight:600;">🏛 <?php echo esc_html( $sub->academic_affiliation ); ?></span>
                             <?php endif; ?>
                         </td>
                         <td>
@@ -87,13 +90,33 @@ $submissions = AM_Inbox::get_all( [
                             </p>
                         </td>
                         <td>
-                            <?php if ( ! empty( $sub->protected_file_path ) && file_exists( $sub->protected_file_path ) ) : ?>
-                                <span class="am-status-badge am-status-badge--neutral">
-                                    📎 <?php echo esc_html( $sub->original_file_name ?: 'Document' ); ?>
-                                </span>
-                            <?php else : ?>
-                                <span style="font-size:11px;color:var(--am-text-muted);">No file</span>
-                            <?php endif; ?>
+                            <div style="display:flex;flex-direction:column;gap:4px;">
+                                <?php if ( ! empty( $sub->protected_file_path ) && file_exists( $sub->protected_file_path ) ) : 
+                                    $dl_url_1 = wp_nonce_url( add_query_arg( [ 'action' => 'download_submission_file', 'id' => $sub->id, 'file' => 1 ], $base_url ), 'am_download_sub_file' );
+                                ?>
+                                    <a href="<?php echo esc_url( $dl_url_1 ); ?>" class="am-btn am-btn--outline am-btn--sm" style="font-size:11px;padding:3px 8px;display:inline-flex;align-items:center;gap:4px;" title="Download File 1">
+                                        📎 <?php echo esc_html( wp_trim_words( $sub->original_file_name ?: 'Document 1', 4, '...' ) ); ?>
+                                    </a>
+                                <?php endif; ?>
+
+                                <?php if ( ! empty( $sub->protected_file_path_2 ) && file_exists( $sub->protected_file_path_2 ) ) : 
+                                    $dl_url_2 = wp_nonce_url( add_query_arg( [ 'action' => 'download_submission_file', 'id' => $sub->id, 'file' => 2 ], $base_url ), 'am_download_sub_file' );
+                                ?>
+                                    <a href="<?php echo esc_url( $dl_url_2 ); ?>" class="am-btn am-btn--outline am-btn--sm" style="font-size:11px;padding:3px 8px;display:inline-flex;align-items:center;gap:4px;" title="Download File 2">
+                                        📎 <?php echo esc_html( wp_trim_words( $sub->original_file_name_2 ?: 'Document 2', 4, '...' ) ); ?>
+                                    </a>
+                                <?php endif; ?>
+
+                                <?php if ( ! empty( $sub->article_text ) ) : ?>
+                                    <span class="am-status-badge am-status-badge--neutral" style="font-size:10px;padding:2px 6px;align-self:flex-start;" title="Pasted article text provided">
+                                        📝 Pasted Text
+                                    </span>
+                                <?php endif; ?>
+
+                                <?php if ( empty( $sub->protected_file_path ) && empty( $sub->protected_file_path_2 ) && empty( $sub->article_text ) ) : ?>
+                                    <span style="font-size:11px;color:var(--am-text-muted);">No documents</span>
+                                <?php endif; ?>
+                            </div>
                         </td>
                         <td><?php echo esc_html( date( 'M j, Y', strtotime( $sub->submitted_at ) ) ); ?></td>
                         <td>
@@ -109,7 +132,12 @@ $submissions = AM_Inbox::get_all( [
                                 <?php if ( ! $sub->converted_post_id ) : ?>
                                     <button type="button" class="am-btn am-btn--outline am-btn--sm"
                                             data-open-modal="review-decision-modal"
-                                            data-submission-id="<?php echo esc_attr( $sub->id ); ?>">
+                                            data-submission-id="<?php echo esc_attr( $sub->id ); ?>"
+                                            data-sub-title="<?php echo esc_attr( $sub->article_title ); ?>"
+                                            data-sub-author="<?php echo esc_attr( $sub->author_name ); ?>"
+                                            data-sub-status="<?php echo esc_attr( $sub->status ); ?>"
+                                            data-sub-notes="<?php echo esc_attr( $sub->editorial_notes ?? '' ); ?>"
+                                            data-sub-text="<?php echo esc_attr( $sub->article_text ? '1' : '0' ); ?>">
                                         Review
                                     </button>
                                 <?php else : ?>
@@ -146,9 +174,14 @@ $submissions = AM_Inbox::get_all( [
                 <button type="button" data-close-modal style="background:none;border:none;font-size:20px;cursor:pointer;">&times;</button>
             </div>
             <div class="am-modal__body">
+                <div id="modal-sub-details" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:12px;margin-bottom:16px;display:none;">
+                    <strong id="modal-sub-title-display" style="font-size:14px;color:#0f172a;display:block;"></strong>
+                    <span id="modal-sub-author-display" style="font-size:12px;color:#64748b;display:block;margin-top:2px;"></span>
+                </div>
+
                 <div class="am-form-group">
                     <label>Decision Status *</label>
-                    <select name="decision" required>
+                    <select name="decision" id="modal-decision-select" required>
                         <option value="Under Review">Under Review</option>
                         <option value="Revision Requested">Revision Requested</option>
                         <option value="Accepted">Accepted</option>
@@ -166,7 +199,7 @@ $submissions = AM_Inbox::get_all( [
                 </div>
                 <div class="am-form-group">
                     <label>Internal Editorial Notes</label>
-                    <textarea name="notes" rows="3" placeholder="Notes for the editorial team..."></textarea>
+                    <textarea name="notes" id="modal-editorial-notes" rows="3" placeholder="Notes for the editorial team..."></textarea>
                 </div>
             </div>
             <div class="am-modal__footer">
@@ -176,3 +209,30 @@ $submissions = AM_Inbox::get_all( [
         </form>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('[data-open-modal="review-decision-modal"]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var modal = document.getElementById('review-decision-modal');
+            if (!modal) return;
+            var detailsBox = document.getElementById('modal-sub-details');
+            var titleEl = document.getElementById('modal-sub-title-display');
+            var authorEl = document.getElementById('modal-sub-author-display');
+            var selectEl = document.getElementById('modal-decision-select');
+            var notesEl = document.getElementById('modal-editorial-notes');
+
+            var title = btn.getAttribute('data-sub-title');
+            var author = btn.getAttribute('data-sub-author');
+            var status = btn.getAttribute('data-sub-status');
+            var notes = btn.getAttribute('data-sub-notes');
+
+            if (title && titleEl) titleEl.textContent = title;
+            if (author && authorEl) authorEl.textContent = 'By ' + author;
+            if (detailsBox) detailsBox.style.display = (title || author) ? 'block' : 'none';
+            if (selectEl && status) selectEl.value = status;
+            if (notesEl && notes) notesEl.value = notes;
+        });
+    });
+});
+</script>

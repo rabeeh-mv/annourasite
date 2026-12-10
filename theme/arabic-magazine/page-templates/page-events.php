@@ -146,7 +146,7 @@ $past_query = new WP_Query( $past_args );
                             <span><?php echo am_icon( 'calendar' ); ?> <?php echo esc_html( $event_time ); ?></span>
                             <?php endif; ?>
                             <?php if ( $event_venue ) : ?>
-                            <span>📍 <?php echo esc_html( $event_venue ); ?></span>
+                            <span><?php echo am_icon( 'map-pin' ); ?> <?php echo esc_html( $event_venue ); ?></span>
                             <?php endif; ?>
                             <?php if ( $event_link ) : ?>
                             <a href="<?php echo esc_url( $event_link ); ?>" class="btn btn--outline btn--sm" target="_blank" rel="noopener">
@@ -162,7 +162,7 @@ $past_query = new WP_Query( $past_args );
             <?php am_pagination(); ?>
             <?php else : ?>
             <div class="am-empty-state" role="status">
-                <div class="am-empty-state__icon" aria-hidden="true">📅</div>
+                <div class="am-empty-state__icon" aria-hidden="true"><?php echo am_icon( 'calendar' ); ?></div>
                 <h2><?php esc_html_e( 'لا توجد فعاليات قادمة', 'arabic-magazine' ); ?></h2>
                 <p><?php esc_html_e( 'تابع هذه الصفحة للاطلاع على الفعاليات القادمة.', 'arabic-magazine' ); ?></p>
             </div>
@@ -195,7 +195,7 @@ $past_query = new WP_Query( $past_args );
                         <p class="am-event-card__desc"><?php the_excerpt(); ?></p>
                         <?php if ( $event_venue ) : ?>
                         <div class="am-event-card__meta">
-                            <span>📍 <?php echo esc_html( $event_venue ); ?></span>
+                            <span><?php echo am_icon( 'map-pin' ); ?> <?php echo esc_html( $event_venue ); ?></span>
                         </div>
                         <?php endif; ?>
                     </div>
@@ -205,7 +205,7 @@ $past_query = new WP_Query( $past_args );
             </div>
             <?php else : ?>
             <div class="am-empty-state" role="status">
-                <div class="am-empty-state__icon" aria-hidden="true">🏁</div>
+                <div class="am-empty-state__icon" aria-hidden="true"><?php echo am_icon( 'flag' ); ?></div>
                 <h2><?php esc_html_e( 'لا توجد فعاليات سابقة', 'arabic-magazine' ); ?></h2>
             </div>
             <?php endif; ?>

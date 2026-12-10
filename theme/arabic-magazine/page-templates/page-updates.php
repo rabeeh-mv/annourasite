@@ -122,7 +122,7 @@ $updates_query = new WP_Query( $args );
 
         <?php else : ?>
             <div class="am-empty-state" role="status">
-                <div class="am-empty-state__icon" aria-hidden="true">📢</div>
+                <div class="am-empty-state__icon" aria-hidden="true"><?php echo am_icon( 'megaphone' ); ?></div>
                 <h2><?php esc_html_e( 'لا توجد مستجدات حالياً', 'arabic-magazine' ); ?></h2>
                 <p><?php esc_html_e( 'لم يتم نشر أي إعلانات أو مستجدات جديدة حتى الآن. ترقبوا جديدنا قريباً.', 'arabic-magazine' ); ?></p>
                 <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="btn btn--outline">

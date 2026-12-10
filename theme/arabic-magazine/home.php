@@ -58,7 +58,7 @@ $categories  = get_categories( [ 'hide_empty' => true ] );
 
         <?php else : ?>
             <div class="am-empty-state" role="status">
-                <div class="am-empty-state__icon" aria-hidden="true">📄</div>
+                <div class="am-empty-state__icon" aria-hidden="true"><?php echo am_icon( 'file-text' ); ?></div>
                 <h2><?php esc_html_e( 'لا توجد مقالات للعرض', 'arabic-magazine' ); ?></h2>
                 <p><?php esc_html_e( 'لم يتم العثور على أي مقالات منشورة في هذا التصنيف حالياً.', 'arabic-magazine' ); ?></p>
                 <a href="<?php echo esc_url( home_url( '/articles/' ) ); ?>" class="btn btn--primary">

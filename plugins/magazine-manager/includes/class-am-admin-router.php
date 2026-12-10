@@ -145,6 +145,12 @@ class AM_Admin_Router {
         // 2. Capability check
         AM_Roles::check( 'am_access_dashboard', true );
 
+        // 2.1 Secure download of submission files
+        if ( isset( $_GET['action'] ) && $_GET['action'] === 'download_submission_file' ) {
+            self::handle_file_download();
+            exit;
+        }
+
         // 3. Determine active tab
         $tab = get_query_var( 'admin_page' );
         if ( ! $tab && isset( $_GET['tab'] ) ) {
@@ -267,10 +273,8 @@ class AM_Admin_Router {
                 'publication_date'      => sanitize_text_field( $_POST['publication_date'] ?? current_time( 'Y-m-d' ) ),
                 'cover_image_id'        => $cover_image_id ?: null,
                 'cover_image_url'       => $cover_image_url,
-                'pdf_file'              => sanitize_text_field( $_POST['pdf_file'] ?? '' ),
                 'summary'               => sanitize_textarea_field( $_POST['summary'] ?? '' ),
                 'status'                => sanitize_text_field( $_POST['status'] ?? 'draft' ),
-                'digital_access_policy' => sanitize_text_field( $_POST['digital_access_policy'] ?? 'restricted' ),
             ], $issue_id );
 
             wp_safe_redirect( add_query_arg( 'msg', 'issue_saved', $redirect_to ) );
@@ -394,5 +398,68 @@ class AM_Admin_Router {
         }
 
         include $view_dir . 'layout-footer.php';
+    }
+
+    /**
+     * Securely stream a submitted manuscript or document file to an authorized reviewer.
+     */
+    private static function handle_file_download() {
+        AM_Roles::check( 'am_review_inbox', true );
+
+        $sub_id   = absint( $_GET['id'] ?? 0 );
+        $file_num = absint( $_GET['file'] ?? 1 );
+
+        if ( ! $sub_id || ! wp_verify_nonce( $_GET['_wpnonce'] ?? '', 'am_download_sub_file' ) ) {
+            wp_die( esc_html__( 'Invalid download request or security token expired.', 'magazine-manager' ), 403 );
+        }
+
+        global $wpdb;
+        $table = $wpdb->prefix . 'am_article_submissions';
+        $sub   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $table WHERE id = %d", $sub_id ) );
+
+        if ( ! $sub ) {
+            wp_die( esc_html__( 'Submission not found.', 'magazine-manager' ), 404 );
+        }
+
+        $file_path = ( $file_num === 2 ) ? $sub->protected_file_path_2 : $sub->protected_file_path;
+        $orig_name = ( $file_num === 2 ) ? ( $sub->original_file_name_2 ?: 'submission-document-2' ) : ( $sub->original_file_name ?: 'submission-document' );
+
+        if ( empty( $file_path ) || ! file_exists( $file_path ) ) {
+            wp_die( esc_html__( 'Requested file does not exist on the server.', 'magazine-manager' ), 404 );
+        }
+
+        // Prevent path traversal outside uploads directory
+        $wp_upload_dir = wp_upload_dir();
+        $real_base     = realpath( $wp_upload_dir['basedir'] );
+        $real_file     = realpath( $file_path );
+
+        if ( ! $real_file || ( $real_base && strpos( $real_file, $real_base ) !== 0 ) ) {
+            wp_die( esc_html__( 'Access to this file path is forbidden.', 'magazine-manager' ), 403 );
+        }
+
+        $ext       = strtolower( pathinfo( $orig_name, PATHINFO_EXTENSION ) );
+        $mime_type = 'application/octet-stream';
+        if ( $ext === 'pdf' ) {
+            $mime_type = 'application/pdf';
+        } elseif ( in_array( $ext, [ 'doc', 'docx' ], true ) ) {
+            $mime_type = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+        }
+
+        nocache_headers();
+        header( 'Content-Description: File Transfer' );
+        header( 'Content-Type: ' . $mime_type );
+        header( 'Content-Disposition: attachment; filename="' . sanitize_file_name( $orig_name ) . '"' );
+        header( 'Content-Transfer-Encoding: binary' );
+        header( 'Expires: 0' );
+        header( 'Cache-Control: must-revalidate, post-check=0, pre-check=0' );
+        header( 'Pragma: public' );
+        header( 'Content-Length: ' . filesize( $real_file ) );
+
+        if ( ob_get_level() ) {
+            ob_end_clean();
+        }
+
+        readfile( $real_file );
+        exit;
     }
 }

@@ -1,43 +1,92 @@
 /**
- * Magazine Manager — Custom Admin JavaScript
+ * Magazine Manager — Custom Admin JavaScript v2.0
  */
 
 document.addEventListener('DOMContentLoaded', function () {
   'use strict';
 
-  // Modal handlers
+  /* ══════════════════════════════════
+     MOBILE SIDEBAR TOGGLE
+  ══════════════════════════════════ */
+  var sidebar        = document.getElementById('am-sidebar');
+  var overlay        = document.getElementById('am-sidebar-overlay');
+  var mobileMenuBtn  = document.getElementById('am-mobile-menu-btn');
+
+  function openSidebar() {
+    if (!sidebar) return;
+    sidebar.classList.add('is-open');
+    overlay && overlay.classList.add('is-open');
+    mobileMenuBtn && mobileMenuBtn.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeSidebar() {
+    if (!sidebar) return;
+    sidebar.classList.remove('is-open');
+    overlay && overlay.classList.remove('is-open');
+    mobileMenuBtn && mobileMenuBtn.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  }
+
+  mobileMenuBtn && mobileMenuBtn.addEventListener('click', function () {
+    sidebar.classList.contains('is-open') ? closeSidebar() : openSidebar();
+  });
+
+  overlay && overlay.addEventListener('click', closeSidebar);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      closeSidebar();
+      // Also close any open modals
+      document.querySelectorAll('.am-modal.is-open').forEach(function (modal) {
+        modal.classList.remove('is-open');
+      });
+    }
+  });
+
+  /* ══════════════════════════════════
+     MODAL HANDLERS
+  ══════════════════════════════════ */
   document.querySelectorAll('[data-open-modal]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var modalId = btn.getAttribute('data-open-modal');
-      var modal = document.getElementById(modalId);
-      if (modal) {
-        modal.classList.add('is-open');
+      var modal   = document.getElementById(modalId);
+      if (!modal) return;
+      modal.classList.add('is-open');
 
-        // Optional pre-fill data attributes
-        var subId = btn.getAttribute('data-sub-id');
-        if (subId) {
-          var input = modal.querySelector('input[name="subscription_id"]');
-          if (input) input.value = subId;
-        }
-
-        var payId = btn.getAttribute('data-payment-id');
-        if (payId) {
-          var payInput = modal.querySelector('input[name="payment_id"]');
-          if (payInput) payInput.value = payId;
-        }
-
-        var issueId = btn.getAttribute('data-issue-id');
-        if (issueId) {
-          var issueInput = modal.querySelector('input[name="issue_id"]');
-          if (issueInput) issueInput.value = issueId;
-        }
-
-        var submissionId = btn.getAttribute('data-submission-id');
-        if (submissionId) {
-          var subInput = modal.querySelector('input[name="submission_id"]');
-          if (subInput) subInput.value = submissionId;
-        }
+      // Pre-fill subscription ID
+      var subId = btn.getAttribute('data-sub-id');
+      if (subId) {
+        var input = modal.querySelector('input[name="subscription_id"]');
+        if (input) input.value = subId;
       }
+
+      // Pre-fill payment ID
+      var payId = btn.getAttribute('data-payment-id');
+      if (payId) {
+        var payInput = modal.querySelector('input[name="payment_id"]');
+        if (payInput) payInput.value = payId;
+      }
+
+      // Pre-fill issue ID
+      var issueId = btn.getAttribute('data-issue-id');
+      if (issueId) {
+        var issueInput = modal.querySelector('input[name="issue_id"]');
+        if (issueInput) issueInput.value = issueId;
+      }
+
+      // Pre-fill submission ID
+      var submissionId = btn.getAttribute('data-submission-id');
+      if (submissionId) {
+        var subInput = modal.querySelector('input[name="submission_id"]');
+        if (subInput) subInput.value = submissionId;
+      }
+
+      // Focus first input
+      setTimeout(function () {
+        var firstInput = modal.querySelector('input:not([type="hidden"]), select, textarea');
+        if (firstInput) firstInput.focus();
+      }, 60);
     });
   });
 
@@ -48,19 +97,99 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
-  // Close modal on escape
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') {
-      document.querySelectorAll('.am-modal.is-open').forEach(function (modal) {
-        modal.classList.remove('is-open');
-      });
-    }
+  // Close modal on backdrop click
+  document.querySelectorAll('.am-modal').forEach(function (modal) {
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) modal.classList.remove('is-open');
+    });
   });
 
-  // Table filter reload
+  /* ══════════════════════════════════
+     TABLE FILTER AUTO-SUBMIT
+  ══════════════════════════════════ */
   document.querySelectorAll('.am-table-filter select').forEach(function (select) {
     select.addEventListener('change', function () {
       select.form && select.form.submit();
     });
   });
+
+  /* ══════════════════════════════════
+     ALERT AUTO-DISMISS (8 seconds)
+  ══════════════════════════════════ */
+  var alerts = document.querySelectorAll('.am-alert-banner');
+  alerts.forEach(function (alert) {
+    setTimeout(function () {
+      if (alert && alert.parentNode) {
+        alert.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+        alert.style.opacity    = '0';
+        alert.style.transform  = 'translateY(-8px)';
+        setTimeout(function () {
+          if (alert.parentNode) alert.parentNode.removeChild(alert);
+        }, 400);
+      }
+    }, 8000);
+  });
+
+  /* ══════════════════════════════════
+     PROGRESS BARS — ANIMATE IN
+  ══════════════════════════════════ */
+  var progressFills = document.querySelectorAll('.am-progress__fill');
+  if (progressFills.length) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          var fill   = entry.target;
+          var target = fill.getAttribute('data-width') || fill.style.width;
+          fill.style.width = '0';
+          requestAnimationFrame(function () {
+            setTimeout(function () { fill.style.width = target; }, 50);
+          });
+          observer.unobserve(fill);
+        }
+      });
+    }, { threshold: 0.2 });
+
+    progressFills.forEach(function (fill) {
+      var w = fill.style.width;
+      fill.setAttribute('data-width', w);
+      fill.style.width = '0';
+      observer.observe(fill);
+    });
+  }
+
+  /* ══════════════════════════════════
+     KPI CARDS — COUNT-UP ANIMATION
+  ══════════════════════════════════ */
+  function animateNumber(el, end, duration) {
+    var start     = 0;
+    var startTime = null;
+    var prefix    = '';
+    var suffix    = '';
+    var text      = el.textContent.trim();
+
+    // Detect prefix/suffix (₹, %, L, etc.)
+    var match = text.match(/^([^0-9,]*)([0-9,.]+)(.*)$/);
+    if (match) {
+      prefix = match[1];
+      suffix = match[3];
+      end    = parseFloat( match[2].replace(/,/g, '') );
+    }
+
+    function step(timestamp) {
+      if (!startTime) startTime = timestamp;
+      var progress = Math.min((timestamp - startTime) / duration, 1);
+      var eased    = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+      var current  = Math.floor(eased * end);
+      el.textContent = prefix + current.toLocaleString('en-IN') + suffix;
+      if (progress < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  document.querySelectorAll('.am-kpi-card__val').forEach(function (el) {
+    if (/[0-9]/.test(el.textContent)) {
+      animateNumber(el, 0, 900);
+    }
+  });
+
 });

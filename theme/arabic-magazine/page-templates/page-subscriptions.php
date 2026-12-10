@@ -79,7 +79,7 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
         <div class="container">
             <div class="am-subscription-form" style="text-align:center; padding:var(--sp-12) var(--sp-6);">
                 <div class="am-form-success" role="status" aria-live="polite">
-                    <div style="width:64px;height:64px;border-radius:50%;background:#f0fdf4;color:#15803d;display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto var(--sp-4);border:2px solid #bbf7d0;">✓</div>
+                    <div style="width:64px;height:64px;border-radius:50%;background:#f0fdf4;color:#15803d;display:flex;align-items:center;justify-content:center;margin:0 auto var(--sp-4);border:2px solid #bbf7d0;"><?php echo am_icon( 'check' ); ?></div>
                     <h2 style="font-size:var(--fs-2xl);font-weight:800;margin-bottom:var(--sp-2);">Application Received!</h2>
                     <p style="color:var(--clr-text-2);max-width:520px;margin:0 auto var(--sp-6);">
                         Thank you for subscribing to Al-Majallah Al-Arabiyya. Your application has been logged and is pending payment verification by our operations desk.
@@ -172,7 +172,7 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
                         <div class="am-type-cards" style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4);margin-bottom:var(--sp-6);">
                             <!-- Personal Card -->
                             <div class="am-type-select-card is-selected" id="opt-personal" style="border:2px solid var(--clr-accent);background:var(--clr-accent-lt);border-radius:var(--radius);padding:var(--sp-6);cursor:pointer;display:flex;flex-direction:column;gap:var(--sp-3);transition:all var(--dur-fast);">
-                                <div style="font-size:24px;">👤</div>
+                                <div style="color:var(--clr-accent);display:inline-flex;align-items:center;"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
                                 <div>
                                     <h3 style="font-size:var(--fs-base);font-weight:700;color:var(--clr-text);margin-bottom:var(--sp-1);">Personal Subscription</h3>
                                     <p style="font-size:var(--fs-xs);color:var(--clr-text-2);line-height:1.5;">For individual subscribers. Print copies delivered straight to your home address.</p>
@@ -182,7 +182,7 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
 
                             <!-- Institution Card -->
                             <div class="am-type-select-card" id="opt-institution" style="border:2px solid var(--clr-border);background:var(--clr-surface);border-radius:var(--radius);padding:var(--sp-6);cursor:pointer;display:flex;flex-direction:column;gap:var(--sp-3);transition:all var(--dur-fast);">
-                                <div style="font-size:24px;">🏛️</div>
+                                <div style="color:var(--clr-text-2);display:inline-flex;align-items:center;"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="21" x2="21" y2="21"/><line x1="4" y1="10" x2="20" y2="10"/><polyline points="12 3 2 10 22 10 12 3"/><line x1="6" y1="10" x2="6" y2="21"/><line x1="10" y1="10" x2="10" y2="21"/><line x1="14" y1="10" x2="14" y2="21"/><line x1="18" y1="10" x2="18" y2="21"/></svg></div>
                                 <div>
                                     <h3 style="font-size:var(--fs-base);font-weight:700;color:var(--clr-text);margin-bottom:var(--sp-1);">Institution / Student Union</h3>
                                     <p style="font-size:var(--fs-xs);color:var(--clr-text-2);line-height:1.5;">For colleges, madrasas, and unions. Single central delivery for union &amp; multiple students, with individual student labeling.</p>
@@ -374,7 +374,7 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
                             <!-- Union Representative Copy -->
                             <div style="background:#fafaf8;border:1px solid var(--clr-border);border-radius:var(--radius);padding:var(--sp-4) var(--sp-6);margin-bottom:var(--sp-5);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--sp-3);">
                                 <div style="display:flex;align-items:center;gap:12px;">
-                                    <div style="width:36px;height:36px;border-radius:50%;background:var(--clr-accent-lt);color:var(--clr-accent);display:flex;align-items:center;justify-content:center;font-size:18px;">🏛️</div>
+                                    <div style="width:36px;height:36px;border-radius:50%;background:var(--clr-accent-lt);color:var(--clr-accent);display:flex;align-items:center;justify-content:center;"><?php echo am_icon( 'building' ); ?></div>
                                     <div>
                                         <strong style="font-size:var(--fs-sm);display:block;" id="wp-union-title">Union / Central Library Copy</strong>
                                         <span style="font-size:var(--fs-xs);color:var(--clr-text-3);">Default institutional member copy</span>
@@ -393,7 +393,7 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
                             <!-- Dynamic Student Roster -->
                             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-3);">
                                 <span style="font-size:var(--fs-sm);font-weight:700;color:var(--clr-text-2);" id="wp-students-count">Registered Students: 1</span>
-                                <button type="button" id="wp-btn-all-annual" class="btn btn--outline" style="font-size:var(--fs-xs);padding:4px 10px;">⚡ Set All to Annual</button>
+                                <button type="button" id="wp-btn-all-annual" class="btn btn--outline" style="font-size:var(--fs-xs);padding:4px 10px;display:inline-flex;align-items:center;gap:4px;"><?php echo am_icon( 'zap' ); ?> Set All to Annual</button>
                             </div>
 
                             <div id="wp-students-list" style="display:flex;flex-direction:column;gap:var(--sp-4);margin-bottom:var(--sp-4);">
@@ -432,7 +432,7 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
                         <!-- Review Delivery -->
                         <div style="border:1px solid var(--clr-border);border-radius:var(--radius);overflow:hidden;margin-bottom:var(--sp-5);">
                             <div style="background:#fafaf8;padding:var(--sp-3) var(--sp-5);border-bottom:1px solid var(--clr-border);display:flex;align-items:center;justify-content:space-between;">
-                                <strong style="font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:0.04em;">📍 Delivery Summary</strong>
+                                <strong style="font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:0.04em;display:inline-flex;align-items:center;gap:6px;"><?php echo am_icon( 'map-pin' ); ?> Delivery Summary</strong>
                                 <a href="javascript:void(0)" id="link-edit-step-2" style="font-size:var(--fs-xs);color:var(--clr-accent);font-weight:600;">Edit</a>
                             </div>
                             <div style="padding:var(--sp-4) var(--sp-5);font-size:var(--fs-sm);" id="wp-review-delivery-content">
@@ -443,7 +443,7 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
                         <!-- Review Plans -->
                         <div style="border:1px solid var(--clr-border);border-radius:var(--radius);overflow:hidden;margin-bottom:var(--sp-6);">
                             <div style="background:#fafaf8;padding:var(--sp-3) var(--sp-5);border-bottom:1px solid var(--clr-border);display:flex;align-items:center;justify-content:space-between;">
-                                <strong style="font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:0.04em;">📖 Subscription Roster &amp; Pricing</strong>
+                                <strong style="font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:0.04em;display:inline-flex;align-items:center;gap:6px;"><?php echo am_icon( 'book' ); ?> Subscription Roster &amp; Pricing</strong>
                                 <a href="javascript:void(0)" id="link-edit-step-3" style="font-size:var(--fs-xs);color:var(--clr-accent);font-weight:600;">Edit</a>
                             </div>
                             <div style="padding:var(--sp-4) var(--sp-5);" id="wp-review-plans-content">
@@ -454,7 +454,7 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
                         <!-- Payment UTR Box -->
                         <div style="border:1px solid var(--clr-border);border-radius:var(--radius);padding:var(--sp-5);background:#fff;margin-bottom:var(--sp-6);">
                             <div style="display:flex;align-items:center;gap:10px;margin-bottom:var(--sp-4);">
-                                <span style="font-size:20px;">💳</span>
+                                <span style="display:inline-flex;color:var(--clr-accent);"><?php echo am_icon( 'credit-card' ); ?></span>
                                 <div>
                                     <strong style="font-size:var(--fs-sm);display:block;">UPI / Bank Transfer Verification</strong>
                                     <span style="font-size:var(--fs-xs);color:var(--clr-text-3);">Scan or pay to the official account, then enter your UTR reference below.</span>
@@ -733,8 +733,8 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
 
                 card.innerHTML = `
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--sp-3);padding-bottom:var(--sp-2);border-bottom:1px solid var(--clr-border);">
-                        <strong style="font-size:var(--fs-xs);color:var(--clr-accent);text-transform:uppercase;">🎓 Student #${idx + 1}</strong>
-                        ${state.institution.students.length > 1 ? `<button type="button" class="btn-remove-student" data-id="${s.id}" style="background:none;border:none;color:#dc2626;font-size:12px;cursor:pointer;">✕ Remove</button>` : ''}
+                        <strong style="font-size:var(--fs-xs);color:var(--clr-accent);text-transform:uppercase;display:inline-flex;align-items:center;gap:6px;"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg> Student #${idx + 1}</strong>
+                        ${state.institution.students.length > 1 ? `<button type="button" class="btn-remove-student" data-id="${s.id}" style="background:none;border:none;color:#dc2626;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Remove</button>` : ''}
                     </div>
                     <div style="display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr;gap:var(--sp-3);">
                         <div class="am-form-group" style="margin-bottom:0;">

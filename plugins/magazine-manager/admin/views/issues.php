@@ -519,6 +519,19 @@ $dist_completed_pct = $dist_total_subs > 0 ? round( ( ( $dist_dispatched_count +
                                 <?php elseif ( $sub_type === 'institution' ) : ?>
                                     <span style="display:inline-block;margin-left:4px;font-size:10px;background:#fef3c7;color:#92400e;padding:2px 6px;border-radius:4px;font-weight:700;">Institution</span>
                                 <?php endif; ?>
+                                <?php if ( ! empty( $alloc->plan_name ) ) : ?>
+                                    <div style="margin-top:3px;">
+                                        <span class="am-badge am-badge--subtle" style="font-size:10px;font-weight:600;">
+                                            <?php echo esc_html( $alloc->plan_name ); ?>
+                                            <?php 
+                                            $p_limit = ! empty( $alloc->issues_included_snapshot ) ? (int) $alloc->issues_included_snapshot : ( ! empty( $alloc->plan_issues_included ) ? (int) $alloc->plan_issues_included : 0 );
+                                            if ( $p_limit > 0 ) :
+                                                echo ' (' . $p_limit . ' ' . ( $p_limit === 1 ? 'issue' : 'issues' ) . ')';
+                                            endif; 
+                                            ?>
+                                        </span>
+                                    </div>
+                                <?php endif; ?>
                             </td>
                             <td>
                                 <strong><?php echo esc_html( $alloc->name ); ?></strong>
@@ -584,7 +597,7 @@ $dist_completed_pct = $dist_total_subs > 0 ? round( ( ( $dist_dispatched_count +
                     <?php else : ?>
                         <tr id="am-dist-empty-row">
                             <td colspan="8" style="text-align:center;padding:32px;color:var(--am-text-muted);">
-                                No subscriber allocations recorded for this issue yet. Click "🔄 Sync Allocations" above to generate them for active subscribers.
+                                No subscriber allocations recorded for this issue yet. Click "🔄 Sync Allocations" above to allocate to eligible active subscribers (subscribers who have completed their plan are automatically excluded).
                             </td>
                         </tr>
                     <?php endif; ?>
@@ -801,13 +814,7 @@ $dist_completed_pct = $dist_total_subs > 0 ? round( ( ( $dist_dispatched_count +
                     </div>
                 </div>
 
-                <div class="am-form-group">
-                    <label>Digital Access Policy</label>
-                    <select name="digital_access_policy">
-                        <option value="restricted">Restricted (Subscribers &amp; Institutional Only)</option>
-                        <option value="public">Public (Open access PDF)</option>
-                    </select>
-                </div>
+
 
                 <div class="am-form-group">
                     <label>Summary / Editorial Description (نبذة عن العدد)</label>
@@ -875,13 +882,7 @@ $dist_completed_pct = $dist_total_subs > 0 ? round( ( ( $dist_dispatched_count +
                     </div>
                 </div>
 
-                <div class="am-form-group">
-                    <label>Digital Access Policy</label>
-                    <select name="digital_access_policy" id="edit-issue-policy">
-                        <option value="restricted">Restricted (Subscribers &amp; Institutional Only)</option>
-                        <option value="public">Public (Open access PDF)</option>
-                    </select>
-                </div>
+
 
                 <div class="am-form-group">
                     <label>Summary / Editorial Description</label>
@@ -908,7 +909,6 @@ document.addEventListener('DOMContentLoaded', function() {
             document.getElementById('edit-issue-title-input').value = btn.dataset.title;
             document.getElementById('edit-issue-date').value = btn.dataset.date;
             document.getElementById('edit-issue-status').value = btn.dataset.status;
-            document.getElementById('edit-issue-policy').value = btn.dataset.policy;
             document.getElementById('edit-issue-summary').value = btn.dataset.summary;
             document.getElementById('edit-cover-image-id').value = btn.dataset.coverId || '';
             document.getElementById('edit-cover-url').value = btn.dataset.coverUrl || '';
