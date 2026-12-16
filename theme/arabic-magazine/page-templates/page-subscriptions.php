@@ -20,41 +20,17 @@ if ( function_exists( 'am_get_active_plans' ) ) {
     $plans = am_get_active_plans();
 }
 
-// Fallback plans if plugin table isn't populated yet
-if ( empty( $plans ) ) {
-    $plans = [
-        'annual' => [
-            'id'          => 'annual',
-            'name'        => 'Annual Plan',
-            'price'       => 1200.00,
-            'period'      => '12 months',
-            'issues'      => 6,
-            'badge'       => 'Most Popular',
-            'description' => '6 printed issues delivered directly to your address',
-        ],
-        'halfyear' => [
-            'id'          => 'halfyear',
-            'name'        => 'Half-Year Plan',
-            'price'       => 650.00,
-            'period'      => '6 months',
-            'issues'      => 3,
-            'badge'       => '',
-            'description' => '3 printed issues delivered directly to your address',
-        ],
-        'monthly' => [
-            'id'          => 'monthly',
-            'name'        => 'Monthly Trial',
-            'price'       => 120.00,
-            'period'      => '1 month',
-            'issues'      => 1,
-            'badge'       => '',
-            'description' => '1 printed issue test run',
-        ],
-    ];
+$selected_plan = sanitize_text_field( wp_unslash( $_GET['plan'] ?? '' ) );
+if ( ! isset( $plans[ $selected_plan ] ) ) {
+    $selected_plan = isset( $plans['annual'] ) ? 'annual' : array_key_first( $plans );
 }
-
-$selected_plan = isset( $_GET['plan'] ) ? sanitize_text_field( $_GET['plan'] ) : 'annual';
-$submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET['ref'] ) ) : '';
+$submission_ref = strtoupper( sanitize_text_field( wp_unslash( $_GET['ref'] ?? '' ) ) );
+$pending = get_option( 'am_pending_subscriptions', [] );
+if ( ! is_array( $pending ) || ! isset( $pending[ $submission_ref ] ) ) {
+    $submission_ref = '';
+}
+$upi_id = am_public_upi_id();
+$ready = am_public_subscription_ready( $plans );
 ?>
 
 <!-- Override to LTR for the subscription page -->
@@ -82,7 +58,7 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
                     <div style="width:64px;height:64px;border-radius:50%;background:#f0fdf4;color:#15803d;display:flex;align-items:center;justify-content:center;margin:0 auto var(--sp-4);border:2px solid #bbf7d0;"><?php echo am_icon( 'check' ); ?></div>
                     <h2 style="font-size:var(--fs-2xl);font-weight:800;margin-bottom:var(--sp-2);">Application Received!</h2>
                     <p style="color:var(--clr-text-2);max-width:520px;margin:0 auto var(--sp-6);">
-                        Thank you for subscribing to Al-Majallah Al-Arabiyya. Your application has been logged and is pending payment verification by our operations desk.
+                        Thank you for applying to <?php bloginfo( 'name' ); ?>. Your application has been logged and is pending payment verification by our operations desk.
                     </p>
                     
                     <div style="margin-bottom:var(--sp-6);">
@@ -97,7 +73,7 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
                         <ol style="margin-left:var(--sp-5);margin-top:var(--sp-2);line-height:1.7;">
                             <li>Our finance team verifies your transaction reference.</li>
                             <li>Your print copies will be scheduled with the next issue release.</li>
-                            <li>You will receive SMS/WhatsApp dispatch updates.</li>
+                            <li>The magazine team will contact you about fulfilment.</li>
                         </ol>
                     </div>
 
@@ -107,6 +83,12 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
         </div>
     </div>
 
+    <?php elseif ( ! $ready ) : ?>
+    <section class="section"><div class="container"><div class="am-empty-state">
+        <h2>Subscriptions are not available right now</h2>
+        <p>Please contact the magazine team for subscription information. Do not send payment until official details are confirmed.</p>
+        <a href="<?php echo esc_url( am_public_url( 'about' ) ); ?>" class="btn btn--primary">Contact the magazine</a>
+    </div></div></section>
     <?php else : ?>
 
     <!-- ── Multi-Step Subscription Wizard ── -->
@@ -155,9 +137,9 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
                     <input type="hidden" name="action" value="am_subscription_apply">
                     <input type="hidden" name="redirect_to" value="<?php echo esc_url( get_permalink() ); ?>">
                     <input type="hidden" name="subscriber_type" id="hidden_subscriber_type" value="personal">
-                    <input type="hidden" name="plan_slug" id="hidden_plan_slug" value="annual">
+                    <input type="hidden" name="plan_slug" id="hidden_plan_slug" value="<?php echo esc_attr( $selected_plan ); ?>">
                     <input type="hidden" name="copy_quantity" id="hidden_copy_quantity" value="1">
-                    <input type="hidden" name="agreed_amount" id="hidden_agreed_amount" value="1200">
+                    <input type="hidden" name="agreed_amount" id="hidden_agreed_amount" value="<?php echo esc_attr( $plans[ $selected_plan ]['price'] ); ?>">
                     <input type="hidden" name="students_json" id="hidden_students_json" value="">
 
                     <!-- ═══════════════════════════════════════════════════════ -->
@@ -171,7 +153,7 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
 
                         <div class="am-type-cards" style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4);margin-bottom:var(--sp-6);">
                             <!-- Personal Card -->
-                            <div class="am-type-select-card is-selected" id="opt-personal" style="border:2px solid var(--clr-accent);background:var(--clr-accent-lt);border-radius:var(--radius);padding:var(--sp-6);cursor:pointer;display:flex;flex-direction:column;gap:var(--sp-3);transition:all var(--dur-fast);">
+                            <div class="am-type-select-card is-selected" id="opt-personal" role="button" tabindex="0" aria-pressed="true" style="border:2px solid var(--clr-accent);background:var(--clr-accent-lt);border-radius:var(--radius);padding:var(--sp-6);cursor:pointer;display:flex;flex-direction:column;gap:var(--sp-3);transition:all var(--dur-fast);">
                                 <div style="color:var(--clr-accent);display:inline-flex;align-items:center;"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
                                 <div>
                                     <h3 style="font-size:var(--fs-base);font-weight:700;color:var(--clr-text);margin-bottom:var(--sp-1);">Personal Subscription</h3>
@@ -181,7 +163,7 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
                             </div>
 
                             <!-- Institution Card -->
-                            <div class="am-type-select-card" id="opt-institution" style="border:2px solid var(--clr-border);background:var(--clr-surface);border-radius:var(--radius);padding:var(--sp-6);cursor:pointer;display:flex;flex-direction:column;gap:var(--sp-3);transition:all var(--dur-fast);">
+                            <div class="am-type-select-card" id="opt-institution" role="button" tabindex="0" aria-pressed="false" style="border:2px solid var(--clr-border);background:var(--clr-surface);border-radius:var(--radius);padding:var(--sp-6);cursor:pointer;display:flex;flex-direction:column;gap:var(--sp-3);transition:all var(--dur-fast);">
                                 <div style="color:var(--clr-text-2);display:inline-flex;align-items:center;"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="21" x2="21" y2="21"/><line x1="4" y1="10" x2="20" y2="10"/><polyline points="12 3 2 10 22 10 12 3"/><line x1="6" y1="10" x2="6" y2="21"/><line x1="10" y1="10" x2="10" y2="21"/><line x1="14" y1="10" x2="14" y2="21"/><line x1="18" y1="10" x2="18" y2="21"/></svg></div>
                                 <div>
                                     <h3 style="font-size:var(--fs-base);font-weight:700;color:var(--clr-text);margin-bottom:var(--sp-1);">Institution / Student Union</h3>
@@ -259,43 +241,43 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
 
                             <div class="am-form-group">
                                 <label for="wp-inst-name">Institution Name <span class="required">*</span></label>
-                                <input type="text" id="wp-inst-name" name="institution_name" placeholder="e.g. Al-Jamia Islamic University / College of Arts">
+                                <input type="text" id="wp-inst-name" disabled name="institution_name" placeholder="e.g. Al-Jamia Islamic University / College of Arts">
                                 <div class="am-form-error" id="err-inst-name" style="display:none;">Institution name is required.</div>
                             </div>
 
                             <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4);margin-bottom:var(--sp-4);">
                                 <div class="am-form-group">
                                     <label for="wp-inst-coord">Coordinator / In-Charge Name <span class="required">*</span></label>
-                                    <input type="text" id="wp-inst-coord" name="coordinator_name" placeholder="e.g. Union General Secretary / Librarian">
+                                    <input type="text" id="wp-inst-coord" disabled name="coordinator_name" placeholder="e.g. Union General Secretary / Librarian">
                                     <div class="am-form-error" id="err-inst-coord" style="display:none;">Coordinator name is required.</div>
                                 </div>
                                 <div class="am-form-group">
                                     <label for="wp-inst-phone">Contact Number <span class="required">*</span></label>
-                                    <input type="tel" id="wp-inst-phone" placeholder="+91 98765 43210">
+                                    <input type="tel" id="wp-inst-phone" name="phone" disabled placeholder="+91 98765 43210">
                                     <div class="am-form-error" id="err-inst-phone" style="display:none;">Contact number is required.</div>
                                 </div>
                             </div>
 
                             <div class="am-form-group" style="margin-bottom:var(--sp-4);">
                                 <label for="wp-inst-contract">Contract Number <span style="font-weight:400;color:var(--clr-text-3);">(optional / if assigned)</span></label>
-                                <input type="text" id="wp-inst-contract" name="contract_number" placeholder="e.g. CNT-2026-042 / MOU-108">
+                                <input type="text" id="wp-inst-contract" disabled name="contract_number" placeholder="e.g. CNT-2026-042 / MOU-108">
                             </div>
 
                             <div class="am-form-group">
                                 <label for="wp-inst-street">Campus Central Delivery Address <span class="required">*</span></label>
-                                <textarea id="wp-inst-street" rows="2" placeholder="Union Office / Library / Campus Building Address"></textarea>
+                                <textarea id="wp-inst-street" name="street_address" disabled rows="2" placeholder="Union Office / Library / Campus Building Address"></textarea>
                                 <div class="am-form-error" id="err-inst-street" style="display:none;">Campus address is required.</div>
                             </div>
 
                             <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4);margin-bottom:var(--sp-6);">
                                 <div class="am-form-group">
                                     <label for="wp-inst-city">City / District <span class="required">*</span></label>
-                                    <input type="text" id="wp-inst-city" placeholder="City or District">
+                                    <input type="text" id="wp-inst-city" name="city" disabled placeholder="City or District">
                                     <div class="am-form-error" id="err-inst-city" style="display:none;">City is required.</div>
                                 </div>
                                 <div class="am-form-group">
                                     <label for="wp-inst-pincode">PIN Code <span class="required">*</span></label>
-                                    <input type="text" id="wp-inst-pincode" placeholder="PIN code">
+                                    <input type="text" id="wp-inst-pincode" name="pincode" disabled placeholder="PIN code">
                                     <div class="am-form-error" id="err-inst-pincode" style="display:none;">PIN code is required.</div>
                                 </div>
                             </div>
@@ -324,7 +306,7 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
                                     $is_def = ( $slug === $selected_plan );
                                 ?>
                                 <div class="am-wp-plan-card <?php echo $is_def ? 'is-selected' : ''; ?>" 
-                                     data-plan="<?php echo esc_attr( $slug ); ?>"
+                                     role="button" tabindex="0" aria-pressed="<?php echo $is_def ? 'true' : 'false'; ?>" data-plan="<?php echo esc_attr( $slug ); ?>"
                                      data-price="<?php echo esc_attr( $p['price'] ); ?>"
                                      data-name="<?php echo esc_attr( $p['name'] ); ?>"
                                      style="border:2px solid <?php echo $is_def ? 'var(--clr-accent)' : 'var(--clr-border)'; ?>;border-radius:var(--radius);padding:var(--sp-5);background:<?php echo $is_def ? 'var(--clr-accent-lt)' : 'var(--clr-surface)'; ?>;cursor:pointer;position:relative;">
@@ -358,9 +340,9 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
                             <div style="background:var(--clr-accent-lt);border:1px solid var(--clr-accent-border);border-radius:var(--radius);padding:var(--sp-4) var(--sp-6);display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-6);">
                                 <div>
                                     <span style="font-size:var(--fs-xs);font-weight:700;color:var(--clr-accent-dk);">Subtotal Payable</span>
-                                    <div id="wp-p-calc-desc" style="font-size:var(--fs-sm);color:var(--clr-text-2);">Annual Plan × 1 copy</div>
+                                    <div id="wp-p-calc-desc" style="font-size:var(--fs-sm);color:var(--clr-text-2);"><?php echo esc_html( $plans[ $selected_plan ]['name'] ); ?> × 1 copy</div>
                                 </div>
-                                <div id="wp-p-calc-total" style="font-size:var(--fs-2xl);font-weight:800;color:var(--clr-accent);">₹1,200</div>
+                                <div id="wp-p-calc-total" style="font-size:var(--fs-2xl);font-weight:800;color:var(--clr-accent);">₹<?php echo esc_html( number_format_i18n( $plans[ $selected_plan ]['price'], 2 ) ); ?></div>
                             </div>
                         </div>
 
@@ -384,7 +366,7 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
                                     <label style="font-size:var(--fs-xs);font-weight:600;">Plan:</label>
                                     <select id="wp-union-plan" style="padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--clr-border);font-size:var(--fs-xs);">
                                         <?php foreach ( $plans as $s => $pl ) : ?>
-                                        <option value="<?php echo esc_attr($s); ?>" data-price="<?php echo esc_attr($pl['price']); ?>"><?php echo esc_html($pl['name']); ?> - ₹<?php echo esc_html(number_format($pl['price'],0)); ?></option>
+                                        <option value="<?php echo esc_attr($s); ?>" data-price="<?php echo esc_attr($pl['price']); ?>" <?php selected( $selected_plan, $s ); ?>><?php echo esc_html($pl['name']); ?> - ₹<?php echo esc_html(number_format($pl['price'],0)); ?></option>
                                         <?php endforeach; ?>
                                     </select>
                                 </div>
@@ -393,7 +375,7 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
                             <!-- Dynamic Student Roster -->
                             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-3);">
                                 <span style="font-size:var(--fs-sm);font-weight:700;color:var(--clr-text-2);" id="wp-students-count">Registered Students: 1</span>
-                                <button type="button" id="wp-btn-all-annual" class="btn btn--outline" style="font-size:var(--fs-xs);padding:4px 10px;display:inline-flex;align-items:center;gap:4px;"><?php echo am_icon( 'zap' ); ?> Set All to Annual</button>
+                                <button type="button" id="wp-btn-all-annual" class="btn btn--outline" style="font-size:var(--fs-xs);padding:4px 10px;display:inline-flex;align-items:center;gap:4px;"><?php echo am_icon( 'zap' ); ?> Set All to Default Plan</button>
                             </div>
 
                             <div id="wp-students-list" style="display:flex;flex-direction:column;gap:var(--sp-4);margin-bottom:var(--sp-4);">
@@ -457,37 +439,17 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
                                 <span style="display:inline-flex;color:var(--clr-accent);"><?php echo am_icon( 'credit-card' ); ?></span>
                                 <div>
                                     <strong style="font-size:var(--fs-sm);display:block;">UPI / Bank Transfer Verification</strong>
-                                    <span style="font-size:var(--fs-xs);color:var(--clr-text-3);">Scan or pay to the official account, then enter your UTR reference below.</span>
+                                    <span style="font-size:var(--fs-xs);color:var(--clr-text-3);">Pay using your UPI app, then enter your UTR reference below.</span>
                                 </div>
                             </div>
 
-                            <div style="display:grid;grid-template-columns:120px 1fr;gap:var(--sp-5);align-items:center;margin-bottom:var(--sp-4);">
-                                <div style="border:1px solid var(--clr-border);border-radius:var(--radius-sm);padding:8px;text-align:center;">
-                                    <svg viewBox="0 0 100 100" fill="none" style="width:100%;max-width:90px;display:block;margin:0 auto 4px;">
-                                        <rect width="100" height="100" rx="4" fill="#fff"/>
-                                        <rect x="10" y="10" width="26" height="26" stroke="#191816" stroke-width="4"/>
-                                        <rect x="17" y="17" width="12" height="12" fill="#191816"/>
-                                        <rect x="64" y="10" width="26" height="26" stroke="#191816" stroke-width="4"/>
-                                        <rect x="71" y="17" width="12" height="12" fill="#191816"/>
-                                        <rect x="10" y="64" width="26" height="26" stroke="#191816" stroke-width="4"/>
-                                        <rect x="17" y="71" width="12" height="12" fill="#191816"/>
-                                        <rect x="44" y="12" width="12" height="6" fill="#b5622e"/>
-                                        <rect x="44" y="24" width="6" height="12" fill="#191816"/>
-                                        <rect x="44" y="44" width="14" height="14" fill="#b5622e"/>
-                                        <rect x="64" y="44" width="8" height="24" fill="#191816"/>
-                                        <rect x="44" y="76" width="24" height="14" fill="#191816"/>
-                                    </svg>
-                                    <span style="font-size:10px;font-weight:600;color:var(--clr-text-3);">UPI QR</span>
-                                </div>
-                                <div>
-                                    <div style="font-size:var(--fs-xs);color:var(--clr-text-2);margin-bottom:var(--sp-2);">
-                                        <strong>UPI ID:</strong> <code style="background:var(--clr-bg);padding:2px 6px;border-radius:4px;">arabicmagazine@okhdfcbank</code>
-                                    </div>
-                                    <div class="am-form-group" style="margin-bottom:0;">
-                                        <label for="wp-pay-ref">Transaction ID / UTR / Reference Number <span class="required">*</span></label>
-                                        <input type="text" id="wp-pay-ref" name="payment_reference" placeholder="e.g. 402918274619 or UPI Ref">
-                                        <div class="am-form-error" id="err-pay-ref" style="display:none;">Payment reference is required.</div>
-                                    </div>
+                            <div class="am-payment-details">
+                                <p><strong>Verified UPI ID:</strong> <code><?php echo esc_html( $upi_id ); ?></code></p>
+                                <p class="am-form-hint">Use your own UPI app and verify the recipient name before transferring the amount. Payment is reviewed manually.</p>
+                                <div class="am-form-group">
+                                    <label for="wp-pay-ref">Transaction ID / UTR / Reference Number <span class="required">*</span></label>
+                                    <input type="text" id="wp-pay-ref" name="payment_reference" required autocomplete="off">
+                                    <div class="am-form-error" id="err-pay-ref" style="display:none;">Payment reference is required.</div>
                                 </div>
                             </div>
                         </div>
@@ -496,7 +458,7 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
                         <div style="margin-bottom:var(--sp-6);padding:var(--sp-4);background:#fafaf8;border:1px solid var(--clr-border);border-radius:var(--radius-sm);">
                             <label class="am-checkbox-label">
                                 <input type="checkbox" id="wp-accept-terms" name="accept_terms" value="1" required>
-                                <span>I confirm that the details and payment reference provided are authentic. I agree to the <a href="<?php echo esc_url( home_url( '/terms/' ) ); ?>" target="_blank">Subscription Terms</a> and Delivery Policy. <span class="required">*</span></span>
+                                <span>I confirm that the details and payment reference provided are authentic. I agree to the <a href="<?php echo esc_url( am_public_url( 'terms' ) ); ?>" target="_blank">Subscription Terms</a> and Delivery Policy. <span class="required">*</span></span>
                             </label>
                             <div class="am-form-error" id="err-accept-terms" style="display:none;margin-top:6px;">You must accept the terms before submitting.</div>
                         </div>
@@ -526,20 +488,23 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
     (function() {
         'use strict';
 
-        const PLAN_DATA = <?php echo wp_json_encode( $plans ); ?>;
+        const PLAN_DATA = <?php echo wp_json_encode( $plans, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ); ?>;
+        const DEFAULT_PLAN = <?php echo wp_json_encode( $selected_plan, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ); ?>;
+        const defaultPrice = Number(PLAN_DATA[DEFAULT_PLAN].price);
+        const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
         
         const state = {
             step: 1,
             type: 'personal',
             personal: {
                 name: '', phone: '', email: '', street: '', city: '', pincode: '',
-                plan: 'annual', planName: 'Annual Plan', price: 1200, copies: 1
+                plan: DEFAULT_PLAN, planName: PLAN_DATA[DEFAULT_PLAN].name, price: defaultPrice, copies: 1
             },
             institution: {
                 name: '', coord: '', phone: '', street: '', city: '', pincode: '',
-                unionPlan: 'annual', unionPrice: 1200,
+                unionPlan: DEFAULT_PLAN, unionPrice: defaultPrice,
                 students: [
-                    { id: 1, name: '', classGrade: '', regNo: '', phone: '', plan: 'annual', price: 1200 }
+                    { id: 1, name: '', classGrade: '', regNo: '', phone: '', plan: DEFAULT_PLAN, price: defaultPrice }
                 ]
             }
         };
@@ -584,6 +549,10 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
         // Type selection
         function selectType(t) {
             state.type = t;
+            optPersonal.setAttribute('aria-pressed', String(t === 'personal'));
+            optInstitution.setAttribute('aria-pressed', String(t === 'institution'));
+            document.querySelectorAll('#subview-personal-details input, #subview-personal-details textarea').forEach(el => el.disabled = t !== 'personal');
+            document.querySelectorAll('#subview-institution-details input, #subview-institution-details textarea').forEach(el => el.disabled = t !== 'institution');
             document.getElementById('hidden_subscriber_type').value = t;
             if (t === 'personal') {
                 optPersonal.style.border = '2px solid var(--clr-accent)';
@@ -610,6 +579,7 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
             }
         }
 
+        [optPersonal,optInstitution].forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } }));
         optPersonal.addEventListener('click', () => selectType('personal'));
         optInstitution.addEventListener('click', () => selectType('institution'));
 
@@ -653,7 +623,7 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
                 }
             }
 
-            if (valid) setStep(3);
+            if (valid) { if (state.type === 'personal') updatePersonalPrice(); setStep(3); }
         });
 
         document.getElementById('btn-back-to-2').addEventListener('click', () => setStep(2));
@@ -661,19 +631,20 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
         // Personal Plan Selector
         const planCards = document.querySelectorAll('.am-wp-plan-card');
         planCards.forEach(card => {
+            card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); } });
             card.addEventListener('click', () => {
                 planCards.forEach(c => {
                     c.style.border = '2px solid var(--clr-border)';
                     c.style.background = 'var(--clr-surface)';
-                    c.classList.remove('is-selected');
+                    c.classList.remove('is-selected'); c.setAttribute('aria-pressed', 'false');
                 });
                 card.style.border = '2px solid var(--clr-accent)';
                 card.style.background = 'var(--clr-accent-lt)';
-                card.classList.add('is-selected');
+                card.classList.add('is-selected'); card.setAttribute('aria-pressed', 'true');
 
                 state.personal.plan = card.dataset.plan;
                 state.personal.planName = card.dataset.name;
-                state.personal.price = parseFloat(card.dataset.price) || 1200;
+                state.personal.price = Number(card.dataset.price);
                 updatePersonalPrice();
             });
         });
@@ -712,7 +683,7 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
         unionPlanSelect.addEventListener('change', (e) => {
             const selectedOpt = unionPlanSelect.options[unionPlanSelect.selectedIndex];
             state.institution.unionPlan = e.target.value;
-            state.institution.unionPrice = parseFloat(selectedOpt.dataset.price) || 1200;
+            state.institution.unionPrice = Number(selectedOpt.dataset.price);
             updateInstitutionTotal();
         });
 
@@ -728,7 +699,7 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
                 let planOptions = '';
                 Object.keys(PLAN_DATA).forEach(k => {
                     const pl = PLAN_DATA[k];
-                    planOptions += `<option value="${k}" ${s.plan === k ? 'selected' : ''}>${pl.name} (₹${pl.price})</option>`;
+                    planOptions += `<option value="${escapeHTML(k)}" ${s.plan === k ? 'selected' : ''}>${escapeHTML(pl.name)} (₹${pl.price})</option>`;
                 });
 
                 card.innerHTML = `
@@ -739,15 +710,15 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
                     <div style="display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr;gap:var(--sp-3);">
                         <div class="am-form-group" style="margin-bottom:0;">
                             <label style="font-size:11px;">Name *</label>
-                            <input type="text" class="st-name" value="${s.name}" placeholder="Student name" style="font-size:13px;padding:6px 10px;">
+                            <input type="text" class="st-name" value="${escapeHTML(s.name)}" placeholder="Student name" style="font-size:13px;padding:6px 10px;">
                         </div>
                         <div class="am-form-group" style="margin-bottom:0;">
                             <label style="font-size:11px;">Class / Dept *</label>
-                            <input type="text" class="st-class" value="${s.classGrade}" placeholder="Class / Grade" style="font-size:13px;padding:6px 10px;">
+                            <input type="text" class="st-class" value="${escapeHTML(s.classGrade)}" placeholder="Class / Grade" style="font-size:13px;padding:6px 10px;">
                         </div>
                         <div class="am-form-group" style="margin-bottom:0;">
                             <label style="font-size:11px;">ID / Reg No *</label>
-                            <input type="text" class="st-reg" value="${s.regNo}" placeholder="Reg No" style="font-size:13px;padding:6px 10px;">
+                            <input type="text" class="st-reg" value="${escapeHTML(s.regNo)}" placeholder="Reg No" style="font-size:13px;padding:6px 10px;">
                         </div>
                         <div class="am-form-group" style="margin-bottom:0;">
                             <label style="font-size:11px;">Plan</label>
@@ -764,7 +735,7 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
                 card.querySelector('.st-reg').addEventListener('input', (e) => { s.regNo = e.target.value; });
                 card.querySelector('.st-plan').addEventListener('change', (e) => {
                     s.plan = e.target.value;
-                    s.price = PLAN_DATA[e.target.value] ? PLAN_DATA[e.target.value].price : 1200;
+                    s.price = PLAN_DATA[e.target.value] ? PLAN_DATA[e.target.value].price : defaultPrice;
                     updateInstitutionTotal();
                 });
 
@@ -791,25 +762,25 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
                 classGrade: '',
                 regNo: '',
                 phone: '',
-                plan: 'annual',
-                price: 1200
+                plan: DEFAULT_PLAN,
+                price: defaultPrice
             });
             renderStudents();
         });
 
         document.getElementById('wp-btn-all-annual').addEventListener('click', () => {
-            unionPlanSelect.value = 'annual';
-            state.institution.unionPlan = 'annual';
-            state.institution.unionPrice = 1200;
+            unionPlanSelect.value = DEFAULT_PLAN;
+            state.institution.unionPlan = DEFAULT_PLAN;
+            state.institution.unionPrice = defaultPrice;
             state.institution.students.forEach(s => {
-                s.plan = 'annual';
-                s.price = 1200;
+                s.plan = DEFAULT_PLAN;
+                s.price = defaultPrice;
             });
             renderStudents();
         });
 
         function updateInstitutionTotal() {
-            const studentSum = state.institution.students.reduce((acc, s) => acc + (s.price || 1200), 0);
+            const studentSum = state.institution.students.reduce((acc, s) => acc + Number(s.price ?? defaultPrice), 0);
             const total = state.institution.unionPrice + studentSum;
             const copies = 1 + state.institution.students.length;
 
@@ -817,6 +788,7 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
             document.getElementById('wp-inst-calc-total').textContent = `₹${total.toLocaleString('en-IN')}`;
             document.getElementById('hidden_copy_quantity').value = copies;
             document.getElementById('hidden_agreed_amount').value = total;
+            document.getElementById('hidden_plan_slug').value = state.institution.unionPlan;
             document.getElementById('hidden_students_json').value = JSON.stringify(state.institution.students);
         }
 
@@ -833,6 +805,7 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
                 }
             }
 
+            if (state.type === 'personal') updatePersonalPrice(); else updateInstitutionTotal();
             populateReview();
             setStep(4);
         });
@@ -848,9 +821,9 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
             if (state.type === 'personal') {
                 deliveryBox.innerHTML = `
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3);">
-                        <div><strong>Subscriber:</strong> ${state.personal.name}</div>
-                        <div><strong>Phone:</strong> ${state.personal.phone}</div>
-                        <div style="grid-column:1/-1;"><strong>Delivery Address:</strong> ${state.personal.street}, ${state.personal.city} - ${state.personal.pincode}</div>
+                        <div><strong>Subscriber:</strong> ${escapeHTML(state.personal.name)}</div>
+                        <div><strong>Phone:</strong> ${escapeHTML(state.personal.phone)}</div>
+                        <div style="grid-column:1/-1;"><strong>Delivery Address:</strong> ${escapeHTML(state.personal.street)}, ${escapeHTML(state.personal.city)} - ${escapeHTML(state.personal.pincode)}</div>
                     </div>
                 `;
 
@@ -858,7 +831,7 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
                 plansBox.innerHTML = `
                     <div style="display:flex;justify-content:space-between;align-items:center;padding:var(--sp-2) 0;border-bottom:1px solid var(--clr-border);">
                         <div>
-                            <strong>${state.personal.planName}</strong>
+                            <strong>${escapeHTML(state.personal.planName)}</strong>
                             <div style="font-size:var(--fs-xs);color:var(--clr-text-3);">Quantity: ${state.personal.copies} ${state.personal.copies > 1 ? 'copies' : 'copy'}</div>
                         </div>
                         <strong style="color:var(--clr-accent);">₹${total.toLocaleString('en-IN')}</strong>
@@ -868,17 +841,17 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
                         <strong style="font-size:var(--fs-xl);color:var(--clr-accent);">₹${total.toLocaleString('en-IN')}</strong>
                     </div>
                 `;
-                document.getElementById('wp-submit-btn').textContent = `Submit & Pay ₹${total.toLocaleString('en-IN')}`;
+                document.getElementById('wp-submit-btn').textContent = `Submit application • ₹${total.toLocaleString('en-IN')}`;
             } else {
                 deliveryBox.innerHTML = `
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3);">
-                        <div><strong>Institution:</strong> ${state.institution.name}</div>
-                        <div><strong>Coordinator:</strong> ${state.institution.coord} (${state.institution.phone})</div>
-                        <div style="grid-column:1/-1;"><strong>Central Campus Address:</strong> ${state.institution.street}, ${state.institution.city} - ${state.institution.pincode}</div>
+                        <div><strong>Institution:</strong> ${escapeHTML(state.institution.name)}</div>
+                        <div><strong>Coordinator:</strong> ${escapeHTML(state.institution.coord)} (${escapeHTML(state.institution.phone)})</div>
+                        <div style="grid-column:1/-1;"><strong>Central Campus Address:</strong> ${escapeHTML(state.institution.street)}, ${escapeHTML(state.institution.city)} - ${escapeHTML(state.institution.pincode)}</div>
                     </div>
                 `;
 
-                const studentSum = state.institution.students.reduce((acc, s) => acc + (s.price || 1200), 0);
+                const studentSum = state.institution.students.reduce((acc, s) => acc + Number(s.price ?? defaultPrice), 0);
                 const total = state.institution.unionPrice + studentSum;
 
                 let rows = `
@@ -892,10 +865,10 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
                 state.institution.students.forEach(s => {
                     rows += `
                         <tr style="border-bottom:1px solid var(--clr-border);">
-                            <td style="padding:8px 4px;"><strong>${s.name}</strong></td>
-                            <td style="padding:8px 4px;">${s.classGrade}</td>
-                            <td style="padding:8px 4px;">${s.regNo}</td>
-                            <td style="padding:8px 4px;text-align:right;">₹${s.price || 1200}</td>
+                            <td style="padding:8px 4px;"><strong>${escapeHTML(s.name)}</strong></td>
+                            <td style="padding:8px 4px;">${escapeHTML(s.classGrade)}</td>
+                            <td style="padding:8px 4px;">${escapeHTML(s.regNo)}</td>
+                            <td style="padding:8px 4px;text-align:right;">₹${s.price ?? defaultPrice}</td>
                         </tr>
                     `;
                 });
@@ -920,10 +893,12 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
                         <strong style="font-size:var(--fs-xl);color:var(--clr-accent);">₹${total.toLocaleString('en-IN')}</strong>
                     </div>
                 `;
-                document.getElementById('wp-submit-btn').textContent = `Submit Batch & Pay ₹${total.toLocaleString('en-IN')}`;
+                document.getElementById('wp-submit-btn').textContent = `Submit batch • ₹${total.toLocaleString('en-IN')}`;
             }
         }
 
+        selectType('personal');
+        updatePersonalPrice();
         // Form Submit check
         form.addEventListener('submit', (e) => {
             const payRef = document.getElementById('wp-pay-ref');
@@ -961,3 +936,4 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
 </div><!-- /.am-subscription-page -->
 
 <?php get_footer(); ?>
+

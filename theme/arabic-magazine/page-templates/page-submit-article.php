@@ -48,7 +48,7 @@ $categories     = get_categories( [ 'hide_empty' => false ] );
 
         <?php else : ?>
         <!-- Submission form -->
-        <div style="display:grid;grid-template-columns:1fr 320px;gap:var(--sp-10);align-items:start;">
+        <div class="am-content-sidebar">
 
             <form
                 id="article-submission-form"
@@ -295,3 +295,4 @@ $categories     = get_categories( [ 'hide_empty' => false ] );
 </script>
 
 <?php get_footer(); ?>
+

@@ -17,8 +17,9 @@ $featured_issue_id = (int) get_option( 'am_featured_issue_id', 0 );
 $latest_args = [
     'post_type'      => 'post',
     'post_status'    => 'publish',
-    'posts_per_page' => 6,
-    'meta_key'       => '',
+    'posts_per_page' => 5,
+    'ignore_sticky_posts' => true,
+    'no_found_rows' => true,
 ];
 $latest_query = new WP_Query( $latest_args );
 
@@ -47,7 +48,7 @@ $events_query = new WP_Query( [
     'meta_query'     => post_type_exists( 'am_event' ) ? [
         [
             'key'     => '_am_event_date',
-            'value'   => date( 'Y-m-d' ),
+            'value'   => current_time( 'Y-m-d' ),
             'compare' => '>=',
             'type'    => 'DATE',
         ],
@@ -56,122 +57,88 @@ $events_query = new WP_Query( [
 ?>
 
 <?php
-// ─── ANNOURA Hero Data Setup ──────────────────────────────────────────────────
-$hero_title         = 'annoura';
-$hero_issue_label   = 'العدد 12 – أكتوبر 2026';
-$hero_desc          = 'مجلة فكرية ثقافية تعنى بقضايا الفكر والأدب والبحث العلمي، وتقدّم دراسات نقدية معمقة وحوارات فكرية رصينة.';
-$hero_issue_url     = home_url( '/issue/latest/' );
-$hero_subscribe_url = home_url( '/subscriptions/' );
-
-if ( $featured_issue_id ) {
-    $issue_num = get_post_meta( $featured_issue_id, '_am_issue_number', true );
-    $pub_date  = get_post_meta( $featured_issue_id, '_am_publication_date', true );
-    $summary   = get_post_meta( $featured_issue_id, '_am_summary', true );
-
-    if ( $issue_num || $pub_date ) {
-        $hero_issue_label = sprintf(
-            'العدد %s %s',
-            $issue_num ?: '12',
-            $pub_date ? '– ' . date_i18n( 'F Y', strtotime( $pub_date ) ) : '– أكتوبر 2026'
-        );
-    }
-    if ( $summary ) {
-        $hero_desc = $summary;
-    }
-    $hero_issue_url = get_permalink( $featured_issue_id );
-}
-
-// 3 Featured Topics (from latest articles or curated defaults)
-$hero_topics = [];
-if ( $latest_query->have_posts() ) {
-    $posts_arr = $latest_query->posts;
-    for ( $i = 0; $i < min( 3, count( $posts_arr ) ); $i++ ) {
-        $hero_topics[] = get_the_title( $posts_arr[$i]->ID );
+// Issues are managed in the Magazine Manager database, not WordPress posts.
+$issues = class_exists( 'AM_Issues' ) ? (array) AM_Issues::get_published() : [];
+$hero_issue = $issues[0] ?? null;
+foreach ( $issues as $issue ) {
+    if ( (int) $issue->id === $featured_issue_id ) {
+        $hero_issue = $issue;
+        break;
     }
 }
-if ( empty( $hero_topics ) ) {
-    $hero_topics = [
-        'سؤال الهوية وتجديد الفكر العربي المعاصر',
-        'مقاربات نقدية في الرواية والنص الأدبي الحديث',
-        'حوار خاص: آفاق النشر والترجمة وأسئلة المستقبل',
-    ];
-}
-
-// Cover image URL
-$cover_img_url = '';
-if ( $featured_issue_id && has_post_thumbnail( $featured_issue_id ) ) {
-    $cover_img_url = get_the_post_thumbnail_url( $featured_issue_id, 'full' );
-}
-if ( empty( $cover_img_url ) ) {
-    $cover_img_url = get_template_directory_uri() . '/assets/images/cover-issue-12.svg';
-}
+$hero_issue_url = $hero_issue ? add_query_arg( 'issue', $hero_issue->id, am_public_url( 'issues' ) ) : am_public_url( 'issues' );
+$hero_cover = $hero_issue ? am_issue_cover( $hero_issue ) : '';
+$hero_topics = $hero_issue ? array_slice( AM_Issues::get_connected_articles( $hero_issue->id ), 0, 3 ) : [];
 ?>
-
-<!-- ═══════ ANNOURA: Latest Issue Hero Section ═══════ -->
-<section class="an-hero" dir="rtl" lang="ar" aria-labelledby="an-hero-title">
-  <div class="an-hero__inner">
-
-    <!-- DETAILS (first in HTML = right side in RTL) -->
-    <div class="an-hero__text">
-      <span class="an-hero__badge"><?php esc_html_e( 'آخر إصدار', 'arabic-magazine' ); ?></span>
-
-      <h1 id="an-hero-title" class="an-hero__title"><?php echo esc_html( $hero_title ); ?></h1>
-      <p class="an-hero__issue"><?php echo esc_html( $hero_issue_label ); ?></p>
-
-      <p class="an-hero__desc">
-        <?php echo esc_html( $hero_desc ); ?>
-      </p>
-
-      <ul class="an-hero__topics" aria-label="<?php esc_attr_e( 'في هذا العدد', 'arabic-magazine' ); ?>">
-        <?php foreach ( $hero_topics as $topic ) : ?>
-        <li><?php echo esc_html( $topic ); ?></li>
-        <?php endforeach; ?>
-      </ul>
-
-      <dl class="an-hero__meta">
-        <div><dt><?php esc_html_e( 'الصفحات', 'arabic-magazine' ); ?></dt><dd>96</dd></div>
-        <div><dt><?php esc_html_e( 'المقالات', 'arabic-magazine' ); ?></dt><dd>14</dd></div>
-        <div><dt><?php esc_html_e( 'الصدور', 'arabic-magazine' ); ?></dt><dd><?php esc_html_e( 'شهري', 'arabic-magazine' ); ?></dd></div>
-      </dl>
-
-      <div class="an-hero__actions">
-        <a class="an-btn an-btn--solid" href="<?php echo esc_url( $hero_subscribe_url ); ?>"><?php esc_html_e( 'اشترك الآن', 'arabic-magazine' ); ?></a>
-        <a class="an-btn an-btn--ghost" href="<?php echo esc_url( $hero_issue_url ); ?>"><?php esc_html_e( 'تصفّح العدد', 'arabic-magazine' ); ?></a>
-      </div>
+<section class="an-hero<?php echo $hero_issue ? '' : ' an-hero--intro'; ?>" lang="ar" dir="rtl" aria-labelledby="an-hero-title">
+    <div class="an-hero__inner">
+        <div class="an-hero__text">
+            <?php if ( $hero_issue ) : ?>
+                <p class="an-hero__badge"><?php esc_html_e( 'إصدار المجلة', 'arabic-magazine' ); ?> <span aria-hidden="true">/</span> <?php echo esc_html( $hero_issue->issue_number ); ?></p>
+                <h1 id="an-hero-title" class="an-hero__title"><?php echo esc_html( $hero_issue->title ); ?></h1>
+                <?php if ( ! empty( $hero_issue->publication_date ) ) : ?>
+                    <p class="an-hero__issue"><?php echo esc_html( date_i18n( 'F Y', strtotime( $hero_issue->publication_date ) ) ); ?></p>
+                <?php endif; ?>
+                <?php if ( ! empty( $hero_issue->summary ) ) : ?>
+                    <p class="an-hero__desc"><?php echo esc_html( wp_trim_words( $hero_issue->summary, 55 ) ); ?></p>
+                <?php endif; ?>
+                <?php if ( $hero_topics ) : ?>
+                    <ul class="an-hero__topics" aria-label="<?php esc_attr_e( 'في هذا العدد', 'arabic-magazine' ); ?>">
+                        <?php foreach ( $hero_topics as $topic ) : ?>
+                            <li><a href="<?php echo esc_url( get_permalink( $topic ) ); ?>"><?php echo esc_html( get_the_title( $topic ) ); ?></a></li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php endif; ?>
+            <?php else : ?>
+                <h1 id="an-hero-title" class="an-hero__title"><?php bloginfo( 'name' ); ?></h1>
+                <?php if ( get_bloginfo( 'description' ) ) : ?>
+                    <p class="an-hero__desc"><?php bloginfo( 'description' ); ?></p>
+                <?php endif; ?>
+                <p class="an-hero__issue"><?php esc_html_e( 'تابع المقالات والإصدارات الجديدة للمجلة.', 'arabic-magazine' ); ?></p>
+            <?php endif; ?>
+            <div class="an-hero__actions">
+                <a class="an-btn an-btn--solid" href="<?php echo esc_url( $hero_issue ? $hero_issue_url : am_public_url( 'articles' ) ); ?>">
+                    <?php echo $hero_issue ? esc_html__( 'تصفّح العدد', 'arabic-magazine' ) : esc_html__( 'تصفّح المقالات', 'arabic-magazine' ); ?> <?php echo am_icon( 'arrow', 'icon-flip' ); ?>
+                </a>
+                <a class="an-btn an-btn--ghost" href="<?php echo esc_url( am_public_url( 'subscriptions' ) ); ?>"><?php esc_html_e( 'اشترك الآن', 'arabic-magazine' ); ?></a>
+            </div>
+        </div>
+        <?php if ( $hero_issue ) : ?>
+            <a class="an-hero__cover" href="<?php echo esc_url( $hero_issue_url ); ?>" aria-label="<?php esc_attr_e( 'تصفّح هذا العدد', 'arabic-magazine' ); ?>">
+                <span class="an-hero__cover-frame">
+                    <?php if ( $hero_cover ) : ?>
+                        <img src="<?php echo esc_url( $hero_cover ); ?>" alt="<?php echo esc_attr( sprintf( __( 'غلاف العدد %s', 'arabic-magazine' ), $hero_issue->issue_number ) ); ?>" width="480" height="640" fetchpriority="high">
+                    <?php else : ?>
+                        <span class="am-cover-placeholder"><strong><?php bloginfo( 'name' ); ?></strong><span><?php echo esc_html( $hero_issue->issue_number ); ?></span><span><?php echo esc_html( $hero_issue->title ); ?></span></span>
+                    <?php endif; ?>
+                </span>
+            </a>
+        <?php endif; ?>
     </div>
-
-    <!-- COVER (second in HTML = left side in RTL) -->
-    <a class="an-hero__cover" href="<?php echo esc_url( $hero_issue_url ); ?>" aria-label="<?php esc_attr_e( 'تصفّح العدد الأخير', 'arabic-magazine' ); ?>">
-      <span class="an-hero__cover-frame">
-        <img src="<?php echo esc_url( $cover_img_url ); ?>" alt="<?php echo esc_attr( sprintf( __( 'غلاف العدد الأخير من %s', 'arabic-magazine' ), $hero_title ) ); ?>" width="480" height="640">
-      </span>
-    </a>
-
-  </div>
 </section>
 
 <!-- ═══════ LATEST ARTICLES ═══════ -->
 <?php if ( $latest_query->have_posts() ) : ?>
-<section class="section" id="latest-articles" aria-label="<?php esc_attr_e( 'أحدث المقالات', 'arabic-magazine' ); ?>">
+<section class="section am-latest" id="latest-articles" aria-label="<?php esc_attr_e( 'أحدث المقالات', 'arabic-magazine' ); ?>">
     <div class="container">
         <div class="am-section-head">
             <div>
-                <p class="section-label"><?php esc_html_e( 'محتوى جديد', 'arabic-magazine' ); ?></p>
+                
                 <h2 class="am-section-head__title"><?php esc_html_e( 'أحدث المقالات', 'arabic-magazine' ); ?></h2>
             </div>
-            <a href="<?php echo esc_url( home_url( '/articles/' ) ); ?>" class="am-section-head__link">
+            <a href="<?php echo esc_url( am_public_url( 'articles' ) ); ?>" class="am-section-head__link">
                 <?php esc_html_e( 'عرض الكل', 'arabic-magazine' ); ?>
                 <?php echo am_icon( 'arrow', 'icon-flip' ); ?>
             </a>
         </div>
 
-        <div class="grid grid--3">
+        <div class="am-editorial-grid<?php echo $latest_query->post_count >= 5 ? ' am-editorial-grid--lead' : ''; ?>">
             <?php
             $first = true;
             while ( $latest_query->have_posts() ) :
                 $latest_query->the_post();
                 get_template_part( 'template-parts/card', 'article', [
-                    'featured' => $first,
+                    'featured' => $first && $latest_query->post_count >= 5,
                 ] );
                 $first = false;
             endwhile;
@@ -180,10 +147,36 @@ if ( empty( $cover_img_url ) ) {
         </div>
     </div><!-- /.container -->
 </section>
+<?php else : ?>
+<section class="section am-latest"><div class="container"><h2 class="section-title"><?php esc_html_e( 'أحدث المقالات', 'arabic-magazine' ); ?></h2><p class="am-empty-inline"><?php esc_html_e( 'ستظهر المقالات هنا بعد نشرها.', 'arabic-magazine' ); ?></p></div></section>
+<?php endif; ?>
+
+<?php if ( count( $issues ) > 1 ) : ?>
+<section class="section am-home-issues" aria-labelledby="am-home-issues-title">
+    <div class="container">
+        <div class="am-section-head">
+            <h2 id="am-home-issues-title" class="am-section-head__title"><?php esc_html_e( 'أعداد المجلة', 'arabic-magazine' ); ?></h2>
+            <a class="am-section-head__link" href="<?php echo esc_url( am_public_url( 'issues' ) ); ?>"><?php esc_html_e( 'جميع الأعداد', 'arabic-magazine' ); ?> <?php echo am_icon( 'arrow', 'icon-flip' ); ?></a>
+        </div>
+        <div class="am-home-issues__grid">
+            <?php foreach ( array_slice( $issues, 0, 4 ) as $issue ) : ?>
+                <a class="am-home-issue" href="<?php echo esc_url( add_query_arg( 'issue', $issue->id, am_public_url( 'issues' ) ) ); ?>">
+                    <span class="am-home-issue__cover">
+                    <?php if ( $cover = am_issue_cover( $issue ) ) : ?>
+                        <img src="<?php echo esc_url( $cover ); ?>" alt="" width="480" height="640" loading="lazy">
+                    <?php else : ?><span class="am-cover-placeholder"><strong><?php bloginfo( 'name' ); ?></strong><span><?php echo esc_html( $issue->issue_number ); ?></span></span><?php endif; ?>
+                    </span>
+                    <span class="am-home-issue__number"><?php esc_html_e( 'العدد', 'arabic-magazine' ); ?> <?php echo esc_html( $issue->issue_number ); ?></span>
+                    <strong><?php echo esc_html( $issue->title ); ?></strong>
+                </a>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
 <?php endif; ?>
 
 <!-- ═══════ UPDATES & EVENTS (two columns) ═══════ -->
-<section class="section section--sm" style="background:var(--clr-surface);border-top:1px solid var(--clr-border);border-bottom:1px solid var(--clr-border);">
+<section class="section am-home-desk">
     <div class="container">
         <div class="grid grid--2">
 
@@ -191,10 +184,10 @@ if ( empty( $cover_img_url ) ) {
             <div>
                 <div class="am-section-head">
                     <div>
-                        <p class="section-label"><?php esc_html_e( 'جديد', 'arabic-magazine' ); ?></p>
+                        
                         <h2 class="am-section-head__title" style="font-size:var(--fs-xl);"><?php esc_html_e( 'المستجدات', 'arabic-magazine' ); ?></h2>
                     </div>
-                    <a href="<?php echo esc_url( home_url( '/updates/' ) ); ?>" class="am-section-head__link">
+                    <a href="<?php echo esc_url( am_public_url( 'updates' ) ); ?>" class="am-section-head__link">
                         <?php esc_html_e( 'المزيد', 'arabic-magazine' ); ?> <?php echo am_icon( 'arrow', 'icon-flip' ); ?>
                     </a>
                 </div>
@@ -230,10 +223,10 @@ if ( empty( $cover_img_url ) ) {
             <div>
                 <div class="am-section-head">
                     <div>
-                        <p class="section-label"><?php esc_html_e( 'قادم', 'arabic-magazine' ); ?></p>
+                        
                         <h2 class="am-section-head__title" style="font-size:var(--fs-xl);"><?php esc_html_e( 'الفعاليات', 'arabic-magazine' ); ?></h2>
                     </div>
-                    <a href="<?php echo esc_url( home_url( '/events/' ) ); ?>" class="am-section-head__link">
+                    <a href="<?php echo esc_url( am_public_url( 'events' ) ); ?>" class="am-section-head__link">
                         <?php esc_html_e( 'المزيد', 'arabic-magazine' ); ?> <?php echo am_icon( 'arrow', 'icon-flip' ); ?>
                     </a>
                 </div>
@@ -255,7 +248,7 @@ if ( empty( $cover_img_url ) ) {
                             <h3 class="am-event-card__title">
                                 <a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
                             </h3>
-                            <p class="am-event-card__desc"><?php the_excerpt(); ?></p>
+                            <p class="am-event-card__desc"><?php echo esc_html( get_the_excerpt() ); ?></p>
                         </div>
                     </article>
                     <?php endwhile;
@@ -283,7 +276,7 @@ if ( $categories ) :
 ?>
 <section class="section section--sm" aria-label="<?php esc_attr_e( 'تصفح حسب التصنيف', 'arabic-magazine' ); ?>">
     <div class="container">
-        <p class="section-label"><?php esc_html_e( 'أقسام المجلة', 'arabic-magazine' ); ?></p>
+        
         <h2 class="section-title"><?php esc_html_e( 'تصفح حسب التصنيف', 'arabic-magazine' ); ?></h2>
 
         <div style="display:flex;flex-wrap:wrap;gap:var(--sp-3);">
@@ -305,13 +298,14 @@ if ( $categories ) :
 <!-- ═══════ SUBSCRIPTION CTA ═══════ -->
 <section class="am-cta" id="home-cta" aria-label="<?php esc_attr_e( 'دعوة للاشتراك', 'arabic-magazine' ); ?>">
     <div class="container">
-        <p class="section-label" style="justify-content:center;color:var(--clr-accent);"><?php esc_html_e( 'انضم إلينا', 'arabic-magazine' ); ?></p>
-        <h2><?php esc_html_e( 'اشترك في المجلة', 'arabic-magazine' ); ?></h2>
-        <p><?php esc_html_e( 'احصل على نسختك من كل عدد. تصفح خطط الاشتراك واختر ما يناسبك.', 'arabic-magazine' ); ?></p>
-        <a href="<?php echo esc_url( home_url( '/subscriptions/' ) ); ?>" class="btn btn--primary" id="cta-subscribe-btn">
-            <?php esc_html_e( 'تعرف على خطط الاشتراك', 'arabic-magazine' ); ?>
+        
+        <h2><?php echo esc_html( get_theme_mod( 'am_cta_heading', __( 'اشترك في المجلة', 'arabic-magazine' ) ) ); ?></h2>
+        <p><?php echo esc_html( get_theme_mod( 'am_cta_text', __( 'احصل على نسختك من كل عدد. تصفح خطط الاشتراك واختر ما يناسبك.', 'arabic-magazine' ) ) ); ?></p>
+        <a href="<?php echo esc_url( am_public_url( 'subscriptions' ) ); ?>" class="btn btn--primary" id="cta-subscribe-btn">
+            <?php echo esc_html( get_theme_mod( 'am_cta_button_label', __( 'تعرف على خطط الاشتراك', 'arabic-magazine' ) ) ); ?>
         </a>
     </div>
 </section>
 
 <?php get_footer(); ?>
+

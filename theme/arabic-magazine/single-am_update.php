@@ -17,7 +17,7 @@ while ( have_posts() ) :
         <nav class="am-breadcrumbs" aria-label="<?php esc_attr_e( 'مسار التنقل', 'arabic-magazine' ); ?>">
             <a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'الرئيسية', 'arabic-magazine' ); ?></a>
             <span class="am-breadcrumbs__sep" aria-hidden="true">/</span>
-            <a href="<?php echo esc_url( home_url( '/updates/' ) ); ?>"><?php esc_html_e( 'المستجدات', 'arabic-magazine' ); ?></a>
+            <a href="<?php echo esc_url( am_public_url( 'updates' ) ); ?>"><?php esc_html_e( 'المستجدات', 'arabic-magazine' ); ?></a>
             <span class="am-breadcrumbs__sep" aria-hidden="true">/</span>
             <span class="current"><?php the_title(); ?></span>
         </nav>
@@ -54,7 +54,7 @@ while ( have_posts() ) :
         </div>
 
         <div style="margin-top:var(--sp-12);padding-top:var(--sp-6);border-top:1px solid var(--clr-border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--sp-4);">
-            <a href="<?php echo esc_url( home_url( '/updates/' ) ); ?>" class="btn btn--outline">
+            <a href="<?php echo esc_url( am_public_url( 'updates' ) ); ?>" class="btn btn--outline">
                 <?php echo am_icon( 'arrow' ); ?>
                 <?php esc_html_e( 'العودة إلى كافة المستجدات', 'arabic-magazine' ); ?>
             </a>
@@ -69,3 +69,4 @@ while ( have_posts() ) :
 endwhile;
 
 get_footer();
+

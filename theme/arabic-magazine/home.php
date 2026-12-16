@@ -9,7 +9,11 @@
 get_header();
 
 // Category filter
-$current_cat = isset( $_GET['cat'] ) ? absint( $_GET['cat'] ) : 0;
+$article_query = is_home() ? $GLOBALS['wp_query'] : new WP_Query( [
+    'post_type' => 'post', 'post_status' => 'publish',
+    'posts_per_page' => (int) get_option( 'posts_per_page', 10 ),
+    'paged' => max( 1, absint( $_GET['article_page'] ?? 1 ) ),
+] );
 $categories  = get_categories( [ 'hide_empty' => true ] );
 ?>
 
@@ -29,39 +33,45 @@ $categories  = get_categories( [ 'hide_empty' => true ] );
 <div class="section">
     <div class="container">
 
-        <!-- Category filter bar -->
-        <?php if ( ! empty( $categories ) ) : ?>
-        <div class="am-filter-bar" role="search" aria-label="<?php esc_attr_e( 'تصفية المقالات', 'arabic-magazine' ); ?>">
-            <label for="filter-category"><?php esc_html_e( 'تصفية حسب التصنيف:', 'arabic-magazine' ); ?></label>
-            <select id="filter-category" name="cat" aria-label="<?php esc_attr_e( 'اختر التصنيف', 'arabic-magazine' ); ?>">
-                <option value=""><?php esc_html_e( 'جميع التصنيفات', 'arabic-magazine' ); ?></option>
-                <?php foreach ( $categories as $cat ) : ?>
-                <option value="<?php echo esc_attr( $cat->term_id ); ?>" <?php selected( $current_cat, $cat->term_id ); ?>>
-                    <?php echo esc_html( $cat->name ); ?> (<?php echo esc_html( $cat->count ); ?>)
-                </option>
-                <?php endforeach; ?>
-            </select>
-        </div>
+        <?php if ( $categories ) : ?>
+        <nav class="am-category-nav" aria-label="<?php esc_attr_e( 'تصفية المقالات', 'arabic-magazine' ); ?>">
+            <a class="is-active" aria-current="page" href="<?php echo esc_url( am_public_url( 'articles' ) ); ?>"><?php esc_html_e( 'جميع التصنيفات', 'arabic-magazine' ); ?></a>
+            <?php foreach ( $categories as $cat ) : ?>
+                <a href="<?php echo esc_url( get_category_link( $cat->term_id ) ); ?>"><?php echo esc_html( $cat->name ); ?></a>
+            <?php endforeach; ?>
+        </nav>
         <?php endif; ?>
 
-        <?php if ( have_posts() ) : ?>
+        <?php if ( $article_query->have_posts() ) : ?>
             <div class="grid grid--3">
                 <?php
-                while ( have_posts() ) :
-                    the_post();
+                while ( $article_query->have_posts() ) :
+                    $article_query->the_post();
                     get_template_part( 'template-parts/card', 'article' );
                 endwhile;
                 ?>
             </div>
 
-            <?php am_pagination(); ?>
+            <?php
+            if ( is_home() ) {
+                am_pagination();
+            } else {
+                am_pagination( [
+                    'base' => str_replace( '999999999', '%#%', esc_url_raw( add_query_arg( 'article_page', 999999999, am_public_url( 'articles' ) ) ) ),
+                    'format' => '',
+                    'total' => $article_query->max_num_pages,
+                    'current' => max( 1, absint( $_GET['article_page'] ?? 1 ) ),
+                ] );
+            }
+            wp_reset_postdata();
+            ?>
 
         <?php else : ?>
             <div class="am-empty-state" role="status">
                 <div class="am-empty-state__icon" aria-hidden="true"><?php echo am_icon( 'file-text' ); ?></div>
                 <h2><?php esc_html_e( 'لا توجد مقالات للعرض', 'arabic-magazine' ); ?></h2>
                 <p><?php esc_html_e( 'لم يتم العثور على أي مقالات منشورة في هذا التصنيف حالياً.', 'arabic-magazine' ); ?></p>
-                <a href="<?php echo esc_url( home_url( '/articles/' ) ); ?>" class="btn btn--primary">
+                <a href="<?php echo esc_url( am_public_url( 'articles' ) ); ?>" class="btn btn--primary">
                     <?php esc_html_e( 'عرض جميع المقالات', 'arabic-magazine' ); ?>
                 </a>
             </div>
@@ -71,3 +81,4 @@ $categories  = get_categories( [ 'hide_empty' => true ] );
 </div>
 
 <?php get_footer(); ?>
+

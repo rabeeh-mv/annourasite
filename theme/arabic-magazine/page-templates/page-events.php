@@ -140,7 +140,7 @@ $past_query = new WP_Query( $past_args );
                         <h2 class="am-event-card__title">
                             <a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
                         </h2>
-                        <p class="am-event-card__desc"><?php the_excerpt(); ?></p>
+                        <p class="am-event-card__desc"><?php echo esc_html( get_the_excerpt() ); ?></p>
                         <div class="am-event-card__meta">
                             <?php if ( $event_time ) : ?>
                             <span><?php echo am_icon( 'calendar' ); ?> <?php echo esc_html( $event_time ); ?></span>
@@ -192,7 +192,7 @@ $past_query = new WP_Query( $past_args );
                         <h2 class="am-event-card__title">
                             <a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
                         </h2>
-                        <p class="am-event-card__desc"><?php the_excerpt(); ?></p>
+                        <p class="am-event-card__desc"><?php echo esc_html( get_the_excerpt() ); ?></p>
                         <?php if ( $event_venue ) : ?>
                         <div class="am-event-card__meta">
                             <span><?php echo am_icon( 'map-pin' ); ?> <?php echo esc_html( $event_venue ); ?></span>
@@ -215,3 +215,4 @@ $past_query = new WP_Query( $past_args );
 </div>
 
 <?php get_footer(); ?>
+

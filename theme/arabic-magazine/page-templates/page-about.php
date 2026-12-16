@@ -27,7 +27,7 @@ while ( have_posts() ) :
 
 <div class="section">
     <div class="container">
-        <div style="display:grid;grid-template-columns:1fr 300px;gap:var(--sp-12);align-items:start;">
+        <div class="am-content-sidebar">
 
             <!-- Main content -->
             <div class="am-article__content">
@@ -41,7 +41,7 @@ while ( have_posts() ) :
             </div>
 
             <!-- Contact sidebar -->
-            <aside style="position:sticky;top:calc(72px + var(--sp-6));" aria-label="<?php esc_attr_e( 'معلومات التواصل', 'arabic-magazine' ); ?>">
+            <aside class="am-content-sidebar__aside" aria-label="<?php esc_attr_e( 'معلومات التواصل', 'arabic-magazine' ); ?>">
                 <div class="am-sidebar-widget">
                     <h3 class="widget-title"><?php esc_html_e( 'تواصل معنا', 'arabic-magazine' ); ?></h3>
                     <ul style="display:flex;flex-direction:column;gap:var(--sp-4);font-size:var(--fs-sm);">
@@ -86,7 +86,7 @@ while ( have_posts() ) :
                 <div class="am-sidebar-widget" style="background:var(--clr-accent-lt);border-color:var(--clr-accent);">
                     <h3 class="widget-title" style="color:var(--clr-accent-dk);"><?php esc_html_e( 'اشترك في المجلة', 'arabic-magazine' ); ?></h3>
                     <p class="text-sm" style="margin-bottom:var(--sp-4);"><?php esc_html_e( 'احصل على نسختك من كل عدد مباشرة إلى عنوانك.', 'arabic-magazine' ); ?></p>
-                    <a href="<?php echo esc_url( home_url( '/subscriptions/' ) ); ?>" class="btn btn--primary btn--sm">
+                    <a href="<?php echo esc_url( am_public_url( 'subscriptions' ) ); ?>" class="btn btn--primary btn--sm">
                         <?php esc_html_e( 'اشترك الآن', 'arabic-magazine' ); ?>
                     </a>
                 </div>
@@ -100,3 +100,4 @@ while ( have_posts() ) :
 endwhile;
 get_footer();
 ?>
+

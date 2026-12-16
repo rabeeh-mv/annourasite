@@ -6,12 +6,12 @@
       "palette": [
         {
           "slug": "am-text",
-          "color": "#1a1917",
+          "color": "#25241f",
           "name": "Text"
         },
         {
           "slug": "am-text-muted",
-          "color": "#7a7774",
+          "color": "#69655e",
           "name": "Text Muted"
         },
         {
@@ -21,22 +21,22 @@
         },
         {
           "slug": "am-bg",
-          "color": "#fafaf9",
+          "color": "#fbfaf7",
           "name": "Background"
         },
         {
           "slug": "am-accent",
-          "color": "#b5622e",
+          "color": "#a24e2d",
           "name": "Accent"
         },
         {
           "slug": "am-accent-light",
-          "color": "#f7ece4",
+          "color": "#f5e9df",
           "name": "Accent Light"
         },
         {
           "slug": "am-accent-dark",
-          "color": "#8c4a22",
+          "color": "#793719",
           "name": "Accent Dark"
         }
       ]
@@ -67,7 +67,7 @@
     },
     "layout": {
       "contentSize": "780px",
-      "wideSize": "1200px"
+      "wideSize": "1320px"
     },
     "border": {
       "radius": true
@@ -75,11 +75,11 @@
   },
   "styles": {
     "color": {
-      "background": "#fafaf9",
-      "text": "#1a1917"
+      "background": "#fbfaf7",
+      "text": "#25241f"
     },
     "typography": {
-      "fontFamily": "var(--font-arabic)",
+      "fontFamily": "'Noto Naskh Arabic', 'Amiri', serif",
       "fontSize": "1rem",
       "lineHeight": "1.7"
     }

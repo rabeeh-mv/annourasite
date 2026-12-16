@@ -26,7 +26,7 @@ while ( have_posts() ) :
         <nav class="am-breadcrumbs" aria-label="<?php esc_attr_e( 'مسار التنقل', 'arabic-magazine' ); ?>">
             <a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'الرئيسية', 'arabic-magazine' ); ?></a>
             <span class="am-breadcrumbs__sep" aria-hidden="true">/</span>
-            <a href="<?php echo esc_url( home_url( '/articles/' ) ); ?>"><?php esc_html_e( 'المقالات', 'arabic-magazine' ); ?></a>
+            <a href="<?php echo esc_url( am_public_url( 'articles' ) ); ?>"><?php esc_html_e( 'المقالات', 'arabic-magazine' ); ?></a>
             <?php if ( $categories ) : ?>
             <span class="am-breadcrumbs__sep" aria-hidden="true">/</span>
             <a href="<?php echo esc_url( get_category_link( $categories[0]->term_id ) ); ?>">
@@ -72,7 +72,7 @@ while ( have_posts() ) :
 
         <!-- Excerpt -->
         <?php if ( has_excerpt() ) : ?>
-        <p class="am-single-hero__excerpt"><?php the_excerpt(); ?></p>
+        <p class="am-single-hero__excerpt"><?php echo esc_html( get_the_excerpt() ); ?></p>
         <?php endif; ?>
 
         <!-- Author -->
@@ -237,7 +237,7 @@ while ( have_posts() ) :
                         <p class="text-sm" style="margin-bottom:var(--sp-4);">
                             <?php esc_html_e( 'هل تريد نشر مقالك في المجلة؟ أرسل عملك للمراجعة.', 'arabic-magazine' ); ?>
                         </p>
-                        <a href="<?php echo esc_url( home_url( '/submit-article/' ) ); ?>" class="btn btn--primary btn--sm">
+                        <a href="<?php echo esc_url( am_public_url( 'submit-article' ) ); ?>" class="btn btn--primary btn--sm">
                             <?php esc_html_e( 'أرسل مقالاً', 'arabic-magazine' ); ?>
                         </a>
                     </div>
@@ -280,3 +280,4 @@ if ( $related->have_posts() ) :
 endwhile;
 get_footer();
 ?>
+
