@@ -136,6 +136,13 @@ function am_handle_subscription_apply() {
 
     $redirect_base = ! empty( $_POST['redirect_to'] ) ? esc_url_raw( $_POST['redirect_to'] ) : home_url( '/subscriptions/' );
 
+    $redirect_base = am_public_url( 'subscriptions' );
+    $plans = am_get_active_plans();
+    if ( ! am_public_subscription_ready( $plans ) ) {
+        wp_safe_redirect( add_query_arg( 'am_error', 'Subscriptions are currently unavailable.', $redirect_base ) );
+        exit;
+    }
+
     // 3. Sanitize inputs
     $subscriber_type    = isset( $_POST['subscriber_type'] ) && in_array( $_POST['subscriber_type'], [ 'personal', 'institution' ], true ) ? sanitize_text_field( wp_unslash( $_POST['subscriber_type'] ) ) : 'personal';
     $applicant_name     = isset( $_POST['applicant_name'] ) ? sanitize_text_field( wp_unslash( $_POST['applicant_name'] ) ) : '';
@@ -190,11 +197,28 @@ function am_handle_subscription_apply() {
     }
 
     // 4. Validate mandatory fields
-    if ( empty( $applicant_name ) || empty( $phone ) || empty( $full_address ) || ! $accept_terms ) {
+    if ( empty( $applicant_name ) || empty( $phone ) || empty( $full_address ) || ! $accept_terms || empty( $payment_ref ) || ! isset( $plans[ $plan_slug ] ) ) {
         $error_url = add_query_arg( 'am_error', urlencode( 'Please complete all required fields and accept the terms.' ), $redirect_base );
         wp_safe_redirect( $error_url );
         exit;
     }
+
+    // Recompute the advertised per-copy total using trusted active plan prices.
+    if ( 'institution' === $subscriber_type ) {
+        $agreed_amount = (float) $plans[ $plan_slug ]['price'];
+        foreach ( $students_data as &$student ) {
+            if ( ! isset( $plans[ $student['plan'] ] ) || empty( $student['name'] ) || empty( $student['class_grade'] ) || empty( $student['reg_no'] ) ) {
+                wp_safe_redirect( add_query_arg( 'am_error', 'Please review each student and plan.', $redirect_base ) );
+                exit;
+            }
+            $student['price'] = (float) $plans[ $student['plan'] ]['price'];
+            $agreed_amount += $student['price'];
+        }
+        unset( $student );
+    } else {
+        $agreed_amount = (float) $plans[ $plan_slug ]['price'] * $copy_quantity;
+    }
+    $agreed_amount = round( $agreed_amount, 2 );
 
     // 5. Generate unique reference code
     $ref = 'SUB-' . strtoupper( wp_generate_password( 7, false, false ) );
@@ -245,6 +269,11 @@ function am_handle_subscription_apply() {
             'payment_method'     => 'UPI',
             'payment_verification' => 'pending',
         ] );
+
+        if ( is_wp_error( $sub_id ) || ! $sub_id ) {
+            wp_safe_redirect( add_query_arg( 'am_error', 'Application could not be saved. Contact the magazine team before paying again.', $redirect_base ) );
+            exit;
+        }
 
         // If students exist, record notes/meta for admin fulfillment
         if ( ! is_wp_error( $sub_id ) && ! empty( $students_data ) ) {
@@ -551,6 +580,7 @@ function am_smart_template_router( $template ) {
             'announcements'      => $dir . 'page-updates.php',
             'about'              => $dir . 'page-about.php',
             'about-us'           => $dir . 'page-about.php',
+            'issues'              => $dir . 'page-issues.php',
             'packets'            => $dir . 'page-packets.php',
             'packet'             => $dir . 'page-packets.php',
             'resources'          => $dir . 'page-packets.php',
@@ -572,3 +602,4 @@ function am_smart_template_router( $template ) {
     return $template;
 }
 add_filter( 'template_include', 'am_smart_template_router', 99 );
+

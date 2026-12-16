@@ -104,7 +104,7 @@ $categories    = get_categories( [ 'hide_empty' => true ] );
             <div class="am-empty-state__icon" aria-hidden="true"><?php echo am_icon( 'inbox' ); ?></div>
             <h2><?php esc_html_e( 'لم يتم العثور على مقالات', 'arabic-magazine' ); ?></h2>
             <p><?php esc_html_e( 'لا توجد مقالات مطابقة لعملية البحث أو التصفية الحالية.', 'arabic-magazine' ); ?></p>
-            <a href="<?php echo esc_url( home_url( '/articles/' ) ); ?>" class="btn btn--outline">
+            <a href="<?php echo esc_url( am_public_url( 'articles' ) ); ?>" class="btn btn--outline">
                 <?php esc_html_e( 'عرض جميع المقالات', 'arabic-magazine' ); ?>
             </a>
         </div>
@@ -114,3 +114,4 @@ $categories    = get_categories( [ 'hide_empty' => true ] );
 </div>
 
 <?php get_footer(); ?>
+

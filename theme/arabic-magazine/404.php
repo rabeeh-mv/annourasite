@@ -33,7 +33,7 @@ get_header();
                 <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="btn btn--primary">
                     <?php esc_html_e( 'العودة إلى الرئيسية', 'arabic-magazine' ); ?>
                 </a>
-                <a href="<?php echo esc_url( home_url( '/articles/' ) ); ?>" class="btn btn--outline">
+                <a href="<?php echo esc_url( am_public_url( 'articles' ) ); ?>" class="btn btn--outline">
                     <?php esc_html_e( 'تصفح المقالات', 'arabic-magazine' ); ?>
                 </a>
             </div>
@@ -42,3 +42,4 @@ get_header();
 </div>
 
 <?php get_footer(); ?>
+

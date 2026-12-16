@@ -113,7 +113,7 @@ function am_customizer_register( WP_Customize_Manager $wp_customize ) {
     ] );
 
     $wp_customize->add_setting( 'am_accent_color', [
-        'default'           => '#b5622e',
+        'default'           => '#a24e2d',
         'sanitize_callback' => 'sanitize_hex_color',
         'transport'         => 'postMessage',
     ] );
@@ -122,6 +122,22 @@ function am_customizer_register( WP_Customize_Manager $wp_customize ) {
         'label'       => __( 'Accent Colour', 'arabic-magazine' ),
         'description' => __( 'Main brand colour used for links, badges, buttons, and highlights.', 'arabic-magazine' ),
     ] ) );
+
+    $wp_customize->add_section( 'am_payments', [
+        'panel' => 'am_magazine',
+        'title' => __( 'Public payments', 'arabic-magazine' ),
+        'priority' => 35,
+    ] );
+    $wp_customize->add_setting( 'am_public_payments_enabled', [
+        'default' => false,
+        'sanitize_callback' => 'rest_sanitize_boolean',
+    ] );
+    $wp_customize->add_control( 'am_public_payments_enabled', [
+        'section' => 'am_payments',
+        'label' => __( 'Enable public subscription payments', 'arabic-magazine' ),
+        'description' => __( 'Enable only after verifying the saved UPI ID in Magazine Manager, activating real plans, publishing subscription terms, and testing the workflow.', 'arabic-magazine' ),
+        'type' => 'checkbox',
+    ] );
 
     // ─────────────────────────────────────────────────────────────
     // Section: Subscription CTA text (home page)
@@ -172,8 +188,8 @@ add_action( 'customize_register', 'am_customizer_register' );
  * Uses wp_add_inline_style for proper caching.
  */
 function am_customizer_css() {
-    $accent = get_theme_mod( 'am_accent_color', '#b5622e' );
-    if ( '#b5622e' === $accent ) {
+    $accent = get_theme_mod( 'am_accent_color', '#a24e2d' );
+    if ( '#a24e2d' === $accent ) {
         return; // Nothing to override — default is already in main.css
     }
 
@@ -241,3 +257,4 @@ function am_adjust_color_lightness( $hex, $percent, $pastel = false ) {
 
     return sprintf( '#%02x%02x%02x', $r, $g, $b );
 }
+

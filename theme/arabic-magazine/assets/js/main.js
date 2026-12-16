@@ -20,13 +20,12 @@
   }
 
   function trapFocus(el) {
-    const focusable = $$('a,button,input,select,textarea,[tabindex]:not([tabindex="-1"])', el)
-      .filter(n => !n.disabled && n.offsetParent !== null);
-    if (!focusable.length) return;
-    const first = focusable[0];
-    const last  = focusable[focusable.length - 1];
     on(el, 'keydown', (e) => {
       if (e.key !== 'Tab') return;
+      const focusable = $$('a[href],button,input,select,textarea,[tabindex]', el).filter(n => !n.disabled && n.tabIndex >= 0 && n.offsetParent !== null);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
       if (e.shiftKey) {
         if (document.activeElement === first) { e.preventDefault(); last.focus(); }
       } else {
@@ -44,15 +43,19 @@
   function openMobileNav() {
     if (!mobileNav) return;
     mobileNav.classList.add('is-open');
+    mobileNav.removeAttribute('inert');
+    mobileNav.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
     menuBtn && menuBtn.setAttribute('aria-expanded', 'true');
-    trapFocus(mobileNav);
+    if (!mobileNav.dataset.focusTrap) { trapFocus(mobileNav); mobileNav.dataset.focusTrap = 'true'; }
     setTimeout(() => closeBtn && closeBtn.focus(), 50);
   }
 
   function closeMobileNav() {
     if (!mobileNav) return;
     mobileNav.classList.remove('is-open');
+    mobileNav.setAttribute('inert', '');
+    mobileNav.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
     menuBtn && menuBtn.setAttribute('aria-expanded', 'false');
     menuBtn && menuBtn.focus();
@@ -73,12 +76,13 @@
     const toggle_btn = document.createElement('button');
     toggle_btn.setAttribute('aria-label', 'فتح القائمة الفرعية');
     toggle_btn.className = 'am-mobile-submenu-toggle';
+    toggle_btn.type = 'button';
+    toggle_btn.setAttribute('aria-expanded', 'false');
     toggle_btn.innerHTML = '&#8964;';
     toggle_btn.style.cssText = 'margin-inline-start:auto;background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--clr-text-3);padding:0 8px';
     link.parentNode.insertBefore(toggle_btn, link.nextSibling);
 
     on(toggle_btn, 'click', () => {
-      const sub = link.nextElementSibling && link.nextElementSibling.nextElementSibling;
       const realSub = link.parentNode.querySelector('.sub-menu');
       if (realSub) {
         realSub.style.display = realSub.style.display === 'flex' ? 'none' : 'flex';
@@ -96,6 +100,8 @@
     if (!searchBar) return;
     const isOpen = searchBar.classList.toggle('is-open');
     searchBtn.setAttribute('aria-expanded', String(isOpen));
+    searchBar.setAttribute('aria-hidden', String(!isOpen));
+    searchBar.toggleAttribute('inert', !isOpen);
     if (isOpen) {
       const input = searchBar.querySelector('input[type="search"]');
       setTimeout(() => input && input.focus(), 300);
@@ -106,6 +112,8 @@
   on(document, 'keydown', (e) => {
     if (e.key === 'Escape' && searchBar && searchBar.classList.contains('is-open')) {
       searchBar.classList.remove('is-open');
+      searchBar.setAttribute('aria-hidden', 'true');
+      searchBar.setAttribute('inert', '');
       searchBtn && searchBtn.setAttribute('aria-expanded', 'false');
       searchBtn && searchBtn.focus();
     }
@@ -253,26 +261,6 @@
     });
   });
 
-  // ── Smooth reveal on scroll (Intersection Observer) ─────────────────────────
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('am-fadein');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.1, rootMargin: '0px 0px -40px 0px' }
-    );
-
-    $$('.am-card, .am-event-card, .am-update-item, .am-plan-card').forEach(el => {
-      el.style.opacity = '0';
-      observer.observe(el);
-    });
-  }
-
   // ── Image lazy loading polyfill ──────────────────────────────────────────────
   if ('loading' in HTMLImageElement.prototype) {
     $$('img[data-src]').forEach(img => {
@@ -297,9 +285,11 @@
   // ── Back to top ──────────────────────────────────────────────────────────────
   const backToTop = $('#back-to-top');
   if (backToTop) {
+    backToTop.tabIndex = -1;
     window.addEventListener('scroll', () => {
       backToTop.style.opacity = window.scrollY > 400 ? '1' : '0';
       backToTop.style.pointerEvents = window.scrollY > 400 ? 'auto' : 'none';
+      backToTop.tabIndex = window.scrollY > 400 ? 0 : -1;
     }, { passive: true });
 
     on(backToTop, 'click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
@@ -369,3 +359,4 @@
   });
 
 })();
+

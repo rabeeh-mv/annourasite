@@ -22,14 +22,15 @@ $card_class = 'am-card' . ( $featured ? ' am-card--featured' : '' );
         <?php echo am_category_badge(); ?>
     </div>
     <?php else : ?>
-    <div class="am-card__thumb" style="display:flex;align-items:center;justify-content:center;background:var(--clr-accent-lt);">
+    <div class="am-card__thumb am-card__thumb--empty">
         <?php echo am_category_badge(); ?>
-        <span style="color:var(--clr-accent);display:inline-flex;" aria-hidden="true"><?php echo am_icon( 'newspaper' ); ?></span>
+        <span aria-hidden="true" class="am-card__monogram">ن</span>
     </div>
     <?php endif; ?>
 
     <div class="am-card__body">
         <div class="am-card__meta">
+            <?php if ( ! empty( $args['issue_page'] ) ) : ?><span class="am-card__date"><?php echo esc_html( sprintf( __( 'ص %s', 'arabic-magazine' ), $args['issue_page'] ) ); ?></span><?php endif; ?>
             <span class="am-card__date">
                 <?php echo am_icon( 'calendar' ); ?>
                 <time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>">
@@ -42,11 +43,10 @@ $card_class = 'am-card' . ( $featured ? ' am-card--featured' : '' );
             <a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
         </h3>
 
-        <p class="am-card__excerpt"><?php the_excerpt(); ?></p>
+        <p class="am-card__excerpt"><?php echo esc_html( get_the_excerpt() ); ?></p>
 
         <div class="am-card__footer">
             <span class="am-card__author">
-                <?php echo am_icon( 'user' ); ?>
                 <?php the_author(); ?>
             </span>
             <a href="<?php the_permalink(); ?>" class="am-card__read-more" aria-label="<?php echo esc_attr( sprintf( __( 'اقرأ المزيد: %s', 'arabic-magazine' ), get_the_title() ) ); ?>">
@@ -57,3 +57,4 @@ $card_class = 'am-card' . ( $featured ? ' am-card--featured' : '' );
     </div><!-- /.am-card__body -->
 
 </article>
+

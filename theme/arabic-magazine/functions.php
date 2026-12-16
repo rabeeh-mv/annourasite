@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // ─── Theme constants ──────────────────────────────────────────────────────────
-define( 'AM_VERSION',   '1.0.0' );
+define( 'AM_VERSION',   '1.1.0' );
 define( 'AM_DIR',       get_template_directory() );
 define( 'AM_URI',       get_template_directory_uri() );
 
@@ -268,12 +268,12 @@ function am_search_filter( $query ) {
 add_action( 'pre_get_posts', 'am_search_filter' );
 
 // ─── Pagination helper ────────────────────────────────────────────────────────
-function am_pagination() {
-    $links = paginate_links( [
+function am_pagination( $args = [] ) {
+    $links = paginate_links( array_merge( [
         'type'      => 'array',
-        'prev_text' => is_rtl() ? am_icon( 'arrow', 'icon-flip' ) . __( 'التالي', 'arabic-magazine' ) : am_icon( 'arrow', 'icon-flip' ) . __( 'Previous', 'arabic-magazine' ),
-        'next_text' => is_rtl() ? __( 'السابق', 'arabic-magazine' ) . am_icon( 'arrow' ) : __( 'Next', 'arabic-magazine' ) . am_icon( 'arrow' ),
-    ] );
+        'prev_text' => is_rtl() ? am_icon( 'arrow', 'icon-flip' ) . __( 'السابق', 'arabic-magazine' ) : am_icon( 'arrow', 'icon-flip' ) . __( 'Previous', 'arabic-magazine' ),
+        'next_text' => is_rtl() ? __( 'التالي', 'arabic-magazine' ) . am_icon( 'arrow' ) : __( 'Next', 'arabic-magazine' ) . am_icon( 'arrow' ),
+    ], $args ) );
     if ( $links ) {
         echo '<nav class="am-pagination" aria-label="' . esc_attr__( 'تنقل بين الصفحات', 'arabic-magazine' ) . '"><ul class="am-pagination__list">';
         foreach ( $links as $link ) {
@@ -294,7 +294,7 @@ function am_category_badge( $post_id = null ) {
 // ─── Reading time estimate (Arabic words) ─────────────────────────────────────
 function am_reading_time( $post_id = null ) {
     $content    = get_post_field( 'post_content', $post_id );
-    $word_count = str_word_count( wp_strip_all_tags( $content ) );
+    $word_count = preg_match_all( '/[\p{L}\p{N}]+/u', wp_strip_all_tags( $content ) );
     $minutes    = max( 1, (int) ceil( $word_count / 200 ) );
     /* translators: %d: minutes */
     return sprintf( _n( 'دقيقة واحدة للقراءة', '%d دقائق للقراءة', $minutes, 'arabic-magazine' ), $minutes );
@@ -312,3 +312,76 @@ remove_action( 'wp_head', 'wp_generator' );
 // ─── Includes ─────────────────────────────────────────────────────────────────
 require_once AM_DIR . '/inc/customizer.php';
 require_once AM_DIR . '/inc/form-handlers.php';
+
+
+// Resolve real WordPress page permalinks, including the site's legacy aliases.
+function am_public_url( $slug ) {
+    if ( 'articles' === $slug && get_option( 'page_for_posts' ) ) {
+        return get_permalink( (int) get_option( 'page_for_posts' ) );
+    }
+    $aliases = [
+        'articles' => [ 'mag-articles' ],
+        'issues' => [ 'packets', 'resources' ],
+        'subscriptions' => [ 'subscription', 'subscribe' ],
+        'submit-article' => [ 'submit', 'article-submission' ],
+        'updates' => [ 'update', 'announcements' ],
+        'events' => [ 'event' ],
+        'about' => [ 'about-us' ],
+    ];
+    foreach ( array_merge( [ $slug ], $aliases[ $slug ] ?? [] ) as $path ) {
+        $page = get_page_by_path( $path, OBJECT, 'page' );
+        if ( $page && 'publish' === $page->post_status ) {
+            return get_permalink( $page );
+        }
+    }
+    return home_url( '/' . $slug . '/' );
+}
+
+// Never use a sample issue artwork for a real issue without a cover.
+function am_issue_cover( $issue ) {
+    if ( ! empty( $issue->cover_image_id ) ) {
+        $url = wp_get_attachment_image_url( $issue->cover_image_id, 'am-issue' );
+        if ( $url ) {
+            return $url;
+        }
+    }
+    return ! empty( $issue->cover_image_url ) ? $issue->cover_image_url : '';
+}
+
+function am_fallback_nav( $args = [] ) {
+    $items = [
+        '' => __( 'الرئيسية', 'arabic-magazine' ),
+        'articles' => __( 'المقالات', 'arabic-magazine' ),
+        'issues' => __( 'أعداد المجلة', 'arabic-magazine' ),
+        'updates' => __( 'المستجدات', 'arabic-magazine' ),
+        'events' => __( 'الفعاليات', 'arabic-magazine' ),
+        'about' => __( 'من نحن', 'arabic-magazine' ),
+    ];
+    $args = (array) $args;
+    $html = '<ul class="' . esc_attr( $args['menu_class'] ?? 'am-nav__list' ) . '">';
+    foreach ( $items as $slug => $label ) {
+        $url = $slug ? am_public_url( $slug ) : home_url( '/' );
+        $active = $slug ? ( is_page() && get_permalink( get_queried_object_id() ) === $url ) || ( 'articles' === $slug && ( is_home() || is_singular( 'post' ) || is_category() || is_tag() ) ) : is_front_page();
+        $html .= '<li' . ( $active ? ' class="current-menu-item"' : '' ) . '><a href="' . esc_url( $url ) . '"' . ( $active ? ' aria-current="page"' : '' ) . '>' . esc_html( $label ) . '</a></li>';
+    }
+    $html .= '</ul>';
+    if ( isset( $args['echo'] ) && ! $args['echo'] ) {
+        return $html;
+    }
+    echo $html; // All dynamic values are escaped above.
+}
+
+require_once AM_DIR . '/inc/site-setup.php';
+
+// Payment instructions must be explicitly configured and confirmed before
+// accepting applications; never display the plugin's demonstration defaults.
+function am_public_upi_id() {
+    $saved = get_option( 'am_pricing_settings', [] );
+    $upi = is_array( $saved ) ? trim( (string) ( $saved['upi_id'] ?? '' ) ) : '';
+    return get_theme_mod( 'am_public_payments_enabled', false ) && preg_match( '/^[a-z0-9._-]+@[a-z0-9.-]+$/i', $upi ) ? $upi : '';
+}
+function am_public_subscription_ready( $plans ) {
+    $terms = get_page_by_path( 'terms', OBJECT, 'page' );
+    return class_exists( 'AM_Subscriptions' ) && ! empty( $plans ) && am_public_upi_id() &&
+        $terms && 'publish' === $terms->post_status;
+}
