@@ -110,7 +110,7 @@ class AM_Admin_Router {
                     </tr>
                     <tr>
                         <td><strong>Article Reviewer</strong></td>
-                        <td>Assigned Inbox submissions and internal notes only</td>
+                        <td>Private manuscript review, editing and internal notes</td>
                         <td><code>am_access_dashboard</code>, <code>am_review_inbox</code></td>
                     </tr>
                 </tbody>
@@ -144,6 +144,15 @@ class AM_Admin_Router {
 
         // 2. Capability check
         AM_Roles::check( 'am_access_dashboard', true );
+
+        // Authenticated dashboard and manuscripts must not be cached or indexed.
+        nocache_headers();
+        header( 'X-Robots-Tag: noindex, nofollow', true );
+
+        if ( isset( $_GET['action'] ) && $_GET['action'] === 'export_manuscript' ) {
+            self::handle_manuscript_export();
+            exit;
+        }
 
         // 2.1 Secure download of submission files
         if ( isset( $_GET['action'] ) && $_GET['action'] === 'download_submission_file' ) {
@@ -324,22 +333,21 @@ class AM_Admin_Router {
             exit;
         }
 
-        // ── Inbox review & draft conversion ──
-        if ( $action === 'inbox_decision' ) {
+        // ── Private manuscript review and production ──
+        if ( $action === 'inbox_save' ) {
             AM_Roles::check( 'am_review_inbox' );
-            $submission_id = absint( $_POST['submission_id'] ?? 0 );
-            $decision      = sanitize_text_field( $_POST['decision'] ?? '' );
-            $notes         = sanitize_textarea_field( $_POST['notes'] ?? '' );
-
-            if ( $decision === 'Accepted' && ! empty( $_POST['convert_to_draft'] ) ) {
-                AM_Inbox::convert_to_draft( $submission_id, get_current_user_id() );
-                wp_safe_redirect( add_query_arg( 'msg', 'article_converted', $redirect_to ) );
-                exit;
-            } else {
-                AM_Inbox::update_decision( $submission_id, $decision, $notes, get_current_user_id() );
-                wp_safe_redirect( add_query_arg( 'msg', 'inbox_updated', $redirect_to ) );
-                exit;
+            if ( '2' !== get_option( 'am_inbox_schema_version' ) ) {
+                wp_die( 'Manuscript database upgrade incomplete.', '', [ 'response' => 503 ] );
             }
+            $submission_id = absint( $_POST['submission_id'] ?? 0 );
+            $result = AM_Inbox::save_editorial( $submission_id, wp_unslash( $_POST ), get_current_user_id() );
+            $redirect = add_query_arg( [ 'tab' => 'inbox', 'submission' => $submission_id ], home_url( '/magazine-admin/' ) );
+            if ( is_wp_error( $result ) ) {
+                wp_safe_redirect( add_query_arg( [ 'msg' => 'inbox_error', 'err' => $result->get_error_message() ], $redirect ) );
+            } else {
+                wp_safe_redirect( add_query_arg( 'msg', 'inbox_updated', $redirect ) );
+            }
+            exit;
         }
 
         // ── Plan Settings Actions ──
@@ -401,6 +409,28 @@ class AM_Admin_Router {
     }
 
     /**
+     * Export an internal production manuscript as UTF-8 plain text.
+     */
+    private static function handle_manuscript_export() {
+        AM_Roles::check( 'am_review_inbox', true );
+        $id = absint( $_GET['id'] ?? 0 );
+        if ( ! $id || ! wp_verify_nonce( $_GET['_wpnonce'] ?? '', 'am_export_manuscript_' . $id ) ) {
+            wp_die( 'Invalid export request.', '', [ 'response' => 403 ] );
+        }
+        $sub = AM_Inbox::get( $id );
+        if ( ! $sub ) {
+            wp_die( 'Submission not found.', '', [ 'response' => 404 ] );
+        }
+
+        nocache_headers();
+        header( 'Content-Type: text/plain; charset=UTF-8' );
+        header( 'X-Content-Type-Options: nosniff' );
+        header( 'Content-Disposition: attachment; filename="' . sanitize_file_name( $sub->submission_reference ) . '.txt"' );
+        echo AM_Inbox::manuscript_title( $sub ) . "\n" . $sub->author_name . "\n\n" . AM_Inbox::manuscript_text( $sub );
+        exit;
+    }
+
+    /**
      * Securely stream a submitted manuscript or document file to an authorized reviewer.
      */
     private static function handle_file_download() {
@@ -430,10 +460,10 @@ class AM_Admin_Router {
 
         // Prevent path traversal outside uploads directory
         $wp_upload_dir = wp_upload_dir();
-        $real_base     = realpath( $wp_upload_dir['basedir'] );
+        $real_base     = realpath( trailingslashit( $wp_upload_dir['basedir'] ) . 'am-submissions' );
         $real_file     = realpath( $file_path );
 
-        if ( ! $real_file || ( $real_base && strpos( $real_file, $real_base ) !== 0 ) ) {
+        if ( ! $real_file || ! $real_base || strpos( $real_file, trailingslashit( $real_base ) ) !== 0 || ! is_file( $real_file ) ) {
             wp_die( esc_html__( 'Access to this file path is forbidden.', 'magazine-manager' ), 403 );
         }
 
@@ -448,6 +478,7 @@ class AM_Admin_Router {
         nocache_headers();
         header( 'Content-Description: File Transfer' );
         header( 'Content-Type: ' . $mime_type );
+        header( 'X-Content-Type-Options: nosniff' );
         header( 'Content-Disposition: attachment; filename="' . sanitize_file_name( $orig_name ) . '"' );
         header( 'Content-Transfer-Encoding: binary' );
         header( 'Expires: 0' );

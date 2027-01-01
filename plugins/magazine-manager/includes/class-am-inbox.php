@@ -1,6 +1,6 @@
 <?php
 /**
- * External Article Submissions Review Queue & Draft Conversion
+ * Private manuscript review and magazine-production queue.
  *
  * @package MagazineManager
  */
@@ -11,132 +11,124 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class AM_Inbox {
 
+    public static function statuses() {
+        return [ 'Received', 'Under Review', 'Revision Requested', 'Accepted', 'Editing', 'Ready for Magazine', 'Included in Magazine', 'Rejected' ];
+    }
+
     /**
-     * Get submissions.
+     * Retrieve internal manuscripts, optionally filtered by issue or review status.
      */
     public static function get_all( $args = [] ) {
         global $wpdb;
         $table = $wpdb->prefix . 'am_article_submissions';
-
+        $issues = $wpdb->prefix . 'am_magazine_issues';
         $where = [ '1=1' ];
         $params = [];
 
         if ( ! empty( $args['status'] ) ) {
-            $where[] = 'status = %s';
+            $where[] = 's.status = %s';
             $params[] = $args['status'];
         }
-
+        if ( ! empty( $args['magazine_issue_id'] ) ) {
+            $where[] = 's.magazine_issue_id = %d';
+            $params[] = absint( $args['magazine_issue_id'] );
+        }
         if ( ! empty( $args['search'] ) ) {
             $like = '%' . $wpdb->esc_like( $args['search'] ) . '%';
-            $where[] = '(submission_reference LIKE %s OR author_name LIKE %s OR author_email LIKE %s OR article_title LIKE %s OR academic_affiliation LIKE %s)';
-            $params[] = $like;
-            $params[] = $like;
-            $params[] = $like;
-            $params[] = $like;
-            $params[] = $like;
+            $where[] = '(s.submission_reference LIKE %s OR s.author_name LIKE %s OR s.author_email LIKE %s OR s.article_title LIKE %s OR s.edited_article_title LIKE %s OR s.academic_affiliation LIKE %s)';
+            $params = array_merge( $params, array_fill( 0, 6, $like ) );
         }
 
         $where_sql = implode( ' AND ', $where );
-        $sql = "SELECT s.*, u.display_name AS reviewer_name
+        $sql = "SELECT s.*, u.display_name AS reviewer_name, i.title AS issue_title, i.issue_number
                 FROM $table s
                 LEFT JOIN {$wpdb->users} u ON s.reviewer_user_id = u.ID
+                LEFT JOIN $issues i ON s.magazine_issue_id = i.id
                 WHERE $where_sql
                 ORDER BY s.id DESC";
 
-        if ( ! empty( $params ) ) {
-            return $wpdb->get_results( $wpdb->prepare( $sql, $params ) );
-        }
-        return $wpdb->get_results( $sql );
+        return $wpdb->get_results( $params ? $wpdb->prepare( $sql, $params ) : $sql );
     }
 
-    /**
-     * Get single submission.
-     */
     public static function get( $id ) {
         global $wpdb;
         $table = $wpdb->prefix . 'am_article_submissions';
         return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $table WHERE id = %d", $id ) );
     }
 
-    /**
-     * Update review decision and notes.
-     */
-    public static function update_decision( $id, $status, $notes = '', $reviewer_id = 0 ) {
-        global $wpdb;
-        $table = $wpdb->prefix . 'am_article_submissions';
+    public static function manuscript_title( $sub ) {
+        return $sub->edited_article_title ?? $sub->article_title;
+    }
 
-        $data = [
-            'status'           => sanitize_text_field( $status ),
-            'editorial_notes'  => sanitize_textarea_field( $notes ),
-            'reviewer_user_id' => $reviewer_id ?: get_current_user_id(),
-            'reviewed_at'      => current_time( 'mysql' ),
-        ];
-
-        return $wpdb->update( $table, $data, [ 'id' => $id ] );
+    public static function manuscript_text( $sub ) {
+        if ( isset( $sub->edited_article_text ) ) {
+            return $sub->edited_article_text;
+        }
+        // Original pasted text can contain allowed HTML; the production editor uses plain text.
+        return html_entity_decode( wp_strip_all_tags( preg_replace( '/<\/(?:p|div|li|h[1-6])\s*>|<br\s*\/?\s*>/i', "\n", (string) $sub->article_text ) ), ENT_QUOTES, 'UTF-8' );
     }
 
     /**
-     * Convert an accepted submission into a WordPress draft post.
-     * Note: Per product.md §3.8: Acceptance never auto-publishes; it creates a draft for editor review.
+     * Save review, working copy, and issue selection in the inbox table only.
+     * Original submitted title, text, and files remain unchanged.
      */
-    public static function convert_to_draft( $submission_id, $actor_id = 0 ) {
+    public static function save_editorial( $id, $data, $actor_id ) {
         global $wpdb;
-        $sub = self::get( $submission_id );
+        $sub = self::get( $id );
         if ( ! $sub ) {
-            return false;
+            return new WP_Error( 'missing_submission', 'Submission not found.' );
         }
 
-        $content          = ! empty( $sub->article_text ) ? $sub->article_text : $sub->summary;
-        $affiliation_note = ! empty( $sub->academic_affiliation ) ? " | {$sub->academic_affiliation}" : '';
+        $status = sanitize_text_field( $data['status'] ?? '' );
+        if ( ! in_array( $status, self::statuses(), true ) ) {
+            return new WP_Error( 'invalid_status', 'Choose a valid editorial status.' );
+        }
 
-        // Create draft post
-        $post_data = [
-            'post_title'    => $sub->article_title,
-            'post_content'  => "<!-- Submitted by: {$sub->author_name}{$affiliation_note} <{$sub->author_email}> -->\n\n" . $content,
-            'post_status'   => 'draft',
-            'post_type'     => 'post',
-            'post_author'   => $actor_id ?: get_current_user_id(),
+        $issue_id = absint( $data['magazine_issue_id'] ?? 0 );
+        if ( $issue_id && ! AM_Issues::get( $issue_id ) ) {
+            return new WP_Error( 'invalid_issue', 'The selected magazine issue no longer exists.' );
+        }
+        if ( 'Included in Magazine' === $status && ! $issue_id ) {
+            return new WP_Error( 'missing_issue', 'Choose a magazine issue before marking a manuscript as included.' );
+        }
+
+        $title = sanitize_text_field( $data['edited_article_title'] ?? self::manuscript_title( $sub ) );
+        $text = sanitize_textarea_field( $data['edited_article_text'] ?? self::manuscript_text( $sub ) );
+        $notes = sanitize_textarea_field( $data['editorial_notes'] ?? '' );
+        if ( '' === $title ) {
+            return new WP_Error( 'missing_title', 'The working title is required.' );
+        }
+
+        $reviewer_id = absint( $data['reviewer_user_id'] ?? 0 );
+        if ( $reviewer_id && ! user_can( $reviewer_id, 'am_review_inbox' ) && ! user_can( $reviewer_id, 'administrator' ) ) {
+            return new WP_Error( 'invalid_reviewer', 'Choose an authorized inbox reviewer.' );
+        }
+        $now = current_time( 'mysql' );
+        $update = [
+            'status'             => $status,
+            'magazine_issue_id'  => $issue_id ?: null,
+            'editorial_notes'    => $notes,
+            'reviewer_user_id'   => $reviewer_id ?: null,
+            'included_at'        => 'Included in Magazine' === $status
+                ? ( 'Included in Magazine' === $sub->status && (int) $sub->magazine_issue_id === $issue_id && $sub->included_at ? $sub->included_at : $now )
+                : null,
         ];
 
-        if ( $sub->category_id ) {
-            $post_data['post_category'] = [ $sub->category_id ];
+        // Review decisions/notes and copy edits have separate timestamps.
+        if ( $status !== $sub->status || $notes !== (string) $sub->editorial_notes ) {
+            $update['reviewed_at'] = $now;
+            if ( ! $reviewer_id ) {
+                $update['reviewer_user_id'] = $actor_id;
+            }
+        }
+        if ( $title !== self::manuscript_title( $sub ) || $text !== self::manuscript_text( $sub ) ) {
+            $update['edited_article_title'] = $title;
+            $update['edited_article_text'] = $text;
+            $update['editor_user_id'] = $actor_id;
+            $update['edited_at'] = $now;
         }
 
-        $post_id = wp_insert_post( $post_data );
-
-        if ( ! is_wp_error( $post_id ) ) {
-            // Store meta linking back to submission reference
-            update_post_meta( $post_id, '_am_submission_ref', $sub->submission_reference );
-            update_post_meta( $post_id, '_am_original_author', $sub->author_name );
-            update_post_meta( $post_id, '_am_original_email', $sub->author_email );
-            if ( ! empty( $sub->academic_affiliation ) ) {
-                update_post_meta( $post_id, '_am_academic_affiliation', $sub->academic_affiliation );
-            }
-            if ( ! empty( $sub->protected_file_path ) ) {
-                update_post_meta( $post_id, '_am_submission_file', $sub->protected_file_path );
-            }
-            if ( ! empty( $sub->protected_file_path_2 ) ) {
-                update_post_meta( $post_id, '_am_submission_file_2', $sub->protected_file_path_2 );
-            }
-            if ( ! empty( $sub->original_file_name ) ) {
-                update_post_meta( $post_id, '_am_submission_filename', $sub->original_file_name );
-            }
-            if ( ! empty( $sub->original_file_name_2 ) ) {
-                update_post_meta( $post_id, '_am_submission_filename_2', $sub->original_file_name_2 );
-            }
-
-            // Update submission record with converted post ID and Accepted status
-            $table = $wpdb->prefix . 'am_article_submissions';
-            $wpdb->update( $table, [
-                'converted_post_id' => $post_id,
-                'status'            => 'Accepted',
-                'reviewer_user_id'  => $actor_id ?: get_current_user_id(),
-                'reviewed_at'       => current_time( 'mysql' ),
-            ], [ 'id' => $submission_id ] );
-
-            return $post_id;
-        }
-
-        return false;
+        $result = $wpdb->update( $wpdb->prefix . 'am_article_submissions', $update, [ 'id' => $id ] );
+        return false === $result ? new WP_Error( 'inbox_save_failed', 'Could not save the manuscript. Please retry.' ) : true;
     }
 }

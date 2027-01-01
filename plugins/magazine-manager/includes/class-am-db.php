@@ -214,12 +214,18 @@ class AM_DB {
             status varchar(50) NOT NULL DEFAULT 'Received',
             reviewer_user_id bigint(20) unsigned DEFAULT NULL,
             editorial_notes text DEFAULT NULL,
-            converted_post_id bigint(20) unsigned DEFAULT NULL,
+            magazine_issue_id bigint(20) unsigned DEFAULT NULL,
+            edited_article_title varchar(255) DEFAULT NULL,
+            edited_article_text longtext DEFAULT NULL,
+            editor_user_id bigint(20) unsigned DEFAULT NULL,
+            edited_at datetime DEFAULT NULL,
+            included_at datetime DEFAULT NULL,
             submitted_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
             reviewed_at datetime DEFAULT NULL,
             PRIMARY KEY  (id),
             UNIQUE KEY submission_reference (submission_reference),
-            KEY status (status)
+            KEY status (status),
+            KEY magazine_issue_id (magazine_issue_id)
         ) $charset_collate;";
         dbDelta( $sql_submissions );
 
@@ -248,14 +254,42 @@ class AM_DB {
     }
 
     /**
-     * Add new columns to existing am_article_submissions table (safe ALTER for upgrades).
+     * Run the inbox schema upgrade on activated sites without requiring reactivation.
      */
+    public static function maybe_upgrade_inbox() {
+        if ( '2' !== get_option( 'am_inbox_schema_version' ) && self::upgrade_submissions_table() ) {
+            // Also protect legacy uploads created before the private workflow.
+            $uploads = wp_upload_dir();
+            $dir = trailingslashit( $uploads['basedir'] ) . 'am-submissions';
+            if ( is_dir( $dir ) ) {
+                self::protect_submission_directory( $dir );
+            }
+            update_option( 'am_inbox_schema_version', '2', false );
+        }
+    }
+
+    /**
+     * Deny direct HTTP access on Apache/LiteSpeed. Nginx needs a server-level rule.
+     */
+    public static function protect_submission_directory( $dir ) {
+        $file = trailingslashit( $dir ) . '.htaccess';
+        $existing = is_file( $file ) ? file_get_contents( $file ) : '';
+        if ( false === $existing ) {
+            return false;
+        }
+        if ( strpos( $existing, '# Annoura private submissions' ) !== false ) {
+            return true;
+        }
+        $rule = "\n# Annoura private submissions\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nOrder allow,deny\nDeny from all\n</IfModule>\n";
+        return false !== file_put_contents( $file, $rule, FILE_APPEND | LOCK_EX );
+    }
+
     public static function upgrade_submissions_table() {
         global $wpdb;
         $table = $wpdb->prefix . 'am_article_submissions';
 
         $columns = $wpdb->get_col( "SHOW COLUMNS FROM $table", 0 );
-        if ( empty( $columns ) ) return;
+        if ( empty( $columns ) ) return false;
 
         $alters = [];
         if ( ! in_array( 'academic_affiliation', $columns, true ) ) {
@@ -271,9 +305,29 @@ class AM_DB {
             $alters[] = "ADD COLUMN original_file_name_2 varchar(255) NOT NULL DEFAULT '' AFTER protected_file_path_2";
         }
 
-        if ( ! empty( $alters ) ) {
-            $wpdb->query( "ALTER TABLE $table " . implode( ', ', $alters ) );
+        // Keep any historical converted_post_id column untouched on upgraded installations.
+        // It is no longer read or written by the inbox; existing posts are not deleted.
+        $new_columns = [
+            'magazine_issue_id'    => 'bigint(20) unsigned DEFAULT NULL',
+            'edited_article_title' => 'varchar(255) DEFAULT NULL',
+            'edited_article_text'  => 'longtext DEFAULT NULL',
+            'editor_user_id'       => 'bigint(20) unsigned DEFAULT NULL',
+            'edited_at'            => 'datetime DEFAULT NULL',
+            'included_at'          => 'datetime DEFAULT NULL',
+        ];
+        foreach ( $new_columns as $column => $definition ) {
+            if ( ! in_array( $column, $columns, true ) ) {
+                $alters[] = "ADD COLUMN $column $definition";
+            }
         }
+        if ( ! in_array( 'magazine_issue_id', $columns, true ) ) {
+            $alters[] = 'ADD KEY magazine_issue_id (magazine_issue_id)';
+        }
+
+        if ( ! empty( $alters ) && false === $wpdb->query( "ALTER TABLE $table " . implode( ', ', $alters ) ) ) {
+            return false;
+        }
+        return true;
     }
 
     /**
@@ -377,11 +431,15 @@ class AM_DB {
                         'author_name'          => $data['author_name'] ?? 'Unknown',
                         'author_email'         => $data['author_email'] ?? '',
                         'author_phone'         => $data['author_phone'] ?? '',
+                        'academic_affiliation' => $data['author_affiliation'] ?? $data['academic_affiliation'] ?? '',
                         'article_title'        => $data['article_title'] ?? 'Untitled Submission',
                         'category_id'          => $data['category_id'] ?? null,
                         'summary'              => $data['summary'] ?? '',
+                        'article_text'         => $data['article_text'] ?? null,
                         'protected_file_path'  => $file_data['file_path'] ?? '',
                         'original_file_name'   => $file_data['original_name'] ?? '',
+                        'protected_file_path_2' => $data['file_2']['file_path'] ?? '',
+                        'original_file_name_2' => $data['file_2']['original_name'] ?? '',
                         'status'               => 'Received',
                         'submitted_at'         => $data['created_at'] ?? current_time( 'mysql' ),
                     ] );

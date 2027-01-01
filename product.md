@@ -217,9 +217,10 @@ Workflow: 1. Validate form and upload; create unique submission
 reference. 2. Save as Received and show confirmation. 3. Show submission
 in custom admin under **Inbox Article**. 4. Editor reviews and marks
 Under Review, Revision Requested, Accepted, or Rejected. 5. Accepted
-submission may be converted to a WordPress article draft. 6. Editor
-explicitly reviews and publishes the article; acceptance never
-auto-publishes it.
+manuscripts are edited privately, preserving the original submission. 6.
+Editors mark the manuscript Editing, Ready for Magazine, or Included in
+Magazine and assign an edition. The inbox never creates WordPress posts;
+website publishing uses the separate Articles Content workflow.
 
 Protect files, validate file type/size, and apply spam prevention.
 
@@ -284,8 +285,10 @@ admin.
 ### Inbox Article
 
 Search/filter submissions, review author details and files, add internal
-notes, request revisions, record decisions, and convert accepted work
-into article drafts. Keep reviewer and decision timestamps.
+notes, request revisions, record decisions, edit the private working
+manuscript, assign it to an edition, and export saved manuscript text
+for magazine production. Keep reviewer and editor timestamps and preserve
+the original text and attachments. Never convert inbox entries to posts.
 
 ## 5. WordPress roles and access settings
 
@@ -301,7 +304,7 @@ Subscribers, institutes, contracts, renewals, and subscription
 reports. - **Payment Manager:** Payment verification, authorised
 refunds/reversals, balances, and financial reports. - **Editor:**
 Articles, magazine issues, events/updates, and article inbox. -
-**Article Reviewer (optional):** Assigned submissions and review notes
+**Article Reviewer (optional):** Private submissions and editorial notes
 only.
 
 Access rules: - Individual staff accounts; no shared logins. - Enforce
@@ -329,7 +332,7 @@ Audit sensitive actions and revoke access when staff leave.
   Manage                    Yes         No             No        Yes       No
   articles/events/updates                                                  
 
-  Review inbox articles     Yes         No             No        Yes       Assigned
+  Review inbox articles     Yes         No             No        Yes       Yes
                                                                            only
 
   Plugins/themes            No by       No             No        No        No
@@ -437,9 +440,10 @@ allocation/delivery records.
 ### `article_submissions`
 
 `id`, unique `submission_reference`, author name/email/optional phone,
-article title, category, summary, protected file reference, status,
-reviewer user ID, editorial notes, decision reason, submitted/reviewed
-dates, timestamps.
+article title, category, summary, original article text, protected file
+references, status, reviewer user ID, editorial notes, submitted/reviewed
+dates, edited title/text, editor user ID, edited date, magazine issue ID
+(optional internal production relationship), and included date.
 
 ### Events and updates
 
@@ -559,7 +563,7 @@ subscriber-facing payment checking.
 ### Phase 5 --- Article inbox
 
 Secure form/file upload, inbox, review statuses, notes, revision
-requests, and conversion to draft articles.
+requests, private manuscript editing, export, and issue assignment.
 
 ### Phase 6 --- Testing and launch
 
@@ -590,7 +594,7 @@ staff and launch after policy decisions are approved.
     balances.
 -   [ ] Pending payments are excluded from verified collections.
 -   [ ] Issue publishing, allocation, and delivery can be tracked.
--   [ ] Article submissions require editorial review before publication.
+-   [ ] Article submissions stay private and require editorial review before magazine inclusion.
 -   [ ] Permissions are enforced server-side.
 -   [ ] Reports, audit logs, exports, backups, and restoration testing
     are available.
@@ -731,9 +735,9 @@ Recommended logical entities:
     subscription/contract, destination, copy count, dispatch/delivery
     status, dates, and tracking/reference details if available.
 -   `article_submissions`: contributor details, title, category,
-    summary, protected uploaded file, status, reviewer, internal notes,
-    decision timestamps, and link to a resulting WordPress draft if
-    converted.
+    summary, protected uploaded files, status, reviewer, internal notes,
+    decision timestamps, private working title/text, editor and edit time,
+    optional magazine issue ID, and inclusion time. No WordPress post link.
 -   `audit_logs`: actor, action, affected record, timestamp, and
     appropriate change metadata for sensitive actions.
 
@@ -813,7 +817,7 @@ The first release is ready for launch only when:
 -   Pending payments do not reduce outstanding balances; verification
     and financial corrections are auditable.
 -   External article submissions are validated, protected, reviewed, and
-    never auto-published.
+    never converted into website posts.
 -   Backups have been restored successfully in a test, and security,
     mobile, browser, accessibility, and core workflow checks are
     complete.
