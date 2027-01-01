@@ -161,10 +161,8 @@ class AM_DB {
             publication_date date NOT NULL,
             cover_image_id bigint(20) unsigned DEFAULT NULL,
             cover_image_url varchar(500) DEFAULT '',
-            pdf_file varchar(255) DEFAULT '',
             summary text DEFAULT NULL,
             status varchar(50) NOT NULL DEFAULT 'draft',
-            digital_access_policy varchar(50) NOT NULL DEFAULT 'restricted',
             created_by bigint(20) unsigned DEFAULT NULL,
             created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
             updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -251,6 +249,57 @@ class AM_DB {
         // Seed default plans and migrate any option-stored submissions
         self::seed_default_plans();
         self::migrate_theme_options_data();
+    }
+
+    /**
+     * Remove retired issue fields from existing databases. dbDelta does not
+     * drop columns. Keep a non-autoloaded backup of old values before doing so.
+     */
+    public static function maybe_upgrade_issues() {
+        if ( '2' === get_option( 'am_issue_schema_version' ) ) {
+            return;
+        }
+
+        global $wpdb;
+        $table = $wpdb->prefix . 'am_magazine_issues';
+        $columns = $wpdb->get_col( "SHOW COLUMNS FROM $table", 0 );
+        if ( empty( $columns ) ) {
+            return;
+        }
+
+        $retired = array_values( array_intersect( [ 'pdf_file', 'digital_access_policy' ], $columns ) );
+        if ( $retired ) {
+            $fields = implode( ', ', $retired );
+            $rows = $wpdb->get_results( "SELECT id, $fields FROM $table", ARRAY_A );
+            if ( ! is_array( $rows ) || $wpdb->last_error ) {
+                return;
+            }
+            if ( $rows ) {
+                $archive = get_option( 'am_legacy_issue_fields', [] );
+                if ( ! is_array( $archive ) ) {
+                    return;
+                }
+                foreach ( $rows as $row ) {
+                    $id = (int) $row['id'];
+                    unset( $row['id'] );
+                    $archive[ $id ] = array_replace( $archive[ $id ] ?? [], $row );
+                }
+                update_option( 'am_legacy_issue_fields', $archive, false );
+                // Never drop data unless its backup has been saved.
+                if ( get_option( 'am_legacy_issue_fields', [] ) !== $archive ) {
+                    return;
+                }
+            }
+
+            $drop = array_map( static function ( $column ) {
+                return 'DROP COLUMN ' . $column;
+            }, $retired );
+            if ( false === $wpdb->query( "ALTER TABLE $table " . implode( ', ', $drop ) ) ) {
+                return;
+            }
+        }
+
+        update_option( 'am_issue_schema_version', '2', false );
     }
 
     /**

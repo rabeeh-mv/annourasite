@@ -54,3 +54,13 @@ returns 403/404, while the authenticated download still succeeds.
   manuscript appears on public issue pages.
 - Verify filtering by edition, text export, and unauthorized access denial.
 - Verify mobile layout and the independent public Articles Content workflow.
+
+## Issue schema cleanup (1.1.1)
+
+The magazine issue table no longer stores `pdf_file` or `digital_access_policy`.
+On activation or the next initialization the plugin will archive any existing
+values in the non-autoloaded `am_legacy_issue_fields` WordPress option, then
+remove the columns and record `am_issue_schema_version = 2`. The migration
+retries if the backup or database alteration fails; PDF files themselves are
+not deleted. Back up the database before updating. Separate subscription plan
+settings and allocation fields are unchanged.
