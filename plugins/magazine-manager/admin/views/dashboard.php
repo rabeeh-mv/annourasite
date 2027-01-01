@@ -31,7 +31,7 @@ $outstanding_balance    = max( 0, $total_agreed - $verified_collections );
 
 // 3. Editorial KPIs
 $table_inbox       = $wpdb->prefix . 'am_article_submissions';
-$pending_inbox_count = (int) $wpdb->get_var( "SELECT COUNT(*) FROM $table_inbox WHERE status = 'Received'" );
+$pending_inbox_count = (int) $wpdb->get_var( "SELECT COUNT(*) FROM $table_inbox WHERE status IN ('Submitted', 'Received')" );
 
 // Queue data
 $recent_applications = $wpdb->get_results( "SELECT * FROM $table_subs WHERE status = 'Pending Review' ORDER BY id DESC LIMIT 6" );

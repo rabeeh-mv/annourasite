@@ -110,7 +110,7 @@ class AM_Admin_Router {
                     </tr>
                     <tr>
                         <td><strong>Article Reviewer</strong></td>
-                        <td>Private manuscript review, editing and internal notes</td>
+                        <td>Private article inbox and folder management</td>
                         <td><code>am_access_dashboard</code>, <code>am_review_inbox</code></td>
                     </tr>
                 </tbody>
@@ -346,15 +346,25 @@ class AM_Admin_Router {
             exit;
         }
 
-        // ── Private manuscript review and production ──
-        if ( $action === 'inbox_save' ) {
-            AM_Roles::check( 'am_review_inbox' );
-            if ( '2' !== get_option( 'am_inbox_schema_version' ) ) {
-                wp_die( 'Manuscript database upgrade incomplete.', '', [ 'response' => 503 ] );
+        // ── Private article inbox ──
+        if ( in_array( $action, [ 'inbox_save', 'inbox_group_save', 'inbox_group_delete', 'inbox_move' ], true ) ) {
+            AM_Roles::check( 'am_review_inbox', true );
+            if ( '3' !== get_option( 'am_inbox_schema_version' ) ) {
+                wp_die( 'Article inbox database upgrade incomplete.', '', [ 'response' => 503 ] );
             }
-            $submission_id = absint( $_POST['submission_id'] ?? 0 );
-            $result = AM_Inbox::save_editorial( $submission_id, wp_unslash( $_POST ), get_current_user_id() );
-            $redirect = add_query_arg( [ 'tab' => 'inbox', 'submission' => $submission_id ], home_url( '/magazine-admin/' ) );
+            $data = wp_unslash( $_POST );
+            $redirect = add_query_arg( 'tab', 'inbox', home_url( '/magazine-admin/' ) );
+            if ( 'inbox_save' === $action ) {
+                $submission_id = absint( $data['submission_id'] ?? 0 );
+                $result = AM_Inbox::save_editorial( $submission_id, $data, get_current_user_id() );
+                $redirect = add_query_arg( 'submission', $submission_id, $redirect );
+            } elseif ( 'inbox_group_save' === $action ) {
+                $result = AM_Inbox::save_group( absint( $data['group_id'] ?? 0 ), $data['group_name'] ?? '' );
+            } elseif ( 'inbox_group_delete' === $action ) {
+                $result = AM_Inbox::delete_group( absint( $data['group_id'] ?? 0 ) );
+            } else {
+                $result = AM_Inbox::move_submissions( $data['submission_ids'] ?? [], absint( $data['inbox_group_id'] ?? 0 ) );
+            }
             if ( is_wp_error( $result ) ) {
                 wp_safe_redirect( add_query_arg( [ 'msg' => 'inbox_error', 'err' => $result->get_error_message() ], $redirect ) );
             } else {
@@ -507,3 +517,4 @@ class AM_Admin_Router {
         exit;
     }
 }
+

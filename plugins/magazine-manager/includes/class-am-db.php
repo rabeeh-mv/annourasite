@@ -209,7 +209,8 @@ class AM_DB {
             original_file_name varchar(255) NOT NULL DEFAULT '',
             protected_file_path_2 varchar(255) NOT NULL DEFAULT '',
             original_file_name_2 varchar(255) NOT NULL DEFAULT '',
-            status varchar(50) NOT NULL DEFAULT 'Received',
+            status varchar(50) NOT NULL DEFAULT 'Submitted',
+            inbox_group_id bigint(20) unsigned DEFAULT NULL,
             reviewer_user_id bigint(20) unsigned DEFAULT NULL,
             editorial_notes text DEFAULT NULL,
             magazine_issue_id bigint(20) unsigned DEFAULT NULL,
@@ -223,6 +224,7 @@ class AM_DB {
             PRIMARY KEY  (id),
             UNIQUE KEY submission_reference (submission_reference),
             KEY status (status),
+            KEY inbox_group_id (inbox_group_id),
             KEY magazine_issue_id (magazine_issue_id)
         ) $charset_collate;";
         dbDelta( $sql_submissions );
@@ -306,14 +308,14 @@ class AM_DB {
      * Run the inbox schema upgrade on activated sites without requiring reactivation.
      */
     public static function maybe_upgrade_inbox() {
-        if ( '2' !== get_option( 'am_inbox_schema_version' ) && self::upgrade_submissions_table() ) {
+        if ( '3' !== get_option( 'am_inbox_schema_version' ) && self::upgrade_submissions_table() && self::ensure_inbox_groups() ) {
             // Also protect legacy uploads created before the private workflow.
             $uploads = wp_upload_dir();
             $dir = trailingslashit( $uploads['basedir'] ) . 'am-submissions';
             if ( is_dir( $dir ) ) {
                 self::protect_submission_directory( $dir );
             }
-            update_option( 'am_inbox_schema_version', '2', false );
+            update_option( 'am_inbox_schema_version', '3', false );
         }
     }
 
@@ -357,6 +359,7 @@ class AM_DB {
         // Keep any historical converted_post_id column untouched on upgraded installations.
         // It is no longer read or written by the inbox; existing posts are not deleted.
         $new_columns = [
+            'inbox_group_id'       => 'bigint(20) unsigned DEFAULT NULL',
             'magazine_issue_id'    => 'bigint(20) unsigned DEFAULT NULL',
             'edited_article_title' => 'varchar(255) DEFAULT NULL',
             'edited_article_text'  => 'longtext DEFAULT NULL',
@@ -373,10 +376,29 @@ class AM_DB {
             $alters[] = 'ADD KEY magazine_issue_id (magazine_issue_id)';
         }
 
+        if ( ! in_array( 'inbox_group_id', $columns, true ) ) {
+            $alters[] = 'ADD KEY inbox_group_id (inbox_group_id)';
+        }
+
         if ( ! empty( $alters ) && false === $wpdb->query( "ALTER TABLE $table " . implode( ', ', $alters ) ) ) {
             return false;
         }
         return true;
+    }
+
+    private static function ensure_inbox_groups() {
+        global $wpdb;
+        require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+        $table = $wpdb->prefix . 'am_inbox_groups';
+        $charset = $wpdb->get_charset_collate();
+        dbDelta( "CREATE TABLE $table (
+            id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            name varchar(150) NOT NULL,
+            PRIMARY KEY  (id),
+            UNIQUE KEY name (name)
+        ) $charset;" );
+        $columns = $wpdb->get_col( "SHOW COLUMNS FROM $table", 0 );
+        return is_array( $columns ) && in_array( 'id', $columns, true ) && in_array( 'name', $columns, true );
     }
 
     /**
@@ -489,7 +511,7 @@ class AM_DB {
                         'original_file_name'   => $file_data['original_name'] ?? '',
                         'protected_file_path_2' => $data['file_2']['file_path'] ?? '',
                         'original_file_name_2' => $data['file_2']['original_name'] ?? '',
-                        'status'               => 'Received',
+                        'status'               => 'Submitted',
                         'submitted_at'         => $data['created_at'] ?? current_time( 'mysql' ),
                     ] );
                 }
@@ -497,3 +519,4 @@ class AM_DB {
         }
     }
 }
+
