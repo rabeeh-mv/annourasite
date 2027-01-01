@@ -265,7 +265,7 @@ bank/payment records.
 
 ### Magazine Issue
 
-Create/edit issue number, title, date, summary, cover and PDF;
+Create/edit issue number, title, date, summary and cover;
 draft/schedule/publish/archive; preview; view eligible subscriptions;
 track issue allocation and delivery. Publishing and physical delivery
 are distinct events.
@@ -424,9 +424,9 @@ not collections.
 ### `magazine_issues`
 
 `id`, unique `issue_number`, `title`, `publication_date`,
-`cover_image_id`, PDF attachment/protected file reference, `summary`,
-status (`draft`, `scheduled`, `published`, `archived`), digital access
-policy, `created_by`, timestamps.
+`cover_image_id`, `cover_image_url`, `summary`,
+status (`draft`, `scheduled`, `published`, `archived`), `created_by`, timestamps.
+Full-issue PDFs and issue-level digital access policies are not in scope.
 
 ### `subscription_issues`
 
@@ -489,7 +489,7 @@ later.
 2.  Save the agreed entitlement snapshot at subscription/contract
     creation.
 3.  Allocate eligible issues.
-4.  Create issue, upload cover/PDF, preview, and schedule/publish.
+4.  Create issue, upload cover, preview, and schedule/publish.
 5.  Update publication and allocation states.
 6.  Track digital availability separately from printed delivery.
 7.  Record dispatch, delivery date, quantity, and tracking reference.
@@ -497,15 +497,12 @@ later.
     required.
 9.  Renew into a new period without overwriting historical allocations.
 
-## 10. Digital access policy
+## 10. Magazine edition access
 
-The final public/private PDF policy remains to be confirmed. Keep the
-implementation configurable: - Public article pages and issue metadata
-may be public. - Full issue PDFs can be public or restricted according
-to the approved policy. - Restricted files must not have a permanent
-public URL. - Do not build subscriber self-service access control into
-this release unless the project scope changes. - Search must not expose
-protected file URLs or restricted text.
+Public article pages and issue metadata may be public. The magazine issue
+record stores the cover and edition information only; full-issue PDFs and
+issue-level digital access policies are not part of this release. Do not
+expose private editorial submissions or protected file URLs in public search.
 
 ## 11. Security and reliability
 
@@ -609,7 +606,7 @@ staff and launch after policy decisions are approved.
     student payments, or both?
 3.  **Delivery tracking:** One delivery per institute, per student/copy,
     or both?
-4.  **Digital issue access:** Public PDFs or restricted full issues?
+4.  **Magazine edition access:** Confirmed — cover and edition metadata only; no full-issue PDF.
 5.  **Plan pricing:** Final annual, half-year, and monthly prices.
 6.  **Notifications:** Which email/WhatsApp notifications should be
     sent?
@@ -667,7 +664,7 @@ one copy but order 200 copies under an agreed institutional contract.
 
 Under **Magazine Issue**, provide a **Publication Schedule** view. Each
 issue should have its own issue number, title, planned publication date,
-actual publication date, status, cover, optional PDF, summary, and
+actual publication date, status, cover, summary, and
 internal notes. Support Draft, Scheduled, Published, Postponed, and
 Archived states. Staff must be able to reschedule an issue and record
 the change without changing the original contract's agreed entitlement.
@@ -726,7 +723,7 @@ Recommended logical entities:
     payment/submission date, verifier, verification timestamp, and
     notes.
 -   `magazine_issues`: issue number, title, summary, planned/actual
-    publication dates, status, cover/PDF references, and publication
+    publication dates, status, cover references, and publication
     metadata.
 -   `subscription_issues`: relationship between an approved
     subscription/contract and an issue, entitlement/allocation status,
@@ -784,9 +781,8 @@ These are product decisions, not reasons to hardcode assumptions:
     bulk, per student, by instalments, or support more than one method?
 3.  Should delivery tracking be recorded per institution, per
     student/address, or both?
-4.  Are digital issue PDFs public, subscriber-restricted, or not
-    included in the first release? If restricted, files must not be
-    exposed through permanent public URLs.
+4.  Confirmed: full-issue PDFs and issue-level digital access policies
+    are not included.
 5.  What are the final plan prices and pricing rules? The admin must be
     able to change them regardless.
 6.  Which staff notifications are needed (email, SMS, WhatsApp, or

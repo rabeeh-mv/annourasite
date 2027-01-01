@@ -208,7 +208,7 @@ $dist_completed_pct = $dist_total_subs > 0 ? round( ( ( $dist_dispatched_count +
 <div class="am-page-header">
     <div>
         <h1 class="am-page-title">Magazine Issues &amp; Distribution</h1>
-        <p class="am-page-desc">Manage printed and digital issues, upload magazine covers, schedule publication, and track delivery allocation.</p>
+        <p class="am-page-desc">Manage magazine editions, upload covers, schedule publication, and track delivery allocation.</p>
     </div>
     <button type="button" class="am-btn am-btn--primary" data-open-modal="new-issue-modal">
         + Create New Issue
@@ -295,7 +295,6 @@ $dist_completed_pct = $dist_total_subs > 0 ? round( ( ( $dist_dispatched_count +
                                         data-title="<?php echo esc_attr( $issue->title ); ?>"
                                         data-date="<?php echo esc_attr( $issue->publication_date ); ?>"
                                         data-status="<?php echo esc_attr( $issue->status ); ?>"
-                                        data-policy="<?php echo esc_attr( $issue->digital_access_policy ); ?>"
                                         data-summary="<?php echo esc_attr( $issue->summary ); ?>"
                                         data-cover="<?php echo esc_url( $cover_url ); ?>"
                                         data-cover-id="<?php echo esc_attr( $issue->cover_image_id ); ?>"
