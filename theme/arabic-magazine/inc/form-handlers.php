@@ -369,14 +369,27 @@ function am_handle_article_submit() {
     $max_size      = 10 * 1024 * 1024;
     $uploaded_files = []; // array of file data arrays
 
-    // Ensure secure upload directory exists
+    // Require access protection before saving a manuscript attachment.
     $wp_upload_dir = wp_upload_dir();
-    $target_dir    = $wp_upload_dir['basedir'] . '/am-submissions';
-    if ( ! file_exists( $target_dir ) ) {
-        wp_mkdir_p( $target_dir );
-        $htaccess_file = $target_dir . '/.htaccess';
-        if ( ! file_exists( $htaccess_file ) ) {
-            file_put_contents( $htaccess_file, "Options -Indexes\n<Files *.php>\nDeny from all\n</Files>\n" );
+    $target_dir = trailingslashit( $wp_upload_dir['basedir'] ) . 'am-submissions';
+    if ( ! empty( $_FILES['article_file_1']['name'] ) || ! empty( $_FILES['article_file_2']['name'] ) ) {
+        $protected = false;
+        if ( is_dir( $target_dir ) || wp_mkdir_p( $target_dir ) ) {
+            if ( class_exists( 'AM_DB' ) && method_exists( 'AM_DB', 'protect_submission_directory' ) ) {
+                $protected = AM_DB::protect_submission_directory( $target_dir );
+            } else {
+                // The theme can receive submissions before the companion plugin is activated.
+                $file = $target_dir . '/.htaccess';
+                $existing = is_file( $file ) ? file_get_contents( $file ) : '';
+                $protected = false !== $existing && (
+                    strpos( $existing, '# Annoura private submissions' ) !== false ||
+                    false !== file_put_contents( $file, "\n# Annoura private submissions\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nOrder allow,deny\nDeny from all\n</IfModule>\n", FILE_APPEND | LOCK_EX )
+                );
+            }
+        }
+        if ( ! $protected ) {
+            wp_safe_redirect( add_query_arg( 'am_error', 'Private document storage is unavailable. Please contact the editorial team.', $redirect_base ) );
+            exit;
         }
     }
 
@@ -438,7 +451,7 @@ function am_handle_article_submit() {
     if ( class_exists( 'AM_Inbox' ) ) {
         global $wpdb;
         $table = $wpdb->prefix . 'am_article_submissions';
-        $wpdb->insert( $table, [
+        $saved = $wpdb->insert( $table, [
             'submission_reference'  => $ref,
             'author_name'           => $author_name,
             'author_email'          => $author_email,
@@ -455,6 +468,13 @@ function am_handle_article_submit() {
             'status'                => 'Received',
             'submitted_at'          => current_time( 'mysql' ),
         ] );
+        if ( false === $saved ) {
+            foreach ( $uploaded_files as $uploaded ) {
+                wp_delete_file( $uploaded['file_path'] );
+            }
+            wp_safe_redirect( add_query_arg( 'am_error', 'Your article could not be saved. Please try again.', $redirect_base ) );
+            exit;
+        }
     } else {
         // Fallback: store in wp_options for migration later
         $article_record = [

@@ -1,10 +1,10 @@
-﻿<?php
+<?php
 /**
  * Template Name: Submit Article Page
  * Template Post Type: page
  *
  * Public article submission form — contributors send work for editorial review.
- * Submissions land in the Inbox only; nothing is auto-published.
+ * Submissions remain in the private magazine editorial inbox; no website posts are created.
  *
  * @package ArabicMagazine
  */
@@ -23,7 +23,7 @@ $categories     = get_categories( [ 'hide_empty' => false ] );
             <span class="current">Submit Article</span>
         </nav>
         <h1>Submit an Article</h1>
-        <p>We welcome contributions from writers and researchers. Use this form to submit your work for editorial review. Your submission will be received in our editorial inbox — nothing is published automatically.</p>
+        <p>We welcome contributions from writers and researchers. Submit your work for consideration in a magazine edition. The editorial team reviews submissions privately; they do not become website articles.</p>
     </div>
 </div>
 
@@ -40,7 +40,7 @@ $categories     = get_categories( [ 'hide_empty' => false ] );
                 <p><strong>Submission reference:</strong></p>
                 <div class="am-form-success__ref" aria-label="Submission reference"><?php echo esc_html( $submission_ref ); ?></div>
                 <p style="margin-top:var(--sp-5);font-size:var(--fs-sm);color:var(--clr-text-3);">
-                    Submitting an article does not guarantee publication. Acceptance is at the full discretion of our editorial team. You will be notified of the decision at your email address.
+                    Submitting an article does not guarantee inclusion in a magazine edition. Acceptance is at the full discretion of our editorial team. You will be notified of the decision at your email address.
                 </p>
                 <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="btn btn--outline" style="margin-top:var(--sp-6);">Back to Home</a>
             </div>
@@ -195,7 +195,7 @@ $categories     = get_categories( [ 'hide_empty' => false ] );
                     <div class="am-form-group">
                         <label class="am-checkbox-label" for="consent-publish">
                             <input type="checkbox" id="consent-publish" name="consent_publish" value="1" required>
-                            I acknowledge that submitting this form does not guarantee publication and that the editorial team has full discretion over acceptance and publication decisions. <span class="required" aria-hidden="true">*</span>
+                            I acknowledge that submitting this form does not guarantee inclusion in the magazine and that the editorial team has full discretion over acceptance and magazine inclusion. <span class="required" aria-hidden="true">*</span>
                         </label>
                         <div class="am-form-error" data-error="consent_publish" role="alert"></div>
                     </div>
@@ -226,7 +226,7 @@ $categories     = get_categories( [ 'hide_empty' => false ] );
                     <ul style="display:flex;flex-direction:column;gap:var(--sp-3);font-size:var(--fs-sm);color:var(--clr-text-2);">
                         <li style="display:flex;align-items:flex-start;gap:8px;"><span style="color:var(--clr-accent);margin-top:2px;"><?php echo am_icon( 'edit' ); ?></span><span>Submit your article as pasted text, a Word document (DOC/DOCX), or PDF. Both are accepted.</span></li>
                         <li style="display:flex;align-items:flex-start;gap:8px;"><span style="color:var(--clr-accent);margin-top:2px;"><?php echo am_icon( 'paperclip' ); ?></span><span>You can upload up to 2 document files alongside or instead of pasted text.</span></li>
-                        <li style="display:flex;align-items:flex-start;gap:8px;"><span style="color:var(--clr-accent);margin-top:2px;"><?php echo am_icon( 'search' ); ?></span><span>All submissions go to our editorial inbox for review — nothing is published automatically.</span></li>
+                        <li style="display:flex;align-items:flex-start;gap:8px;"><span style="color:var(--clr-accent);margin-top:2px;"><?php echo am_icon( 'search' ); ?></span><span>All submissions remain in the private editorial inbox for magazine production.</span></li>
                         <li style="display:flex;align-items:flex-start;gap:8px;"><span style="color:var(--clr-accent);margin-top:2px;"><?php echo am_icon( 'clock' ); ?></span><span>Review typically takes 2–4 weeks.</span></li>
                         <li style="display:flex;align-items:flex-start;gap:8px;"><span style="color:var(--clr-accent);margin-top:2px;"><?php echo am_icon( 'mail' ); ?></span><span>You will be notified by email of the outcome.</span></li>
                         <li style="display:flex;align-items:flex-start;gap:8px;"><span style="color:var(--clr-accent);margin-top:2px;"><?php echo am_icon( 'alert-circle' ); ?></span><span>Do not submit articles already published elsewhere.</span></li>

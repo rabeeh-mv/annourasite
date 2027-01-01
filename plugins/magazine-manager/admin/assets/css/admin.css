@@ -1437,3 +1437,20 @@ code {
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+
+/* Private magazine manuscript workspace */
+.am-inbox-back { display: inline-block; color: var(--am-text-muted); font-size: 13px; margin-bottom: 8px; }
+.am-inbox-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); gap: 20px; align-items: start; }
+.am-inbox-primary, .am-inbox-sidebar { display: grid; gap: 18px; min-width: 0; }
+.am-inbox-workspace .am-card { min-width: 0; overflow: hidden; }
+.am-inbox-workspace .am-card__title { margin: 0; }
+.am-inbox-workspace .am-form-group { margin-bottom: 18px; }
+.am-inbox-hint { color: var(--am-text-muted); font-size: 12px; line-height: 1.6; margin: 4px 0 9px; overflow-wrap: anywhere; }
+.am-inbox-workspace .am-inbox-manuscript { min-height: 400px; font-size: 15px; line-height: 1.85; padding: 14px; }
+.am-inbox-original-title { font-size: 17px; line-height: 1.5; margin: 0 0 6px; }
+.am-inbox-original { margin: 8px 0 16px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.8; }
+.am-inbox-original-details { border: 1px solid var(--am-border, #e2e8f0); padding: 12px; border-radius: 8px; margin: 12px 0; }
+.am-inbox-original-details summary { cursor: pointer; font-weight: 600; }
+.am-inbox-contributor { display: flex; flex-direction: column; gap: 6px; overflow-wrap: anywhere; }
+.am-inbox-save { width: 100%; justify-content: center; }
+@media (max-width: 1000px) { .am-inbox-workspace { grid-template-columns: minmax(0, 1fr); } }

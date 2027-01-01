@@ -3,7 +3,7 @@
  * Plugin Name: Magazine Manager
  * Plugin URI: https://example.com/magazine-manager
  * Description: Editorial, subscription, payment, and issue distribution management system for the Arabic Magazine. Provides an English LTR operations dashboard at /magazine-admin/.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Author: Editorial Platform Team
  * Text Domain: magazine-manager
  * Domain Path: /languages
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // ─── Plugin Constants ────────────────────────────────────────────────────────
-define( 'AM_PLUGIN_VERSION', '1.0.0' );
+define( 'AM_PLUGIN_VERSION', '1.1.0' );
 define( 'AM_PLUGIN_DIR',     plugin_dir_path( __FILE__ ) );
 define( 'AM_PLUGIN_URL',     plugin_dir_url( __FILE__ ) );
 
@@ -34,6 +34,7 @@ require_once AM_PLUGIN_DIR . 'includes/class-am-admin-router.php';
 // ─── Activation & Deactivation ───────────────────────────────────────────────
 function am_plugin_activate() {
     AM_DB::install();
+    AM_DB::maybe_upgrade_inbox();
     AM_Plans::ensure_schema();
     AM_Roles::init_roles();
     AM_Admin_Router::add_rewrite_rules();
@@ -48,6 +49,7 @@ register_deactivation_hook( __FILE__, 'am_plugin_deactivate' );
 
 // ─── Initialization ──────────────────────────────────────────────────────────
 function am_plugin_init() {
+    AM_DB::maybe_upgrade_inbox();
     AM_CPT::register();
     AM_Admin_Router::init();
 }
