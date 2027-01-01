@@ -8,13 +8,28 @@
 
 get_header();
 
-// Category filter
-$article_query = is_home() ? $GLOBALS['wp_query'] : new WP_Query( [
+// Article categories and literary types are independent filters.
+$articles_url = am_public_url( 'articles' );
+$types = am_article_types();
+$current_type = sanitize_key( $_GET['article_type'] ?? '' );
+if ( ! isset( $types[$current_type] ) ) $current_type = '';
+$current_category = absint( $_GET['article_category'] ?? 0 );
+$page_number = max( 1, absint( $_GET['article_page'] ?? get_query_var( 'paged', 1 ) ) );
+$query_args = [
     'post_type' => 'post', 'post_status' => 'publish',
     'posts_per_page' => (int) get_option( 'posts_per_page', 10 ),
-    'paged' => max( 1, absint( $_GET['article_page'] ?? 1 ) ),
-] );
-$categories  = get_categories( [ 'hide_empty' => true ] );
+    'paged' => $page_number,
+];
+if ( $current_category ) $query_args['cat'] = $current_category;
+if ( $current_type ) $query_args['meta_query'] = [ [ 'key' => '_am_content_type', 'value' => $current_type ] ];
+$article_query = new WP_Query( $query_args );
+$categories = get_categories( [ 'hide_empty' => true ] );
+$filter_url = static function ( $category, $type ) use ( $articles_url ) {
+    $args = [];
+    if ( $category ) $args['article_category'] = $category;
+    if ( $type ) $args['article_type'] = $type;
+    return $args ? add_query_arg( $args, $articles_url ) : $articles_url;
+};
 ?>
 
 <!-- Archive hero -->
@@ -33,14 +48,20 @@ $categories  = get_categories( [ 'hide_empty' => true ] );
 <div class="section">
     <div class="container">
 
-        <?php if ( $categories ) : ?>
-        <nav class="am-category-nav" aria-label="<?php esc_attr_e( 'تصفية المقالات', 'arabic-magazine' ); ?>">
-            <a class="is-active" aria-current="page" href="<?php echo esc_url( am_public_url( 'articles' ) ); ?>"><?php esc_html_e( 'جميع التصنيفات', 'arabic-magazine' ); ?></a>
-            <?php foreach ( $categories as $cat ) : ?>
-                <a href="<?php echo esc_url( get_category_link( $cat->term_id ) ); ?>"><?php echo esc_html( $cat->name ); ?></a>
-            <?php endforeach; ?>
-        </nav>
-        <?php endif; ?>
+        <div class="am-article-filters">
+            <nav class="am-category-nav" aria-label="تصنيف المقالات">
+                <a class="<?php echo ! $current_category ? 'is-active' : ''; ?>" href="<?php echo esc_url( $filter_url( 0, $current_type ) ); ?>">جميع التصنيفات</a>
+                <?php foreach ( $categories as $cat ) : ?>
+                    <a class="<?php echo $current_category === (int) $cat->term_id ? 'is-active' : ''; ?>" href="<?php echo esc_url( $filter_url( $cat->term_id, $current_type ) ); ?>"><?php echo esc_html( $cat->name ); ?></a>
+                <?php endforeach; ?>
+            </nav>
+            <nav class="am-category-nav am-content-type-nav" aria-label="نوع المحتوى">
+                <a class="<?php echo ! $current_type ? 'is-active' : ''; ?>" href="<?php echo esc_url( $filter_url( $current_category, '' ) ); ?>">جميع الأنواع</a>
+                <?php foreach ( $types as $key => $label ) : ?>
+                    <a class="<?php echo $current_type === $key ? 'is-active' : ''; ?>" href="<?php echo esc_url( $filter_url( $current_category, $key ) ); ?>"><?php echo esc_html( $label ); ?></a>
+                <?php endforeach; ?>
+            </nav>
+        </div>
 
         <?php if ( $article_query->have_posts() ) : ?>
             <div class="grid grid--3">
@@ -53,16 +74,12 @@ $categories  = get_categories( [ 'hide_empty' => true ] );
             </div>
 
             <?php
-            if ( is_home() ) {
-                am_pagination();
-            } else {
-                am_pagination( [
-                    'base' => str_replace( '999999999', '%#%', esc_url_raw( add_query_arg( 'article_page', 999999999, am_public_url( 'articles' ) ) ) ),
-                    'format' => '',
-                    'total' => $article_query->max_num_pages,
-                    'current' => max( 1, absint( $_GET['article_page'] ?? 1 ) ),
-                ] );
-            }
+            am_pagination( [
+                'base' => str_replace( '999999999', '%#%', esc_url_raw( add_query_arg( 'article_page', 999999999, $filter_url( $current_category, $current_type ) ) ) ),
+                'format' => '',
+                'total' => $article_query->max_num_pages,
+                'current' => $page_number,
+            ] );
             wp_reset_postdata();
             ?>
 

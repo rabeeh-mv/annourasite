@@ -282,6 +282,18 @@ title, slug, body, category, author, excerpt, featured image, media, and
 editorial SEO fields. Global SEO plugin configuration stays in WordPress
 admin.
 
+### Public Articles editor (confirmed)
+
+Public website articles are authored by the magazine team in the custom admin
+portal, not in the standard WordPress editor. The simplified form contains a
+cover image, title, writer name, optional existing magazine edition, content
+type (قصيدة، قصة قصيرة، مقالة، رواية مسلسلة، حوار، نقد ومراجعات), category, and
+formatted Arabic content. The editor preserves paragraph structure, headings,
+lists, quotes, emphasis and poetry line breaks. Save draft/publish actions and
+category/type filters are provided. WordPress posts and metadata remain the
+storage implementation; private contributor manuscripts are never converted
+into public articles.
+
 ### Inbox Article
 
 Search/filter submissions, review author details and files, add internal

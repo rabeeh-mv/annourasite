@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // ─── Theme constants ──────────────────────────────────────────────────────────
-define( 'AM_VERSION',   '1.1.0' );
+define( 'AM_VERSION',   '1.2.0' );
 define( 'AM_DIR',       get_template_directory() );
 define( 'AM_URI',       get_template_directory_uri() );
 
@@ -248,7 +248,7 @@ function am_article_schema() {
         'headline'         => get_the_title(),
         'datePublished'    => get_the_date( 'c' ),
         'dateModified'     => get_the_modified_date( 'c' ),
-        'author'           => [ '@type' => 'Person', 'name' => get_the_author() ],
+        'author'           => [ '@type' => 'Person', 'name' => am_article_writer( get_the_ID() ) ],
         'publisher'        => [ '@type' => 'Organization', 'name' => get_bloginfo( 'name' ) ],
         'inLanguage'       => 'ar',
     ];
@@ -283,12 +283,43 @@ function am_pagination( $args = [] ) {
     }
 }
 
+// ─── Public magazine article metadata ────────────────────────────────────────
+function am_article_types() {
+    return [
+        'poetry' => 'قصيدة',
+        'short-story' => 'قصة قصيرة',
+        'essay' => 'مقالة',
+        'serialized-novel' => 'رواية مسلسلة',
+        'interview' => 'حوار',
+        'criticism-review' => 'نقد ومراجعات',
+    ];
+}
+
+function am_article_writer( $post_id = 0 ) {
+    $post_id = $post_id ?: get_the_ID();
+    $writer = get_post_meta( $post_id, '_am_writer_name', true );
+    return '' !== $writer ? $writer : get_the_author_meta( 'display_name', (int) get_post_field( 'post_author', $post_id ) );
+}
+
+function am_article_type_label( $post_id = 0 ) {
+    $types = am_article_types();
+    $type = get_post_meta( $post_id ?: get_the_ID(), '_am_content_type', true );
+    return $types[$type] ?? '';
+}
+
+function am_article_type_badge( $post_id = 0 ) {
+    $type = get_post_meta( $post_id ?: get_the_ID(), '_am_content_type', true );
+    $types = am_article_types();
+    if ( ! isset( $types[$type] ) ) return '';
+    return '<a class="am-article-type-badge" href="' . esc_url( add_query_arg( 'article_type', $type, am_public_url( 'articles' ) ) ) . '">' . esc_html( $types[$type] ) . '</a>';
+}
+
 // ─── Category badge helper ────────────────────────────────────────────────────
 function am_category_badge( $post_id = null ) {
     $cats = get_the_category( $post_id );
     if ( empty( $cats ) ) return '';
     $cat = $cats[0];
-    return '<a href="' . esc_url( get_category_link( $cat->term_id ) ) . '" class="am-badge am-badge--category" rel="category">' . esc_html( $cat->name ) . '</a>';
+    return '<a href="' . esc_url( add_query_arg( 'article_category', $cat->term_id, am_public_url( 'articles' ) ) ) . '" class="am-badge am-badge--category" rel="category">' . esc_html( $cat->name ) . '</a>';
 }
 
 // ─── Reading time estimate (Arabic words) ─────────────────────────────────────

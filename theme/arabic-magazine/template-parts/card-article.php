@@ -30,6 +30,7 @@ $card_class = 'am-card' . ( $featured ? ' am-card--featured' : '' );
 
     <div class="am-card__body">
         <div class="am-card__meta">
+            <?php echo am_article_type_badge(); ?>
             <?php if ( ! empty( $args['issue_page'] ) ) : ?><span class="am-card__date"><?php echo esc_html( sprintf( __( 'ص %s', 'arabic-magazine' ), $args['issue_page'] ) ); ?></span><?php endif; ?>
             <span class="am-card__date">
                 <?php echo am_icon( 'calendar' ); ?>
@@ -47,7 +48,7 @@ $card_class = 'am-card' . ( $featured ? ' am-card--featured' : '' );
 
         <div class="am-card__footer">
             <span class="am-card__author">
-                <?php the_author(); ?>
+                <?php echo esc_html( am_article_writer() ); ?>
             </span>
             <a href="<?php the_permalink(); ?>" class="am-card__read-more" aria-label="<?php echo esc_attr( sprintf( __( 'اقرأ المزيد: %s', 'arabic-magazine' ), get_the_title() ) ); ?>">
                 <?php esc_html_e( 'اقرأ المزيد', 'arabic-magazine' ); ?>

@@ -2906,3 +2906,17 @@ p, a, time, address { overflow-wrap: anywhere; }
   .am-step-meta { min-width: 0; }
   .am-step-item { gap: 6px !important; }
 }
+
+/* Public magazine article classifications and faithfully formatted Arabic text */
+.am-article-filters { margin-bottom:var(--sp-8); }
+.am-article-filters .am-category-nav { margin-bottom:var(--sp-3); }
+.am-content-type-nav { border-block-start:1px solid var(--clr-border); padding-block-start:var(--sp-3); }
+.am-article-type-badge { display:inline-flex; align-items:center; font-size:var(--fs-xs); font-weight:600; color:var(--clr-accent-dk); background:var(--clr-accent-lt); border-radius:4px; padding:3px 8px; text-decoration:none; }
+.am-article__content { text-align:start; }
+.am-article__content > div { margin-block-end:var(--sp-5); line-height:2; font-size:clamp(1.12rem,1.6vw,1.32rem); }
+.am-article__content h2,.am-article__content h3 { line-height:1.5; }
+.am-article__content strong,.am-article__content b { font-weight:700; }
+.am-article__content em,.am-article__content i { font-style:italic; }
+.am-article__content img { max-width:100%; height:auto; }
+.am-article__content--poetry p { line-height:2.35; }
+.am-article__content--poetry br { display:initial; }

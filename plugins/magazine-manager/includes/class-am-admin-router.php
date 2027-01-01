@@ -191,6 +191,19 @@ class AM_Admin_Router {
 
         $redirect_to = wp_get_referer() ?: home_url( '/magazine-admin/' );
 
+        // Public website articles: independent of the private manuscript inbox.
+        if ( $action === 'save_public_article' ) {
+            AM_Roles::check( 'am_manage_content' );
+            $result = AM_Public_Articles::save( wp_unslash( $_POST ), $_FILES );
+            if ( is_wp_error( $result ) ) {
+                $GLOBALS['am_public_article_error'] = $result->get_error_message();
+                self::render_view( 'content' );
+                exit;
+            }
+            wp_safe_redirect( add_query_arg( [ 'tab' => 'content', 'article' => $result, 'msg' => 'public_article_saved' ], home_url( '/magazine-admin/' ) ) );
+            exit;
+        }
+
         // ── Subscription actions ──
         if ( $action === 'create_subscriber' ) {
             AM_Roles::check( 'am_manage_subscriptions' );

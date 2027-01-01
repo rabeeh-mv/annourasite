@@ -64,3 +64,27 @@ remove the columns and record `am_issue_schema_version = 2`. The migration
 retries if the backup or database alteration fails; PDF files themselves are
 not deleted. Back up the database before updating. Separate subscription plan
 settings and allocation fields are unchanged.
+
+## Public Articles (1.2.0)
+
+Create and edit public articles in Magazine Manager → Public Articles. The form
+has a cover image, title, writer name, six literary content types, category
+(existing or new), formatted Arabic/RTL body and optional existing issue.
+Use Save draft or Publish article. The editor supports paragraphs, headings,
+bold/italic, lists, quotes, links and poetry line breaks (Shift+Enter).
+No standard WordPress post editor or author account is required for this workflow.
+
+Public articles use WordPress's existing content storage behind the custom
+interface: title and body in wp_posts, cover in Media Library, category in native
+category taxonomy, and metadata `_am_writer_name`, `_am_content_type` and
+`_am_magazine_issue_id`. The writer name is displayed independently of the logged
+in staff account. Existing website articles remain editable (with old author
+name as a fallback); old inbox-converted drafts are excluded from this publisher.
+The article list supports both category and literary type filtering.
+The private manuscript inbox and its data model are unchanged.
+
+Staging checks: create each content type, upload/replace/remove a cover, choose
+and clear an issue, create a category, save a draft and publish, verify correct
+writer/type/category/issue and image on the public card/single page, and check
+paragraphs, headings and poetry line breaks on desktop/mobile. Confirm a reviewer
+without public-content capability cannot save a public article.
