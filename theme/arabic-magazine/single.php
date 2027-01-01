@@ -11,9 +11,10 @@ while ( have_posts() ) :
     the_post();
 
     $author_id   = get_the_author_meta( 'ID' );
-    $author_name = get_the_author();
-    $author_bio  = get_the_author_meta( 'description' );
-    $author_url  = get_author_posts_url( $author_id );
+    $custom_writer = get_post_meta( get_the_ID(), '_am_writer_name', true );
+    $author_name = am_article_writer();
+    $author_bio  = $custom_writer ? '' : get_the_author_meta( 'description' );
+    $author_url  = $custom_writer ? '' : get_author_posts_url( $author_id );
     $categories  = get_the_category();
     $tags        = get_the_tags();
 ?>
@@ -40,6 +41,7 @@ while ( have_posts() ) :
         <!-- Meta -->
         <div class="am-single-hero__meta">
             <?php echo am_category_badge(); ?>
+            <?php echo am_article_type_badge(); ?>
 
             <?php
             // Connected Magazine Issue Badge
@@ -49,7 +51,7 @@ while ( have_posts() ) :
                 if ( $issue_obj && $issue_obj->status === 'published' ) {
                     $page_num = get_post_meta( get_the_ID(), '_am_article_issue_page', true );
                     ?>
-                    <a href="<?php echo esc_url( home_url( '/issues/?issue=' . $issue_obj->id ) ); ?>" class="am-badge" style="background:var(--clr-accent-lt);color:var(--clr-accent-dk);border:1px solid var(--clr-accent-border);text-decoration:none;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:4px;font-size:var(--fs-xs);font-weight:600;">
+                    <a href="<?php echo esc_url( add_query_arg( 'issue', $issue_obj->id, am_public_url( 'issues' ) ) ); ?>" class="am-badge" style="background:var(--clr-accent-lt);color:var(--clr-accent-dk);border:1px solid var(--clr-accent-border);text-decoration:none;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:4px;font-size:var(--fs-xs);font-weight:600;">
                         <?php echo am_icon( 'book' ); ?>
                         <span>العدد <?php echo esc_html( $issue_obj->issue_number ); ?><?php if ( $page_num ) echo ' (ص ' . esc_html( $page_num ) . ')'; ?></span>
                     </a>
@@ -79,7 +81,7 @@ while ( have_posts() ) :
         <div class="am-single-hero__author">
             <div class="am-single-hero__author-avatar" aria-hidden="true">
                 <?php
-                $avatar = get_avatar( $author_id, 96 );
+                $avatar = $custom_writer ? false : get_avatar( $author_id, 96 );
                 if ( $avatar ) {
                     echo $avatar;
                 } else {
@@ -88,9 +90,11 @@ while ( have_posts() ) :
                 ?>
             </div>
             <div>
-                <a href="<?php echo esc_url( $author_url ); ?>" class="am-single-hero__author-name">
-                    <?php echo esc_html( $author_name ); ?>
-                </a>
+                <?php if ( $author_url ) : ?>
+                <a href="<?php echo esc_url( $author_url ); ?>" class="am-single-hero__author-name"><?php echo esc_html( $author_name ); ?></a>
+                <?php else : ?>
+                <span class="am-single-hero__author-name"><?php echo esc_html( $author_name ); ?></span>
+                <?php endif; ?>
                 <div class="am-single-hero__author-date">
                     <?php
                     /* translators: %1$s: published date, %2$s: modified date */
@@ -131,7 +135,7 @@ while ( have_posts() ) :
         <div class="am-article__layout">
 
             <!-- Main content -->
-            <div class="am-article__content" id="article-body">
+            <div class="am-article__content<?php echo 'poetry' === get_post_meta( get_the_ID(), '_am_content_type', true ) ? ' am-article__content--poetry' : ''; ?>" id="article-body" dir="rtl" lang="ar">
                 <?php the_content(); ?>
 
                 <?php

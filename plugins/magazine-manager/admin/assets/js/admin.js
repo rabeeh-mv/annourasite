@@ -193,3 +193,70 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
 });
+
+/* Private admin interface for the independent public article publisher. */
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('am-public-article-form');
+    if (!form || typeof document.execCommand !== 'function') return;
+    const wrapper = document.getElementById('am-article-rich-editor');
+    const editor = document.getElementById('am-article-visual');
+    const source = document.getElementById('article-content');
+    const toolbar = wrapper.querySelector('.am-format-toolbar');
+    let dirty = false;
+    let selection = null;
+    wrapper.hidden = false;
+    source.hidden = true;
+
+    function remember() {
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount && editor.contains(sel.anchorNode) && editor.contains(sel.focusNode)) selection = sel.getRangeAt(0).cloneRange();
+    }
+    function sync() {
+        if (dirty) source.value = editor.innerHTML;
+    }
+    editor.addEventListener('focus', function () {
+        document.execCommand('defaultParagraphSeparator', false, 'p');
+    });
+    editor.addEventListener('input', function () { dirty = true; sync(); remember(); });
+    document.addEventListener('selectionchange', remember);
+    // Pasted text preserves line breaks; avoids copying unwanted third-party styles.
+    editor.addEventListener('paste', function (event) {
+        if (!event.clipboardData) return;
+        event.preventDefault();
+        document.execCommand('insertText', false, event.clipboardData.getData('text/plain'));
+        dirty = true; sync();
+    });
+    toolbar.querySelectorAll('[data-format]').forEach(function (button) {
+        button.addEventListener('mousedown', function (event) { event.preventDefault(); });
+        button.addEventListener('click', function () {
+            const command = button.dataset.format;
+            let value = button.dataset.value || null;
+            if (command === 'createLink') {
+                value = window.prompt('Enter an https:// or http:// link');
+                if (!value || !/^https?:\/\//i.test(value)) return;
+            }
+            editor.focus();
+            if (selection) {
+                const sel = window.getSelection();
+                sel.removeAllRanges(); sel.addRange(selection);
+            }
+            document.execCommand(command, false, value);
+            dirty = true; sync(); remember();
+        });
+    });
+    form.addEventListener('submit', function () { sync(); });
+
+    const input = document.getElementById('article-image');
+    const preview = document.getElementById('am-article-image-preview');
+    let objectUrl = null;
+    const initialPreview = Array.from(preview.childNodes).map(function (child) { return child.cloneNode(true); });
+    input.addEventListener('change', function () {
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        if (!input.files.length) { preview.replaceChildren(...initialPreview.map(function (child) { return child.cloneNode(true); })); return; }
+        objectUrl = URL.createObjectURL(input.files[0]);
+        const image = document.createElement('img');
+        image.src = objectUrl;
+        image.alt = 'Selected cover image';
+        preview.replaceChildren(image);
+    });
+});

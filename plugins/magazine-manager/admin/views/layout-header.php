@@ -25,7 +25,7 @@ $tabs = [
     'payments'       => [ 'label' => 'Payments',         'icon' => '💳', 'cap' => 'am_verify_payments',      'badge' => $pending_pay_count ],
     'issues'         => [ 'label' => 'Magazine Issues',  'icon' => '📦', 'cap' => 'am_manage_issues',        'badge' => 0 ],
     'events-updates' => [ 'label' => 'Events & Updates', 'icon' => '🗓️', 'cap' => 'am_manage_content',       'badge' => 0 ],
-    'content'        => [ 'label' => 'Articles Content', 'icon' => '📝', 'cap' => 'am_manage_content',       'badge' => 0 ],
+    'content'        => [ 'label' => 'Public Articles', 'icon' => '📝', 'cap' => 'am_manage_content',       'badge' => 0 ],
     'inbox'          => [ 'label' => 'Article Inbox',    'icon' => '📥', 'cap' => 'am_review_inbox',         'badge' => $received_inbox_count ],
     'settings'       => [ 'label' => 'Plan Settings',    'icon' => '⚙️', 'cap' => 'am_manage_subscriptions', 'badge' => 0 ],
 ];
@@ -38,6 +38,7 @@ $messages = [
     'payment_recorded'     => 'Payment record created successfully.',
     'payment_verified'     => 'Payment verified successfully and balance updated.',
     'payment_rejected'     => 'Payment marked as rejected with reason recorded.',
+    'public_article_saved' => 'Public article saved successfully.',
     'issue_saved'          => 'Magazine issue saved successfully.',
     'issue_allocated'      => sprintf( 'Issue allocated to %d eligible active subscriptions.', absint( $_GET['allocated'] ?? 0 ) ),
     'distribution_updated' => 'Distribution allocations and tracking references updated successfully.',
@@ -57,7 +58,7 @@ $page_titles = [
     'payments'       => 'Payment Verification',
     'issues'         => 'Magazine Issues',
     'events-updates' => 'Events & Updates',
-    'content'        => 'Articles Content',
+    'content'        => 'Public Articles',
     'inbox'          => 'Article Inbox',
     'settings'       => 'Plan Settings',
 ];
