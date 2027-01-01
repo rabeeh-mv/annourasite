@@ -252,213 +252,69 @@
         </a>
     </nav>
 
-    <!-- Content -->
     <main class="am-content-wrap">
-        
-        <div class="am-filter-panel">
-            <div style="display:flex; align-items:center; gap:8px;">
-                <button class="am-pill-btn is-active" onclick="filterInbox('all', this)">All Submissions (5)</button>
-                <button class="am-pill-btn" onclick="filterInbox('received', this)">Received (2)</button>
-                <button class="am-pill-btn" onclick="filterInbox('review', this)">Under Review (1)</button>
-                <button class="am-pill-btn" onclick="filterInbox('accepted', this)">Accepted (1)</button>
-                <button class="am-pill-btn" onclick="filterInbox('rejected', this)">Rejected (1)</button>
-            </div>
-            <a href="submit-article-preview.html" target="_blank" style="font-size:12px; color:#b5622e; font-weight:700; text-decoration:none;">
-                + Test Public Submission Form &rarr;
-            </a>
+      <h1 style="margin-bottom:16px">Article Inbox</h1>
+      <div class="am-panel" style="padding:16px;margin-bottom:16px">
+        <h2 style="font-size:16px;margin-bottom:12px">Groups</h2>
+        <form id="group-form" style="display:flex;gap:8px;flex-wrap:wrap"><input id="group-name" placeholder="New group name" required maxlength="150" style="padding:8px;border:1px solid #cbd5e1;border-radius:6px"><button class="am-btn-action" type="submit">Create group</button></form>
+        <details style="margin-top:12px"><summary>Manage groups</summary><div id="group-list"></div></details>
+      </div>
+      <div class="am-filter-panel" style="flex-wrap:wrap">
+        <input id="search" placeholder="Author, title or reference…" style="padding:8px;border:1px solid #cbd5e1;border-radius:6px">
+        <select id="status-filter" aria-label="Filter by status"><option value="">All statuses</option><option>Submitted</option><option>Read</option><option>Approved</option></select>
+        <select id="group-filter" aria-label="Filter by group"></select>
+        <button class="am-btn-action" id="clear">Clear</button>
+      </div>
+      <div class="am-panel" style="overflow:auto">
+        <div style="padding:12px;display:flex;gap:8px">
+          <select id="move-group" aria-label="Move selected to"></select><button class="am-btn-action" id="move">Move selected</button>
         </div>
-
-        <div class="am-panel">
-            <table class="am-table" id="inbox-table">
-                <thead>
-                    <tr>
-                        <th>Ref &amp; Date</th>
-                        <th>Article Arabic Title</th>
-                        <th>Author &amp; Affiliation</th>
-                        <th>Category</th>
-                        <th>File / Abstract</th>
-                        <th>Status</th>
-                        <th style="text-align:right;">Editorial Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr data-status="received">
-                        <td>
-                            <strong style="color:#b5622e;">ART-891420</strong>
-                            <span style="font-size:11px; color:#64748b; display:block;">Today, 10:30 AM</span>
-                        </td>
-                        <td>
-                            <strong style="font-family:'Amiri', serif; font-size:16px;">تجديد الخطاب الفلسفي وأسئلة المعرفة في الفكر المعاصر</strong>
-                        </td>
-                        <td>
-                            <strong>د. حامد البغدادي</strong>
-                            <span style="font-size:11px; color:#64748b; display:block;">جامعة بغداد • كلية الآداب</span>
-                        </td>
-                        <td>فكر وفلسفة</td>
-                        <td>
-                            <a href="javascript:void(0)" onclick="alert('Downloading manuscript file: Hamid_Philosophy_Paper.docx (3.8 MB)')" style="font-size:12px; color:#b5622e; font-weight:600;">📄 Paper.docx (3.8 MB)</a>
-                        </td>
-                        <td><span class="am-badge am-badge--received">Received</span></td>
-                        <td style="text-align:right;">
-                            <button class="am-btn-action" style="background:#0f172a; color:#fff;" onclick="openReviewModal('ART-891420', 'تجديد الخطاب الفلسفي وأسئلة المعرفة في الفكر المعاصر', 'د. حامد البغدادي', 'يتناول البحث إشكالية تجديد المفاهيم الإبستيمولوجية في الفكر العربي الحديث...')">Review &amp; Decide</button>
-                        </td>
-                    </tr>
-                    <tr data-status="received">
-                        <td>
-                            <strong style="color:#b5622e;">ART-749102</strong>
-                            <span style="font-size:11px; color:#64748b; display:block;">Yesterday, 04:12 PM</span>
-                        </td>
-                        <td>
-                            <strong style="font-family:'Amiri', serif; font-size:16px;">مقاربات سيميائية في شعر المعلقات الجاهلية</strong>
-                        </td>
-                        <td>
-                            <strong>أ. نورة الشامسي</strong>
-                            <span style="font-size:11px; color:#64748b; display:block;">جامعة الشارقة • قسم اللغة العربية</span>
-                        </td>
-                        <td>أدب ونقد</td>
-                        <td>
-                            <a href="javascript:void(0)" onclick="alert('Downloading: Shamsi_Muallaqat_Study.pdf (5.2 MB)')" style="font-size:12px; color:#b5622e; font-weight:600;">📄 Study.pdf (5.2 MB)</a>
-                        </td>
-                        <td><span class="am-badge am-badge--received">Received</span></td>
-                        <td style="text-align:right;">
-                            <button class="am-btn-action" style="background:#0f172a; color:#fff;" onclick="openReviewModal('ART-749102', 'مقاربات سيميائية في شعر المعلقات الجاهلية', 'أ. نورة الشامسي', 'دراسة تطبيقية للمدلولات والرموز في معلقة امرئ القيس وطرفة بن العبد...')">Review &amp; Decide</button>
-                        </td>
-                    </tr>
-                    <tr data-status="review">
-                        <td>
-                            <strong style="color:#b5622e;">ART-662910</strong>
-                            <span style="font-size:11px; color:#64748b; display:block;">15 Oct 2026</span>
-                        </td>
-                        <td>
-                            <strong style="font-family:'Amiri', serif; font-size:16px;">أثر الفقه المقارن في حل النزاعات المعاصرة</strong>
-                        </td>
-                        <td>
-                            <strong>د. عبد الله اليماني</strong>
-                            <span style="font-size:11px; color:#64748b; display:block;">جامعة صنعاء</span>
-                        </td>
-                        <td>دراسات إسلامية</td>
-                        <td>
-                            <a href="javascript:void(0)" onclick="alert('Downloading: Yamani_Fiqh_Article.docx')" style="font-size:12px; color:#b5622e; font-weight:600;">📄 Fiqh.docx</a>
-                        </td>
-                        <td><span class="am-badge am-badge--review">Under Peer Review</span></td>
-                        <td style="text-align:right;">
-                            <button class="am-btn-action" onclick="alert('Assigned Reviewers: Dr. Kawakibi & Prof. رضوان\nPending final review report.')">View Status</button>
-                        </td>
-                    </tr>
-                    <tr data-status="accepted">
-                        <td>
-                            <strong style="color:#b5622e;">ART-551028</strong>
-                            <span style="font-size:11px; color:#64748b; display:block;">08 Oct 2026</span>
-                        </td>
-                        <td>
-                            <strong style="font-family:'Amiri', serif; font-size:16px;">سؤال الهوية والنهضة في الفكر العربي</strong>
-                        </td>
-                        <td>
-                            <strong>د. رضوان الهاشمي</strong>
-                            <span style="font-size:11px; color:#64748b; display:block;">أكاديمي مستقل</span>
-                        </td>
-                        <td>فكر وفلسفة</td>
-                        <td>
-                            <span style="font-size:12px; color:#059669;">Converted to WP Article</span>
-                        </td>
-                        <td><span class="am-badge am-badge--accepted">Accepted &amp; Published</span></td>
-                        <td style="text-align:right;">
-                            <a href="articles-preview.html" class="am-btn-action" style="text-decoration:none;">View on Public Site</a>
-                        </td>
-                    </tr>
-                    <tr data-status="rejected">
-                        <td>
-                            <strong style="color:#b5622e;">ART-331092</strong>
-                            <span style="font-size:11px; color:#64748b; display:block;">02 Oct 2026</span>
-                        </td>
-                        <td>
-                            <strong style="font-family:'Amiri', serif; font-size:16px;">خاطرة حول زمن الذكاء الاصطناعي</strong>
-                        </td>
-                        <td>
-                            <strong>ماجد السالم</strong>
-                            <span style="font-size:11px; color:#64748b; display:block;">كاتب هاوٍ</span>
-                        </td>
-                        <td>مقالات عامة</td>
-                        <td>📄 Paper.doc</td>
-                        <td><span class="am-badge am-badge--rejected">Rejected</span></td>
-                        <td style="text-align:right;">
-                            <span style="font-size:12px; color:#64748b;">Out of editorial scope</span>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-
+        <table class="am-table"><thead><tr><th><input type="checkbox" id="all" aria-label="Select all"></th><th>Article / Contributor</th><th>Submitted</th><th>Status</th><th>Group</th><th>Action</th></tr></thead><tbody id="rows"></tbody></table>
+      </div>
+      <p style="font-size:12px;color:#64748b;margin-top:12px">Preview only — changes are local to this page.</p>
     </main>
-
-    <!-- Review & Decision Modal -->
-    <div class="am-modal" id="review-modal">
-        <div class="am-modal-box">
-            <div style="padding:18px 24px; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
-                <strong style="font-size:16px;" id="rev-modal-ref">ART-891420 — Review Submission</strong>
-                <button type="button" onclick="closeReviewModal()" style="background:none; border:none; font-size:18px; cursor:pointer;">&times;</button>
-            </div>
-            <div style="padding:24px;">
-                <h3 id="rev-modal-title" style="font-family:'Amiri', serif; font-size:20px; font-weight:700; color:#1a1917; margin-bottom:8px;">عنوان المقال</h3>
-                <p style="font-size:13px; color:#64748b; margin-bottom:16px;" id="rev-modal-author">بقلم د. حامد البغدادي</p>
-                
-                <div style="background:#fafaf8; border:1px solid #e2e8f0; border-radius:8px; padding:14px; margin-bottom:20px; font-size:13px; line-height:1.7;" id="rev-modal-abstract">
-                    الملخص...
-                </div>
-
-                <div style="margin-bottom:20px;">
-                    <label style="display:block; font-size:12px; font-weight:700; color:#475569; margin-bottom:4px;">Internal Editorial Notes</label>
-                    <textarea rows="3" style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; box-sizing:border-box;" placeholder="Add private reviewer feedback, citations check, or suggested revisions..."></textarea>
-                </div>
-
-                <div style="display:flex; gap:10px; flex-wrap:wrap; border-top:1px solid #f1f5f9; padding-top:16px;">
-                    <button type="button" class="am-btn-action" style="background:#059669; color:#fff; padding:8px 16px;" onclick="decideSubmission('Accepted')">
-                        ✓ Accept &amp; Convert to Article Draft
-                    </button>
-                    <button type="button" class="am-btn-action" style="background:#d97706; color:#fff; padding:8px 16px;" onclick="decideSubmission('Revision Requested')">
-                        ✏️ Request Revisions from Author
-                    </button>
-                    <button type="button" class="am-btn-action" style="background:#dc2626; color:#fff; padding:8px 16px;" onclick="decideSubmission('Rejected')">
-                        ✕ Reject Submission
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
+    <div class="am-modal" id="review-modal"><div class="am-modal-box" style="padding:24px">
+      <h2 id="detail-title"></h2><p id="detail-author" style="color:#64748b;margin-bottom:12px"></p>
+      <p id="detail-text" dir="auto" style="margin-bottom:24px"></p>
+      <label>Status <select id="detail-status"><option>Submitted</option><option>Read</option><option>Approved</option></select></label>
+      <label style="margin-left:12px">Group <select id="detail-group"></select></label>
+      <div style="margin-top:20px;display:flex;gap:8px"><button class="am-btn-action" id="save">Save</button><button class="am-btn-action" id="close">Close</button></div>
+    </div></div>
     <script>
-        function filterInbox(status, btn) {
-            document.querySelectorAll('.am-pill-btn').forEach(b => b.classList.remove('is-active'));
-            btn.classList.add('is-active');
-
-            const rows = document.querySelectorAll('#inbox-table tbody tr');
-            rows.forEach(r => {
-                if (status === 'all' || r.dataset.status === status) {
-                    r.style.display = '';
-                } else {
-                    r.style.display = 'none';
-                }
-            });
-        }
-
-        let activeRef = '';
-        function openReviewModal(ref, title, author, abstract) {
-            activeRef = ref;
-            document.getElementById('rev-modal-ref').textContent = `${ref} — Review Manuscript`;
-            document.getElementById('rev-modal-title').textContent = title;
-            document.getElementById('rev-modal-author').textContent = 'Author: ' + author;
-            document.getElementById('rev-modal-abstract').textContent = abstract;
-            document.getElementById('review-modal').classList.add('is-open');
-        }
-
-        function closeReviewModal() {
-            document.getElementById('review-modal').classList.remove('is-open');
-        }
-
-        function decideSubmission(decision) {
-            alert(`Decision recorded: [${decision}] for ${activeRef}.\nAuthor will be notified via email and decision timestamp logged.`);
-            closeReviewModal();
-        }
+      const $ = id => document.getElementById(id);
+      const rows = [
+        {id:1, title:'تجديد الخطاب الفلسفي',author:'حامد البغدادي',ref:'ART-891420',date:'Jan 1, 2027',status:'Submitted',group:0,text:'يتناول البحث تجديد المفاهيم في الفكر العربي.'},
+        {id:2, title:'مقاربات في شعر المعلقات',author:'نورة الشامسي',ref:'ART-749102',date:'Dec 31, 2026',status:'Submitted',group:0,text:'دراسة تطبيقية في الشعر العربي.'},
+        {id:3, title:'سؤال الهوية والنهضة',author:'رضوان الهاشمي',ref:'ART-551028',date:'Dec 29, 2026',status:'Read',group:1,text:'مقال حول الهوية والثقافة.'},
+        {id:4, title:'الثقافة واللغة العربية',author:'علي سالم',ref:'ART-331092',date:'Dec 28, 2026',status:'Approved',group:1,text:'بحث في الثقافة العربية.'}
+      ];
+      let groups = [{id:1,name:'January'}], nextGroup=2, active=null;
+      function el(tag, text){const n=document.createElement(tag); if(text!==undefined)n.textContent=text;return n;}
+      function button(text, fn){const n=el('button',text);n.className='am-btn-action';n.type='button';n.onclick=fn;return n;}
+      function setOptions(select, all=false){const old=select.value;select.replaceChildren();if(all){const o=el('option','All groups');o.value='';select.append(o);}const un=el('option','Ungrouped');un.value='0';select.append(un);groups.forEach(g=>{const o=el('option',g.name);o.value=g.id;select.append(o);});if(Array.from(select.options).some(o=>o.value===old))select.value=old;}
+      function renderGroups(){
+        ['group-filter','move-group','detail-group'].forEach(id=>setOptions($(id),id==='group-filter'));
+        $('group-list').replaceChildren();
+        groups.forEach(g=>{const div=el('div');div.style.cssText='display:flex;gap:8px;align-items:center;margin-top:10px';const input=el('input');input.value=g.name;input.maxLength=150;div.append(input,button('Rename',()=>{const name=input.value.trim();if(name&&!groups.some(x=>x.id!==g.id&&x.name===name)){g.name=name;renderGroups();render();}}),button('Delete',()=>{if(confirm('Delete group? Articles will stay in the inbox.')){rows.forEach(r=>{if(r.group===g.id)r.group=0;});groups=groups.filter(x=>x.id!==g.id);renderGroups();render();}}));$('group-list').append(div);});
+      }
+      function render(){
+        $('rows').replaceChildren();$('all').checked=false;
+        const q=$('search').value.toLowerCase(), status=$('status-filter').value, group=$('group-filter').value;
+        rows.filter(r=>(!q||[r.title,r.author,r.ref].some(v=>v.toLowerCase().includes(q)))&&(!status||r.status===status)&&(group===''||r.group===Number(group))).forEach(r=>{
+          const tr=el('tr');const select=el('td');const input=el('input');input.type='checkbox';input.value=r.id;select.append(input);tr.append(select);
+          const item=el('td');item.append(el('strong',r.title),el('p',r.author+' · '+r.ref));tr.append(item,el('td',r.date));
+          const statusCell=el('td');const badge=el('span',r.status);badge.className='am-badge am-badge--'+({Submitted:'received',Read:'review',Approved:'accepted'}[r.status]);statusCell.append(badge);tr.append(statusCell,el('td',groups.find(g=>g.id===r.group)?.name||'Ungrouped'));
+          const action=el('td');action.append(button('Open',()=>{active=r;$('detail-title').textContent=r.title;$('detail-author').textContent=r.author;$('detail-text').textContent=r.text;$('detail-status').value=r.status;$('detail-group').value=r.group;$('review-modal').classList.add('is-open');}));tr.append(action);$('rows').append(tr);
+        });
+      }
+      $('group-form').onsubmit=e=>{e.preventDefault();const name=$('group-name').value.trim();if(name&&!groups.some(g=>g.name===name)){groups.push({id:nextGroup++,name});$('group-name').value='';renderGroups();render();}};
+      ['search','status-filter','group-filter'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));
+      $('clear').onclick=()=>{$('search').value='';$('status-filter').value='';$('group-filter').value='';render();};
+      $('all').onchange=()=>document.querySelectorAll('#rows input[type=checkbox]').forEach(c=>c.checked=$('all').checked);
+      $('move').onclick=()=>{const ids=Array.from(document.querySelectorAll('#rows input:checked'),c=>Number(c.value));if(!ids.length){alert('Select submissions first.');return;}rows.forEach(r=>{if(ids.includes(r.id))r.group=Number($('move-group').value);});render();};
+      $('save').onclick=()=>{if(active){active.status=$('detail-status').value;active.group=Number($('detail-group').value);render();}$('review-modal').classList.remove('is-open');};
+      $('close').onclick=()=>$('review-modal').classList.remove('is-open');
+      renderGroups();render();
     </script>
 </body>
 </html>

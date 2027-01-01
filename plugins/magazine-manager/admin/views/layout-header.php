@@ -16,7 +16,7 @@ $base_url     = home_url( '/magazine-admin/' );
 global $wpdb;
 $pending_subs_count   = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}am_subscriptions WHERE status = 'Pending Review'" );
 $pending_pay_count    = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}am_payments WHERE status = 'pending'" );
-$received_inbox_count = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}am_article_submissions WHERE status = 'Received'" );
+$received_inbox_count = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}am_article_submissions WHERE status IN ('Submitted', 'Received')" );
 
 // Nav items with icons
 $tabs = [
@@ -42,8 +42,8 @@ $messages = [
     'issue_saved'          => 'Magazine issue saved successfully.',
     'issue_allocated'      => sprintf( 'Issue allocated to %d eligible active subscriptions.', absint( $_GET['allocated'] ?? 0 ) ),
     'distribution_updated' => 'Distribution allocations and tracking references updated successfully.',
-    'inbox_updated'        => 'Private manuscript saved successfully.',
-    'inbox_error'          => isset( $_GET['err'] ) ? sanitize_text_field( wp_unslash( $_GET['err'] ) ) : 'Unable to save the manuscript.',
+    'inbox_updated'        => 'Article inbox updated successfully.',
+    'inbox_error'          => isset( $_GET['err'] ) ? sanitize_text_field( wp_unslash( $_GET['err'] ) ) : 'Unable to update the article inbox.',
     'plan_saved'           => 'Subscription plan saved successfully.',
     'plan_error'           => isset( $_GET['err'] ) ? urldecode( sanitize_text_field( $_GET['err'] ) ) : 'Could not save plan. Please check fields.',
     'plan_deleted'         => 'Subscription plan deleted or deactivated successfully.',

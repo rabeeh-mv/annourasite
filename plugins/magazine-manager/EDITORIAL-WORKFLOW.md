@@ -1,31 +1,34 @@
-# Private editorial inbox
+# Private article inbox (1.2.1)
 
-Magazine Manager 1.1 separates production manuscripts from public WordPress
-articles. The public Submit Article form writes to `am_article_submissions`.
-Authorized inbox staff can open a submission, review the original and documents,
-edit a working title and text, assign an authorized reviewer, add private notes,
-select a magazine issue, and export the saved manuscript as UTF-8 plain text.
+The public submission form requires full name, phone/WhatsApp, Arabic article
+title and either pasted article content or a document attachment. Email,
+academic affiliation, disciplinary category and abstract are optional. Documents
+are limited to PDF/DOC/DOCX, 10 MB. Submissions remain entirely private.
 
-The statuses are Received, Under Review, Revision Requested, Accepted, Editing,
-Ready for Magazine, Included in Magazine, and Rejected. Inclusion requires an
-existing magazine issue. Assignment does not expose the manuscript on the issue's
-public page. The Articles Content section remains independent.
+The inbox has only three statuses: **Submitted**, **Read**, **Approved**.
+Staff change the status from the submission detail view. Groups are simple
+named folders within the inbox, with one folder per submission. Select rows
+and move them into a folder or Ungrouped. Staff can create, rename or delete
+folders; deleting a folder clears the assignments without deleting submissions.
+There is no magazine-issue assignment or public article conversion.
 
 ## Database upgrade
 
-Back up the database and uploads before updating the plugin and theme.
-The plugin automatically adds these columns on the first initialization of an
-existing installation, then records `am_inbox_schema_version = 2`:
+Back up the database and uploads before updating the theme and plugin.
+The plugin automatically creates the minimal `am_inbox_groups` (id, name)
+table and adds `inbox_group_id` to existing submissions before recording
+`am_inbox_schema_version = 3`. Existing submissions, files, working copies,
+notes and old magazine links remain untouched. Historical status values are
+shown using these three labels without rewriting existing records:
 
-- `magazine_issue_id` (optional internal link to `am_magazine_issues.id`)
-- `edited_article_title` and `edited_article_text`
-- `editor_user_id`, `edited_at`, `included_at`
+- Received → Submitted
+- Under Review, Revision Requested, Rejected → Read
+- Accepted, Editing, Ready for Magazine, Included in Magazine → Approved
 
-New installs do not create the old `converted_post_id` column. Upgrades leave it
-and any already-created WordPress posts untouched to avoid discarding prior
-editorial work. The new workflow neither reads that link nor creates posts.
-Review existing legacy drafts/posts manually before public release; previously
-published content is not automatically withdrawn.
+Changing status explicitly writes the new value; moving a folder alone does
+not overwrite a historical status. Older working copies can still be downloaded
+via the existing authorized export endpoint, though the new inbox displays
+the original submissions.
 
 ## Private attachments
 
@@ -45,15 +48,14 @@ returns 403/404, while the authenticated download still succeeds.
 ## Verification
 
 - Run `php tests/inbox-smoke.php` from the repo root.
-- On a staging WordPress installation, update the active plugin (without
-  reactivation), verify schema version 2, then submit a fresh text-only and
-  a document-only article from the public form.
-- Open each in Article Inbox, accept, edit and save. Verify the original
-  content/attachments remain visible. Assign an edition and mark included.
-- Verify no row is created in `wp_posts` through this workflow and no
-  manuscript appears on public issue pages.
-- Verify filtering by edition, text export, and unauthorized access denial.
-- Verify mobile layout and the independent public Articles Content workflow.
+- Update the active plugin and theme on staging and check schema version 3.
+- Submit text-only and attachment-only articles with optional fields blank.
+  Confirm missing name/phone/title or both content sources are rejected.
+- Review the submissions; set Read or Approved and check status filtering.
+- Create, rename and delete folders. Move several selected submissions and
+  verify deleting a group leaves all articles and files intact.
+- Confirm public articles remain independent, and attachment authorization
+  continues to work. Check desktop and mobile layouts.
 
 ## Issue schema cleanup (1.1.1)
 
@@ -81,7 +83,7 @@ category taxonomy, and metadata `_am_writer_name`, `_am_content_type` and
 in staff account. Existing website articles remain editable (with old author
 name as a fallback); old inbox-converted drafts are excluded from this publisher.
 The article list supports both category and literary type filtering.
-The private manuscript inbox and its data model are unchanged.
+The public article system remains independent of the private article inbox.
 
 Staging checks: create each content type, upload/replace/remove a cover, choose
 and clear an issue, create a category, save a draft and publish, verify correct

@@ -353,14 +353,18 @@ function am_handle_article_submit() {
     $article_cat       = isset( $_POST['article_category'] )  ? absint( $_POST['article_category'] )                            : 0;
     $article_summary   = isset( $_POST['article_summary'] )   ? sanitize_textarea_field( wp_unslash( $_POST['article_summary'] ) ) : '';
     $article_text      = isset( $_POST['article_text'] )      ? wp_kses_post( wp_unslash( $_POST['article_text'] ) )            : '';
-    $consent_contact   = ! empty( $_POST['consent_contact'] );
-    $consent_publish   = ! empty( $_POST['consent_publish'] );
-
-    // 4. Server-side validation
-    if ( empty( $author_name ) || empty( $author_email ) || empty( $author_phone ) ||
-         empty( $article_title ) || empty( $article_summary ) || ! $consent_contact || ! $consent_publish ) {
-        $error_url = add_query_arg( 'am_error', urlencode( 'Please fill in all required fields and accept the editorial terms.' ), $redirect_base );
-        wp_safe_redirect( $error_url );
+    // 4. Only name, phone, title and one content source are required.
+    $raw_email = trim( (string) wp_unslash( $_POST['author_email'] ?? '' ) );
+    if ( '' === $author_name || '' === $author_phone || '' === $article_title ) {
+        wp_safe_redirect( add_query_arg( 'am_error', 'Please enter your name, phone number and article title.', $redirect_base ) );
+        exit;
+    }
+    if ( '' !== $raw_email && ! is_email( $raw_email ) ) {
+        wp_safe_redirect( add_query_arg( 'am_error', 'Please enter a valid email address or leave it blank.', $redirect_base ) );
+        exit;
+    }
+    if ( $article_cat && ! term_exists( $article_cat, 'category' ) ) {
+        wp_safe_redirect( add_query_arg( 'am_error', 'Please select an existing category or leave it blank.', $redirect_base ) );
         exit;
     }
 
@@ -465,7 +469,7 @@ function am_handle_article_submit() {
             'original_file_name'    => $file_1['original_name'] ?? '',
             'protected_file_path_2' => $file_2['file_path'] ?? '',
             'original_file_name_2'  => $file_2['original_name'] ?? '',
-            'status'                => 'Received',
+            'status'                => 'Submitted',
             'submitted_at'          => current_time( 'mysql' ),
         ] );
         if ( false === $saved ) {
@@ -489,7 +493,7 @@ function am_handle_article_submit() {
             'article_text'     => $article_text,
             'file'             => $file_1,
             'file_2'           => $file_2,
-            'status'           => 'Received',
+            'status'           => 'Submitted',
             'created_at'       => current_time( 'mysql' ),
         ];
         $all_submissions = get_option( 'am_submitted_articles', [] );
@@ -512,7 +516,7 @@ function am_handle_article_submit() {
                  . "Documents: {$files_info}\n"
                  . ( $article_text ? "[Article text included in submission]\n" : '' ) . "\n"
                  . "Abstract:\n{$article_summary}\n\n"
-                 . "Status: Received\n"
+                 . "Status: Submitted\n"
                  . "Review this in the Magazine Manager Inbox.";
         wp_mail( $admin_email, $subject, $body );
     }
@@ -622,4 +626,5 @@ function am_smart_template_router( $template ) {
     return $template;
 }
 add_filter( 'template_include', 'am_smart_template_router', 99 );
+
 
