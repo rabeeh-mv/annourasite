@@ -49,22 +49,28 @@ $filter_url = static function ( $category, $type ) use ( $articles_url ) {
     <div class="container">
 
         <div class="am-article-filters">
+            <div class="am-filter-group">
+            <span class="am-filter-group__label"><?php esc_html_e( 'التصنيف', 'arabic-magazine' ); ?></span>
             <nav class="am-category-nav" aria-label="تصنيف المقالات">
-                <a class="<?php echo ! $current_category ? 'is-active' : ''; ?>" href="<?php echo esc_url( $filter_url( 0, $current_type ) ); ?>">جميع التصنيفات</a>
+                <a class="<?php echo ! $current_category ? 'is-active' : ''; ?>" <?php if ( ! $current_category ) : ?>aria-current="true"<?php endif; ?> href="<?php echo esc_url( $filter_url( 0, $current_type ) ); ?>">جميع التصنيفات</a>
                 <?php foreach ( $categories as $cat ) : ?>
-                    <a class="<?php echo $current_category === (int) $cat->term_id ? 'is-active' : ''; ?>" href="<?php echo esc_url( $filter_url( $cat->term_id, $current_type ) ); ?>"><?php echo esc_html( $cat->name ); ?></a>
+                    <a class="<?php echo $current_category === (int) $cat->term_id ? 'is-active' : ''; ?>" <?php if ( $current_category === (int) $cat->term_id ) : ?>aria-current="true"<?php endif; ?> href="<?php echo esc_url( $filter_url( $cat->term_id, $current_type ) ); ?>"><?php echo esc_html( $cat->name ); ?></a>
                 <?php endforeach; ?>
             </nav>
+            </div>
+            <div class="am-filter-group">
+            <span class="am-filter-group__label"><?php esc_html_e( 'نوع المحتوى', 'arabic-magazine' ); ?></span>
             <nav class="am-category-nav am-content-type-nav" aria-label="نوع المحتوى">
-                <a class="<?php echo ! $current_type ? 'is-active' : ''; ?>" href="<?php echo esc_url( $filter_url( $current_category, '' ) ); ?>">جميع الأنواع</a>
+                <a class="<?php echo ! $current_type ? 'is-active' : ''; ?>" <?php if ( ! $current_type ) : ?>aria-current="true"<?php endif; ?> href="<?php echo esc_url( $filter_url( $current_category, '' ) ); ?>">جميع الأنواع</a>
                 <?php foreach ( $types as $key => $label ) : ?>
-                    <a class="<?php echo $current_type === $key ? 'is-active' : ''; ?>" href="<?php echo esc_url( $filter_url( $current_category, $key ) ); ?>"><?php echo esc_html( $label ); ?></a>
+                    <a class="<?php echo $current_type === $key ? 'is-active' : ''; ?>" <?php if ( $current_type === $key ) : ?>aria-current="true"<?php endif; ?> href="<?php echo esc_url( $filter_url( $current_category, $key ) ); ?>"><?php echo esc_html( $label ); ?></a>
                 <?php endforeach; ?>
             </nav>
+            </div>
         </div>
 
         <?php if ( $article_query->have_posts() ) : ?>
-            <div class="grid grid--3">
+            <div class="grid grid--3 am-article-archive-grid">
                 <?php
                 while ( $article_query->have_posts() ) :
                     $article_query->the_post();

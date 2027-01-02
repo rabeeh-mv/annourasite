@@ -1,4 +1,4 @@
-# Annoura Arabic Magazine — v1.1.0
+# Annoura Arabic Magazine — v1.3.0
 
 A classic WordPress 6+ / PHP 8+ theme for the Annoura magazine, with Arabic RTL editorial pages and an English LTR subscription wizard. The existing Magazine Manager companion plugin remains the content and subscription backend.
 
@@ -28,4 +28,4 @@ Verify the recipient account independently before enabling. The old sample QR an
 
 ## Design
 
-Warm neutral paper, restrained terracotta accent, Arabic-first typography, a compact masthead, lead issue cover, editorial article hierarchy, archive/issue detail pages, reading-friendly articles, responsive content grids and a consistent LTR form treatment. The custom admin plugin's UI and database schema are unchanged.
+The 1.3 editorial refresh uses warm paper, deep green ink and the configured brand accent. A centered Arabic masthead, two-panel featured issue with uncropped cover art, category navigation and a lead-story editorial shelf give the homepage a print-magazine feel. The same visual system extends to articles, issue details, events, updates, search, subscription and private submission forms. Existing menus, custom logo, content data, plans, subscriber and manuscript workflows remain unchanged. No custom admin plugin or database changes. Design-specific styles live in assets/css/editorial.css.

@@ -19,17 +19,16 @@ $card_class = 'am-card' . ( $featured ? ' am-card--featured' : '' );
                 'loading' => 'lazy',
             ] ); ?>
         </a>
-        <?php echo am_category_badge(); ?>
     </div>
     <?php else : ?>
     <div class="am-card__thumb am-card__thumb--empty">
-        <?php echo am_category_badge(); ?>
         <span aria-hidden="true" class="am-card__monogram">ن</span>
     </div>
     <?php endif; ?>
 
     <div class="am-card__body">
         <div class="am-card__meta">
+            <?php echo am_category_badge(); ?>
             <?php echo am_article_type_badge(); ?>
             <?php if ( ! empty( $args['issue_page'] ) ) : ?><span class="am-card__date"><?php echo esc_html( sprintf( __( 'ص %s', 'arabic-magazine' ), $args['issue_page'] ) ); ?></span><?php endif; ?>
             <span class="am-card__date">
@@ -44,7 +43,7 @@ $card_class = 'am-card' . ( $featured ? ' am-card--featured' : '' );
             <a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
         </h3>
 
-        <p class="am-card__excerpt"><?php echo esc_html( get_the_excerpt() ); ?></p>
+        <p class="am-card__excerpt"><?php echo esc_html( wp_trim_words( get_the_excerpt(), $featured ? 36 : 22 ) ); ?></p>
 
         <div class="am-card__footer">
             <span class="am-card__author">
