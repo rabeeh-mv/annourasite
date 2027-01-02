@@ -15,19 +15,19 @@ $submission_ref = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( $_GET
 $categories     = get_categories( [ 'hide_empty' => false ] );
 ?>
 
-<div class="am-archive-hero">
+<div class="am-archive-hero am-form-hero" dir="ltr" lang="en">
     <div class="container">
-        <nav class="am-breadcrumbs" aria-label="<?php esc_attr_e( 'مسار التنقل', 'arabic-magazine' ); ?>">
-            <a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'الرئيسية', 'arabic-magazine' ); ?></a>
+        <nav class="am-breadcrumbs" aria-label="Breadcrumb">
+            <a href="<?php echo esc_url( home_url( '/' ) ); ?>">Home</a>
             <span class="am-breadcrumbs__sep" aria-hidden="true">/</span>
             <span class="current">Submit Article</span>
         </nav>
         <h1>Submit an Article</h1>
-        <p>We welcome contributions from writers and researchers. Submit your work for consideration in a magazine edition. The editorial team reviews submissions privately; they do not become website articles.</p>
+        <p>Submit your writing for consideration in a magazine edition. Your submission is reviewed privately by the editorial team.</p>
     </div>
 </div>
 
-<div class="section" dir="ltr" lang="en">
+<div class="section am-submit-section" dir="ltr" lang="en">
     <div class="container">
 
         <?php if ( $submission_ref ) : ?>
@@ -139,6 +139,7 @@ $categories     = get_categories( [ 'hide_empty' => false ] );
                         </label>
                         <textarea
                             id="article-text"
+                            dir="auto"
                             name="article_text"
                             rows="10"
                             placeholder="Paste your full article text here…"
@@ -219,32 +220,15 @@ $categories     = get_categories( [ 'hide_empty' => false ] );
                 </button>
             </form>
 
-            <!-- Info sidebar -->
-            <aside aria-label="Submission guidelines">
-                <div class="am-sidebar-widget" style="position:sticky;top:calc(72px + var(--sp-6));">
-                    <h3 class="widget-title">Submission Guidelines</h3>
-                    <ul style="display:flex;flex-direction:column;gap:var(--sp-3);font-size:var(--fs-sm);color:var(--clr-text-2);">
-                        <li style="display:flex;align-items:flex-start;gap:8px;"><span style="color:var(--clr-accent);margin-top:2px;"><?php echo am_icon( 'edit' ); ?></span><span>Submit your article as pasted text, a Word document (DOC/DOCX), or PDF. Both are accepted.</span></li>
-                        <li style="display:flex;align-items:flex-start;gap:8px;"><span style="color:var(--clr-accent);margin-top:2px;"><?php echo am_icon( 'paperclip' ); ?></span><span>You can upload up to 2 document files alongside or instead of pasted text.</span></li>
-                        <li style="display:flex;align-items:flex-start;gap:8px;"><span style="color:var(--clr-accent);margin-top:2px;"><?php echo am_icon( 'search' ); ?></span><span>All submissions remain in the private editorial inbox for magazine production.</span></li>
-                        <li style="display:flex;align-items:flex-start;gap:8px;"><span style="color:var(--clr-accent);margin-top:2px;"><?php echo am_icon( 'clock' ); ?></span><span>Review typically takes 2–4 weeks.</span></li>
-                        <li style="display:flex;align-items:flex-start;gap:8px;"><span style="color:var(--clr-accent);margin-top:2px;"><?php echo am_icon( 'mail' ); ?></span><span>You will be notified by email of the outcome.</span></li>
-                        <li style="display:flex;align-items:flex-start;gap:8px;"><span style="color:var(--clr-accent);margin-top:2px;"><?php echo am_icon( 'alert-circle' ); ?></span><span>Do not submit articles already published elsewhere.</span></li>
-                        <li style="display:flex;align-items:flex-start;gap:8px;"><span style="color:var(--clr-accent);margin-top:2px;"><?php echo am_icon( 'paperclip' ); ?></span><span>Maximum file size: 10 MB per file.</span></li>
+            <!-- Concise, practical guidance; the private review workflow is unchanged. -->
+            <aside class="am-submit-guidance" aria-label="Submission guidelines">
+                <div class="am-sidebar-widget">
+                    <h3 class="widget-title">Before you submit</h3>
+                    <ul class="am-submit-guidance__list">
+                        <li><?php echo am_icon( 'edit' ); ?><span>Send your original, unpublished writing.</span></li>
+                        <li><?php echo am_icon( 'paperclip' ); ?><span>Paste your article or attach up to two PDF, DOC or DOCX files (10 MB each).</span></li>
+                        <li><?php echo am_icon( 'inbox' ); ?><span>Submissions remain private until the editorial team makes a decision.</span></li>
                     </ul>
-
-                    <hr class="am-divider">
-
-                    <div style="font-size:var(--fs-sm);color:var(--clr-text-3);">
-                        <strong style="color:var(--clr-text-2);">Submission statuses:</strong>
-                        <ul style="margin-top:var(--sp-3);display:flex;flex-direction:column;gap:var(--sp-2);">
-                            <li style="display:flex;align-items:center;gap:8px;"><?php echo am_icon( 'inbox' ); ?> <span>Received — awaiting review</span></li>
-                            <li style="display:flex;align-items:center;gap:8px;"><?php echo am_icon( 'search' ); ?> <span>Under Review</span></li>
-                            <li style="display:flex;align-items:center;gap:8px;"><?php echo am_icon( 'edit' ); ?> <span>Revision Requested</span></li>
-                            <li style="display:flex;align-items:center;gap:8px;color:#15803d;"><?php echo am_icon( 'check-circle' ); ?> <span>Accepted</span></li>
-                            <li style="display:flex;align-items:center;gap:8px;color:#dc2626;"><?php echo am_icon( 'x-circle' ); ?> <span>Rejected</span></li>
-                        </ul>
-                    </div>
                 </div>
             </aside>
 
