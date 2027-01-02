@@ -181,7 +181,7 @@ $past_query = new WP_Query( $past_args );
                     $month = $event_date ? date_i18n( 'M', strtotime( $event_date ) ) : '';
                 ?>
                 <article class="am-event-card" id="post-<?php the_ID(); ?>">
-                    <div class="am-event-card__date-block" style="background:var(--clr-text-3);">
+                    <div class="am-event-card__date-block am-event-card__date-block--completed">
                         <div class="am-event-card__day"><?php echo esc_html( $day ); ?></div>
                         <div class="am-event-card__month"><?php echo esc_html( $month ); ?></div>
                     </div>
