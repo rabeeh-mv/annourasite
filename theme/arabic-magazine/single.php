@@ -114,7 +114,7 @@ while ( have_posts() ) :
     <?php if ( has_post_thumbnail() ) : ?>
     <div class="container" style="margin-top:var(--sp-8);">
         <figure class="am-single-hero__cover">
-            <?php the_post_thumbnail( 'am-hero', [
+            <?php the_post_thumbnail( 'large', [
                 'alt'     => get_the_title(),
                 'loading' => 'eager',
             ] ); ?>
