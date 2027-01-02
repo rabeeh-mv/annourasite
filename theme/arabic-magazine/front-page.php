@@ -68,7 +68,10 @@ foreach ( $issues as $issue ) {
 }
 $hero_issue_url = $hero_issue ? add_query_arg( 'issue', $hero_issue->id, am_public_url( 'issues' ) ) : am_public_url( 'issues' );
 $hero_cover = $hero_issue ? am_issue_cover( $hero_issue ) : '';
-$hero_topics = $hero_issue ? array_slice( AM_Issues::get_connected_articles( $hero_issue->id ), 0, 3 ) : [];
+$hero_topics = $hero_issue ? array_slice( AM_Issues::get_connected_articles( $hero_issue->id ), 0, 2 ) : [];
+$recent_issues = array_slice( array_values( array_filter( $issues, static function ( $item ) use ( $hero_issue ) {
+    return ! $hero_issue || (int) $item->id !== (int) $hero_issue->id;
+} ) ), 0, 4 );
 ?>
 <section class="an-hero<?php echo $hero_issue ? '' : ' an-hero--intro'; ?>" lang="ar" dir="rtl" aria-labelledby="an-hero-title">
     <div class="an-hero__inner">
@@ -80,7 +83,7 @@ $hero_topics = $hero_issue ? array_slice( AM_Issues::get_connected_articles( $he
                     <p class="an-hero__issue"><?php echo esc_html( date_i18n( 'F Y', strtotime( $hero_issue->publication_date ) ) ); ?></p>
                 <?php endif; ?>
                 <?php if ( ! empty( $hero_issue->summary ) ) : ?>
-                    <p class="an-hero__desc"><?php echo esc_html( wp_trim_words( $hero_issue->summary, 55 ) ); ?></p>
+                    <p class="an-hero__desc"><?php echo esc_html( wp_trim_words( $hero_issue->summary, 34 ) ); ?></p>
                 <?php endif; ?>
                 <?php if ( $hero_topics ) : ?>
                     <ul class="an-hero__topics" aria-label="<?php esc_attr_e( 'في هذا العدد', 'arabic-magazine' ); ?>">
@@ -104,7 +107,8 @@ $hero_topics = $hero_issue ? array_slice( AM_Issues::get_connected_articles( $he
             </div>
         </div>
         <?php if ( $hero_issue ) : ?>
-            <a class="an-hero__cover" href="<?php echo esc_url( $hero_issue_url ); ?>" aria-label="<?php esc_attr_e( 'تصفّح هذا العدد', 'arabic-magazine' ); ?>">
+            <div class="an-hero__visual">
+                <a class="an-hero__cover" href="<?php echo esc_url( $hero_issue_url ); ?>" aria-label="<?php esc_attr_e( 'تصفّح هذا العدد', 'arabic-magazine' ); ?>">
                 <span class="an-hero__cover-frame">
                     <?php if ( $hero_cover ) : ?>
                         <img src="<?php echo esc_url( $hero_cover ); ?>" alt="<?php echo esc_attr( sprintf( __( 'غلاف العدد %s', 'arabic-magazine' ), $hero_issue->issue_number ) ); ?>" width="480" height="640" fetchpriority="high">
@@ -112,10 +116,31 @@ $hero_topics = $hero_issue ? array_slice( AM_Issues::get_connected_articles( $he
                         <span class="am-cover-placeholder"><strong><?php bloginfo( 'name' ); ?></strong><span><?php echo esc_html( $hero_issue->issue_number ); ?></span><span><?php echo esc_html( $hero_issue->title ); ?></span></span>
                     <?php endif; ?>
                 </span>
-            </a>
+                </a>
+            </div>
         <?php endif; ?>
     </div>
 </section>
+
+<?php
+// Browse published article categories without leaving the article filters.
+$categories = get_categories( [
+    'orderby' => 'count',
+    'order' => 'DESC',
+    'number' => 8,
+    'hide_empty' => true,
+] );
+if ( $categories ) :
+?>
+<nav class="am-home-topics container" aria-label="<?php esc_attr_e( 'تصفح حسب التصنيف', 'arabic-magazine' ); ?>">
+    <span class="am-home-topics__label"><?php esc_html_e( 'التصنيفات', 'arabic-magazine' ); ?></span>
+    <ul class="am-home-topics__list">
+        <?php foreach ( $categories as $cat ) : ?>
+            <li><a href="<?php echo esc_url( add_query_arg( 'article_category', (int) $cat->term_id, am_public_url( 'articles' ) ) ); ?>"><?php echo esc_html( $cat->name ); ?></a></li>
+        <?php endforeach; ?>
+    </ul>
+</nav>
+<?php endif; ?>
 
 <!-- ═══════ LATEST ARTICLES ═══════ -->
 <?php if ( $latest_query->have_posts() ) : ?>
@@ -123,7 +148,6 @@ $hero_topics = $hero_issue ? array_slice( AM_Issues::get_connected_articles( $he
     <div class="container">
         <div class="am-section-head">
             <div>
-                
                 <h2 class="am-section-head__title"><?php esc_html_e( 'أحدث المقالات', 'arabic-magazine' ); ?></h2>
             </div>
             <a href="<?php echo esc_url( am_public_url( 'articles' ) ); ?>" class="am-section-head__link">
@@ -151,7 +175,7 @@ $hero_topics = $hero_issue ? array_slice( AM_Issues::get_connected_articles( $he
 <section class="section am-latest"><div class="container"><h2 class="section-title"><?php esc_html_e( 'أحدث المقالات', 'arabic-magazine' ); ?></h2><p class="am-empty-inline"><?php esc_html_e( 'ستظهر المقالات هنا بعد نشرها.', 'arabic-magazine' ); ?></p></div></section>
 <?php endif; ?>
 
-<?php if ( count( $issues ) > 1 ) : ?>
+<?php if ( $recent_issues ) : ?>
 <section class="section am-home-issues" aria-labelledby="am-home-issues-title">
     <div class="container">
         <div class="am-section-head">
@@ -159,7 +183,7 @@ $hero_topics = $hero_issue ? array_slice( AM_Issues::get_connected_articles( $he
             <a class="am-section-head__link" href="<?php echo esc_url( am_public_url( 'issues' ) ); ?>"><?php esc_html_e( 'جميع الأعداد', 'arabic-magazine' ); ?> <?php echo am_icon( 'arrow', 'icon-flip' ); ?></a>
         </div>
         <div class="am-home-issues__grid">
-            <?php foreach ( array_slice( $issues, 0, 4 ) as $issue ) : ?>
+            <?php foreach ( $recent_issues as $issue ) : ?>
                 <a class="am-home-issue" href="<?php echo esc_url( add_query_arg( 'issue', $issue->id, am_public_url( 'issues' ) ) ); ?>">
                     <span class="am-home-issue__cover">
                     <?php if ( $cover = am_issue_cover( $issue ) ) : ?>
@@ -176,6 +200,7 @@ $hero_topics = $hero_issue ? array_slice( AM_Issues::get_connected_articles( $he
 <?php endif; ?>
 
 <!-- ═══════ UPDATES & EVENTS (two columns) ═══════ -->
+<?php if ( $updates_query->have_posts() || $events_query->have_posts() ) : ?>
 <section class="section am-home-desk">
     <div class="container">
         <div class="grid grid--2">
@@ -262,45 +287,15 @@ $hero_topics = $hero_issue ? array_slice( AM_Issues::get_connected_articles( $he
         </div><!-- /.grid -->
     </div><!-- /.container -->
 </section>
-
-<!-- ═══════ CATEGORIES BROWSE ═══════ -->
-<?php
-$categories = get_categories( [
-    'orderby'    => 'count',
-    'order'      => 'DESC',
-    'number'     => 8,
-    'hide_empty' => true,
-] );
-
-if ( $categories ) :
-?>
-<section class="section section--sm" aria-label="<?php esc_attr_e( 'تصفح حسب التصنيف', 'arabic-magazine' ); ?>">
-    <div class="container">
-        
-        <h2 class="section-title"><?php esc_html_e( 'تصفح حسب التصنيف', 'arabic-magazine' ); ?></h2>
-
-        <div style="display:flex;flex-wrap:wrap;gap:var(--sp-3);">
-            <?php foreach ( $categories as $cat ) : ?>
-            <a
-                href="<?php echo esc_url( get_category_link( $cat->term_id ) ); ?>"
-                class="am-badge am-badge--category"
-                style="font-size:var(--fs-sm);padding:var(--sp-2) var(--sp-5);"
-            >
-                <?php echo esc_html( $cat->name ); ?>
-                <span style="opacity:.6;margin-inline-start:4px;">(<?php echo absint( $cat->count ); ?>)</span>
-            </a>
-            <?php endforeach; ?>
-        </div>
-    </div>
-</section>
 <?php endif; ?>
 
 <!-- ═══════ SUBSCRIPTION CTA ═══════ -->
 <section class="am-cta" id="home-cta" aria-label="<?php esc_attr_e( 'دعوة للاشتراك', 'arabic-magazine' ); ?>">
-    <div class="container">
-        
+    <div class="container am-cta__inner">
+        <div class="am-cta__copy">
         <h2><?php echo esc_html( get_theme_mod( 'am_cta_heading', __( 'اشترك في المجلة', 'arabic-magazine' ) ) ); ?></h2>
         <p><?php echo esc_html( get_theme_mod( 'am_cta_text', __( 'احصل على نسختك من كل عدد. تصفح خطط الاشتراك واختر ما يناسبك.', 'arabic-magazine' ) ) ); ?></p>
+        </div>
         <a href="<?php echo esc_url( am_public_url( 'subscriptions' ) ); ?>" class="btn btn--primary" id="cta-subscribe-btn">
             <?php echo esc_html( get_theme_mod( 'am_cta_button_label', __( 'تعرف على خطط الاشتراك', 'arabic-magazine' ) ) ); ?>
         </a>
