@@ -127,8 +127,7 @@ class AM_Issues {
 
     /**
      * Allocate issue to all active eligible subscriptions.
-     * Prevents subscribers whose plan has completed (e.g. 1-month subscriber who already received their edition)
-     * from being allocated again in subsequent issues, and prunes any spurious un-dispatched allocations on re-sync.
+     * Adds missing eligible recipients without removing already allocated copies.
      */
     public static function allocate( $issue_id ) {
         global $wpdb;
@@ -138,41 +137,23 @@ class AM_Issues {
 
         $issue = self::get( $issue_id );
         if ( ! $issue ) {
-            return 0;
+            return new WP_Error( 'invalid_issue', 'Choose a valid magazine edition.' );
         }
 
-        // 1. RE-SYNC CLEANUP:
-        // Find existing allocations on this issue that are still in 'allocated' status (pending dispatch).
-        // If the subscriber has already completed their plan quota prior to this issue,
-        // or their subscription is inactive/expired/cancelled, prune the allocation so re-syncing
-        // immediately removes any previously mistakenly allocated rows.
-        $pending_allocs = $wpdb->get_results( $wpdb->prepare(
-            "SELECT a.id, a.subscription_id, a.status 
-             FROM $table_alloc a 
-             WHERE a.magazine_issue_id = %d AND a.status = 'allocated'",
-            $issue_id
-        ) );
-
-        if ( ! empty( $pending_allocs ) ) {
-            foreach ( $pending_allocs as $pa ) {
-                $sub = AM_Subscriptions::get( $pa->subscription_id );
-                if ( ! $sub || in_array( $sub->status, [ 'Cancelled', 'Rejected', 'Expired' ], true ) || AM_Subscriptions::is_plan_completed( $sub, $issue_id ) ) {
-                    $wpdb->delete( $table_alloc, [ 'id' => $pa->id ] );
-                    if ( $sub && $sub->status === 'Active' && AM_Subscriptions::is_plan_completed( $sub, $issue_id ) ) {
-                        $wpdb->update( $table_subs, [ 'status' => 'Expired' ], [ 'id' => $sub->id ] );
-                    }
-                }
-            }
-        }
-
-        // 2. ALLOCATE TO ELIGIBLE ACTIVE SUBSCRIPTIONS:
+        // Re-running this function must never remove existing allocations.
+        // A final issue can legitimately leave the subscription Expired while
+        // its physical delivery is still pending.
         $subs = $wpdb->get_results(
             "SELECT s.*, p.issues_included, p.duration_months
              FROM $table_subs s
              LEFT JOIN $table_plans p ON s.plan_id = p.id
              WHERE s.status = 'Active'"
         );
+        if ( ! is_array( $subs ) || $wpdb->last_error ) {
+            return new WP_Error( 'recipient_load_failed', 'Could not load eligible subscribers.' );
+        }
         $count = 0;
+        $failed = 0;
         $today = current_time( 'Y-m-d' );
 
         foreach ( $subs as $sub ) {
@@ -195,13 +176,21 @@ class AM_Issues {
             ) );
 
             if ( ! $exists ) {
-                $wpdb->insert( $table_alloc, [
+                $inserted = $wpdb->insert( $table_alloc, [
                     'subscription_id'   => $sub->id,
                     'magazine_issue_id' => $issue_id,
                     'status'            => 'allocated',
                     'delivery_quantity' => $sub->copies_count ?: 1,
                     'created_at'        => current_time( 'mysql' ),
                 ] );
+                if ( ! $inserted ) {
+                    // Another request may already have allocated this subscriber.
+                    $existing = $wpdb->get_var( $wpdb->prepare(
+                        "SELECT id FROM $table_alloc WHERE subscription_id = %d AND magazine_issue_id = %d", $sub->id, $issue_id
+                    ) );
+                    if ( ! $existing ) $failed++;
+                    continue;
+                }
                 $count++;
 
                 // Check if this newly added allocation now completes their total plan quota
@@ -213,90 +202,67 @@ class AM_Issues {
             }
         }
 
+        if ( $failed ) {
+            return new WP_Error( 'allocation_failed', sprintf( '%d recipients added; %d could not be added. Retry to add the remaining recipients.', $count, $failed ) );
+        }
         return $count;
     }
 
     /**
-     * Get allocations for an issue with plan and subscriber metadata.
+     * Get physical delivery recipients and their contact details.
      */
     public static function get_allocations( $issue_id ) {
         global $wpdb;
         $table_alloc = $wpdb->prefix . 'am_subscription_issues';
         $table_subs  = $wpdb->prefix . 'am_subscriptions';
-        $table_plans = $wpdb->prefix . 'am_subscription_plans';
-
-        $sql = "SELECT a.*, s.subscriber_code, s.name, s.phone, s.email, s.delivery_address, s.subscriber_type, 
-                       s.student_identifier, s.students_json, s.status AS sub_status,
-                       s.issues_included_snapshot, s.duration_months_snapshot,
-                       p.name AS plan_name, p.issues_included AS plan_issues_included
+        $sql = "SELECT a.id, a.subscription_id, a.magazine_issue_id, a.status,
+                       a.delivery_quantity, a.dispatched_at, a.delivered_at,
+                       s.subscriber_code, s.name, s.phone, s.delivery_address,
+                       s.subscriber_type, s.status AS sub_status
                 FROM $table_alloc a
                 LEFT JOIN $table_subs s ON a.subscription_id = s.id
-                LEFT JOIN $table_plans p ON s.plan_id = p.id
                 WHERE a.magazine_issue_id = %d
-                ORDER BY a.id DESC";
+                ORDER BY s.name ASC, a.id ASC";
 
         return $wpdb->get_results( $wpdb->prepare( $sql, $issue_id ) );
     }
 
     /**
-     * Update dispatch or delivery status.
+     * Change selected recipients' physical delivery status for one issue.
+     * Repeated saves preserve dates; corrections clear dates that no longer apply.
      */
-    public static function update_delivery( $alloc_id, $status, $tracking = '' ) {
+    public static function batch_update_delivery( $issue_id, $alloc_ids, $status ) {
         global $wpdb;
         $table = $wpdb->prefix . 'am_subscription_issues';
-
-        $update = [ 'status' => $status ];
-        if ( ! empty( $tracking ) ) {
-            $update['tracking_reference'] = sanitize_text_field( $tracking );
+        $issue_id = absint( $issue_id );
+        if ( ! $issue_id || ! self::get( $issue_id ) ) {
+            return new WP_Error( 'invalid_issue', 'Choose a valid magazine edition.' );
+        }
+        if ( ! in_array( $status, [ 'allocated', 'dispatched', 'delivered' ], true ) ) {
+            return new WP_Error( 'invalid_status', 'Choose a valid delivery status.' );
+        }
+        $ids = array_values( array_unique( array_filter( array_map( 'absint', (array) $alloc_ids ) ) ) );
+        if ( ! $ids ) {
+            return new WP_Error( 'empty_selection', 'Select at least one recipient.' );
+        }
+        $ids_in = implode( ',', $ids );
+        $matched = (int) $wpdb->get_var( $wpdb->prepare(
+            "SELECT COUNT(*) FROM $table WHERE magazine_issue_id = %d AND id IN ($ids_in)",
+            $issue_id
+        ) );
+        if ( count( $ids ) !== $matched ) {
+            return new WP_Error( 'invalid_selection', 'One or more recipients do not belong to this edition. Refresh the list.' );
         }
 
-        if ( $status === 'dispatched' ) {
-            $update['dispatched_at'] = current_time( 'mysql' );
-        } elseif ( $status === 'delivered' ) {
-            $update['delivered_at'] = current_time( 'mysql' );
+        $now = current_time( 'mysql' );
+        if ( 'allocated' === $status ) {
+            $sql = $wpdb->prepare( "UPDATE $table SET status = %s, dispatched_at = NULL, delivered_at = NULL WHERE magazine_issue_id = %d AND id IN ($ids_in)", $status, $issue_id );
+        } elseif ( 'dispatched' === $status ) {
+            $sql = $wpdb->prepare( "UPDATE $table SET status = %s, dispatched_at = COALESCE(dispatched_at, %s), delivered_at = NULL WHERE magazine_issue_id = %d AND id IN ($ids_in)", $status, $now, $issue_id );
+        } else {
+            $sql = $wpdb->prepare( "UPDATE $table SET status = %s, delivered_at = COALESCE(delivered_at, %s) WHERE magazine_issue_id = %d AND id IN ($ids_in)", $status, $now, $issue_id );
         }
-
-        return $wpdb->update( $table, $update, [ 'id' => absint( $alloc_id ) ] );
-    }
-
-    /**
-     * Batch update delivery status and tracking references.
-     */
-    public static function batch_update_delivery( $alloc_ids, $status, $tracking = '' ) {
-        global $wpdb;
-        $table = $wpdb->prefix . 'am_subscription_issues';
-
-        if ( empty( $alloc_ids ) ) {
-            return 0;
-        }
-
-        $clean_ids = array_filter( array_map( 'absint', (array) $alloc_ids ) );
-        if ( empty( $clean_ids ) ) {
-            return 0;
-        }
-
-        $ids_in = implode( ',', $clean_ids );
-        $update_data = [ 'status' => $status ];
-
-        if ( ! empty( $tracking ) ) {
-            $update_data['tracking_reference'] = sanitize_text_field( $tracking );
-        }
-
-        if ( $status === 'dispatched' ) {
-            $update_data['dispatched_at'] = current_time( 'mysql' );
-        } elseif ( $status === 'delivered' ) {
-            $update_data['delivered_at'] = current_time( 'mysql' );
-        }
-
-        $set_parts = [];
-        $params    = [];
-        foreach ( $update_data as $col => $val ) {
-            $set_parts[] = "$col = %s";
-            $params[]    = $val;
-        }
-        $set_sql = implode( ', ', $set_parts );
-
-        $sql = "UPDATE $table SET $set_sql WHERE id IN ($ids_in)";
-        return $wpdb->query( $wpdb->prepare( $sql, $params ) );
+        $result = $wpdb->query( $sql );
+        return false === $result ? new WP_Error( 'distribution_save_failed', 'Unable to update the delivery status.' ) : $result;
     }
 }

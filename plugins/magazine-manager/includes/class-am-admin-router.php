@@ -165,9 +165,14 @@ class AM_Admin_Router {
         if ( ! $tab && isset( $_GET['tab'] ) ) {
             $tab = sanitize_key( $_GET['tab'] );
         }
-        $valid_tabs = [ 'dashboard', 'subscriptions', 'payments', 'issues', 'events-updates', 'content', 'inbox', 'settings' ];
+        $valid_tabs = [ 'dashboard', 'subscriptions', 'payments', 'issues', 'distribution', 'events-updates', 'content', 'inbox', 'settings' ];
         if ( ! in_array( $tab, $valid_tabs, true ) ) {
             $tab = 'dashboard';
+        }
+
+        if ( 'issues' === $tab && ! empty( $_GET['issue_id'] ) && 'GET' === ( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) ) {
+            wp_safe_redirect( add_query_arg( [ 'tab' => 'distribution', 'issue_id' => absint( $_GET['issue_id'] ) ], home_url( '/magazine-admin/' ) ) );
+            exit;
         }
 
         // 4. Handle POST actions if submitted
@@ -303,46 +308,55 @@ class AM_Admin_Router {
             exit;
         }
 
-        // ── Allocate Issue ──
+        // Build the edition's recipient list without changing earlier allocations.
         if ( $action === 'allocate_issue' ) {
             AM_Roles::check( 'am_manage_issues' );
             $issue_id = absint( $_POST['issue_id'] ?? 0 );
             $count = AM_Issues::allocate( $issue_id );
-            wp_safe_redirect( add_query_arg( [ 'msg' => 'issue_allocated', 'allocated' => $count ], $redirect_to ) );
+            $redirect = add_query_arg( [ 'tab' => 'distribution', 'issue_id' => $issue_id ], home_url( '/magazine-admin/' ) );
+            if ( is_wp_error( $count ) ) {
+                wp_safe_redirect( add_query_arg( [ 'msg' => 'distribution_error', 'err' => $count->get_error_message() ], $redirect ) );
+            } else {
+                wp_safe_redirect( add_query_arg( [ 'msg' => 'issue_allocated', 'allocated' => $count ], $redirect ) );
+            }
             exit;
         }
 
-        // ── Batch Update Distribution (Checkboxes Action) ──
-        if ( $action === 'batch_update_distribution' ) {
+        // The same validated action handles individual and bulk status changes.
+        if ( $action === 'batch_update_distribution' || $action === 'update_single_distribution' ) {
             AM_Roles::check( 'am_manage_issues' );
-            $issue_id  = absint( $_POST['issue_id'] ?? 0 );
-            $alloc_ids = ! empty( $_POST['alloc_ids'] ) ? (array) $_POST['alloc_ids'] : [];
-            $status    = sanitize_text_field( $_POST['delivery_status'] ?? '' );
-            $tracking  = sanitize_text_field( $_POST['tracking_reference'] ?? '' );
-
-            if ( ! empty( $alloc_ids ) && ! empty( $status ) ) {
-                AM_Issues::batch_update_delivery( $alloc_ids, $status, $tracking );
+            $issue_id = absint( $_POST['issue_id'] ?? 0 );
+            $status = sanitize_key( $_POST['delivery_status'] ?? $_POST['status'] ?? '' );
+            $ids = isset( $_POST['alloc_ids'] ) ? (array) $_POST['alloc_ids'] : [];
+            $selected = sanitize_text_field( wp_unslash( $_POST['selected_alloc_ids'] ?? '' ) );
+            if ( '' !== $selected ) {
+                $ids = explode( ',', $selected );
             }
-
-            $redir = add_query_arg( [ 'tab' => 'issues', 'issue_id' => $issue_id, 'msg' => 'distribution_updated' ], $redirect_to );
-            wp_safe_redirect( $redir );
-            exit;
-        }
-
-        // ── Single Distribution Status / Tracking Update ──
-        if ( $action === 'update_single_distribution' ) {
-            AM_Roles::check( 'am_manage_issues' );
-            $alloc_id  = absint( $_POST['alloc_id'] ?? 0 );
-            $issue_id  = absint( $_POST['issue_id'] ?? 0 );
-            $status    = sanitize_text_field( $_POST['status'] ?? 'allocated' );
-            $tracking  = sanitize_text_field( $_POST['tracking_reference'] ?? '' );
-
-            if ( $alloc_id ) {
-                AM_Issues::update_delivery( $alloc_id, $status, $tracking );
+            if ( $action === 'update_single_distribution' ) {
+                $ids = [ absint( $_POST['alloc_id'] ?? 0 ) ];
             }
-
-            $redir = add_query_arg( [ 'tab' => 'issues', 'issue_id' => $issue_id, 'msg' => 'distribution_updated' ], $redirect_to );
-            wp_safe_redirect( $redir );
+            if ( ! empty( $_POST['row_action'] ) ) {
+                $row = sanitize_text_field( wp_unslash( $_POST['row_action'] ) );
+                if ( preg_match( '/^(\d+):(allocated|dispatched|delivered)$/', $row, $matches ) ) {
+                    $ids = [ absint( $matches[1] ) ];
+                    $status = $matches[2];
+                } else {
+                    $ids = [];
+                }
+            }
+            $result = AM_Issues::batch_update_delivery( $issue_id, $ids, $status );
+            $filter = sanitize_key( $_POST['active_filter'] ?? 'all' );
+            $type = sanitize_key( $_POST['active_type'] ?? 'all' );
+            $redirect = add_query_arg( [
+                'tab' => 'distribution', 'issue_id' => $issue_id,
+                'delivery_filter' => in_array( $filter, [ 'all', 'allocated', 'dispatched', 'delivered' ], true ) ? $filter : 'all',
+                'subscriber_filter' => in_array( $type, [ 'all', 'personal', 'student', 'institution' ], true ) ? $type : 'all',
+            ], home_url( '/magazine-admin/' ) );
+            if ( is_wp_error( $result ) ) {
+                wp_safe_redirect( add_query_arg( [ 'msg' => 'distribution_error', 'err' => $result->get_error_message() ], $redirect ) );
+            } else {
+                wp_safe_redirect( add_query_arg( [ 'msg' => 'distribution_updated', 'updated' => $result ], $redirect ) );
+            }
             exit;
         }
 

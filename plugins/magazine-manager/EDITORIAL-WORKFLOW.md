@@ -88,3 +88,23 @@ and clear an issue, create a category, save a draft and publish, verify correct
 writer/type/category/issue and image on the public card/single page, and check
 paragraphs, headings and poetry line breaks on desktop/mobile. Confirm a reviewer
 without public-content capability cannot save a public article.
+
+## Distribution (1.2.1)
+
+Choose Distribution in the sidebar (or from an edition's catalogue row).
+Select an edition, generate its eligible recipient list, and use the status
+filters/recipient search. Mark a row Sent or Delivered, or select multiple
+rows and set their status (including Pending for corrections). The copy count
+and address are displayed; Print list prints the current filtered list.
+No tracking number, courier form, tracking modal or WhatsApp notification
+workflow. Existing delivery rows, dates and legacy tracking column values
+are retained; fresh installs no longer create that unused column.
+Adding new recipients never deletes previous allocations, including the
+final pending delivery of a completed plan. The same issue cannot contain
+duplicate recipient allocations. All status changes are scoped to the
+selected issue and authorized issue managers.
+
+Staging checks: generate a list twice, including a last-issue subscription;
+verify no existing allocation is lost, then filter pending, select all shown,
+mark Sent, mark Delivered, reset one, check dates, and print the filtered list.
+Verify a recipient from another issue cannot be updated with a forged request.

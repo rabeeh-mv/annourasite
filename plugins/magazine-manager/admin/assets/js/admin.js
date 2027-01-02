@@ -260,3 +260,94 @@ document.addEventListener('DOMContentLoaded', function () {
         preview.replaceChildren(image);
     });
 });
+
+/* Distribution filters, selection and print. Never send hidden selections. */
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('am-distribution-form');
+    if (!form) return;
+    const rows = Array.from(form.querySelectorAll('.am-distribution-row'));
+    const filters = document.querySelectorAll('[data-dist-filter]');
+    const search = document.getElementById('am-dist-search');
+    const type = document.getElementById('am-dist-type');
+    const master = document.getElementById('am-dist-select-all');
+    const count = document.getElementById('am-dist-selection-count');
+    const status = document.getElementById('am-dist-bulk-status');
+    const apply = document.getElementById('am-dist-apply');
+    const result = document.getElementById('am-dist-results');
+    const empty = document.getElementById('am-dist-no-results');
+    const ids = document.getElementById('am-dist-selected-ids');
+    const activeField = document.getElementById('am-dist-active-filter');
+    const typeField = document.getElementById('am-dist-active-type');
+    let active = activeField.value || 'all';
+    type.value = typeField.value || 'all';
+    filters.forEach(button => {
+        const current = button.dataset.distFilter === active;
+        button.classList.toggle('is-active', current);
+        button.setAttribute('aria-pressed', current ? 'true' : 'false');
+    });
+
+    function visible() { return rows.filter(row => !row.hidden); }
+    function selected() { return visible().filter(row => row.querySelector('.am-dist-checkbox').checked); }
+    function updateSelection() {
+        const checked = selected();
+        const total = visible().length;
+        rows.forEach(row => row.classList.toggle('is-selected', !row.hidden && row.querySelector('.am-dist-checkbox').checked));
+        count.textContent = checked.length + ' selected';
+        master.checked = total > 0 && checked.length === total;
+        master.indeterminate = checked.length > 0 && checked.length < total;
+        master.disabled = total === 0;
+        apply.disabled = !checked.length || !status.value;
+    }
+    function filter() {
+        const term = search.value.trim().toLowerCase();
+        rows.forEach(row => {
+            const searchable = Array.from(row.querySelectorAll('.am-dist-recipient-cell, .am-dist-address-cell')).map(cell => cell.textContent).join(' ').toLowerCase();
+            row.hidden = (active !== 'all' && row.dataset.status !== active) ||
+                (type.value !== 'all' && row.dataset.type !== type.value) ||
+                (term !== '' && !searchable.includes(term));
+            if (row.hidden) row.querySelector('.am-dist-checkbox').checked = false;
+        });
+        activeField.value = active;
+        typeField.value = type.value;
+        const shown = visible();
+        const copies = shown.reduce((sum, row) => sum + Number(row.dataset.copies || 0), 0);
+        result.textContent = shown.length + ' recipients · ' + copies + ' copies';
+        empty.hidden = shown.length !== 0;
+        updateSelection();
+    }
+    filters.forEach(button => button.addEventListener('click', function () {
+        active = button.dataset.distFilter;
+        filters.forEach(item => {
+            const current = item === button;
+            item.classList.toggle('is-active', current);
+            item.setAttribute('aria-pressed', current ? 'true' : 'false');
+        });
+        filter();
+    }));
+    search.addEventListener('input', filter);
+    type.addEventListener('change', filter);
+    master.addEventListener('change', function () {
+        visible().forEach(row => { row.querySelector('.am-dist-checkbox').checked = master.checked; });
+        updateSelection();
+    });
+    rows.forEach(row => row.querySelector('.am-dist-checkbox').addEventListener('change', updateSelection));
+    status.addEventListener('change', updateSelection);
+    form.addEventListener('submit', function (event) {
+        const rowAction = event.submitter && event.submitter.name === 'row_action';
+        if (!rowAction && (!selected().length || !status.value)) {
+            event.preventDefault();
+            return;
+        }
+        // One compact field avoids PHP's max_input_vars limit for large batches.
+        ids.value = rowAction ? '' : selected().map(row => row.querySelector('.am-dist-checkbox').value).join(',');
+        rows.forEach(row => { row.querySelector('.am-dist-checkbox').disabled = true; });
+    });
+    window.addEventListener('pageshow', function () {
+        rows.forEach(row => { row.querySelector('.am-dist-checkbox').disabled = false; });
+        updateSelection();
+    });
+    document.getElementById('am-dist-print').addEventListener('click', function () {
+        window.print();
+    });
+    filter();
+});
