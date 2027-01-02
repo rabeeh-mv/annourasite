@@ -1540,3 +1540,49 @@ code {
 .am-distribution-list .am-status-badge--info { background:var(--am-info-bg); color:#1d4ed8; border:1px solid var(--am-info-bdr); }
 .am-distribution-list .am-status-badge--info::before { background:var(--am-info); }
 .am-distribution-bulk button:disabled { opacity:.45; cursor:not-allowed; }
+
+/* Selected-recipient address labels: A4, two columns, no admin chrome. */
+#am-dist-print-sheet { display:none; }
+@page am-address-labels { size:A4 portrait; margin:10mm; }
+@media print {
+  body.am-admin-body.am-print-addresses {
+    display:block !important;
+    width:auto !important;
+    height:auto !important;
+    min-height:0 !important;
+    margin:0 !important;
+    padding:0 !important;
+    overflow:visible !important;
+    background:#fff !important;
+    color:#000 !important;
+  }
+  body.am-print-addresses > :not(#am-dist-print-sheet) { display:none !important; }
+  body.am-print-addresses > #am-dist-print-sheet {
+    display:block !important;
+    page:am-address-labels;
+    width:100%;
+    font:11pt/1.45 Arial, sans-serif;
+    color:#000;
+  }
+  .am-dist-print-row {
+    display:flex;
+    align-items:stretch;
+    gap:5mm;
+    margin-bottom:5mm;
+    break-inside:avoid;
+    page-break-inside:avoid;
+  }
+  .am-dist-print-label {
+    flex:0 0 calc((100% - 5mm) / 2);
+    min-width:0;
+    min-height:34mm;
+    border:0.5pt dashed #999;
+    padding:4mm;
+    overflow-wrap:anywhere;
+    break-inside:avoid;
+    page-break-inside:avoid;
+  }
+  .am-dist-print-name { font-weight:700; font-size:12pt; }
+  .am-dist-print-phone { margin-top:1mm; }
+  .am-dist-print-address { margin-top:2mm; white-space:pre-wrap; }
+}
