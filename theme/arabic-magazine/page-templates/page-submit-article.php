@@ -227,7 +227,7 @@ $categories     = get_categories( [ 'hide_empty' => false ] );
                     <ul class="am-submit-guidance__list">
                         <li><?php echo am_icon( 'edit' ); ?><span>Send your original, unpublished writing.</span></li>
                         <li><?php echo am_icon( 'paperclip' ); ?><span>Paste your article or attach up to two PDF, DOC or DOCX files (10 MB each).</span></li>
-                        <li><?php echo am_icon( 'inbox' ); ?><span>Submissions remain private until the editorial team makes a decision.</span></li>
+                        <li><?php echo am_icon( 'inbox' ); ?><span>Submissions remain in the private editorial inbox for magazine production; they do not create website posts.</span></li>
                     </ul>
                 </div>
             </aside>
