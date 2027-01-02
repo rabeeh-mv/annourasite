@@ -89,13 +89,16 @@ writer/type/category/issue and image on the public card/single page, and check
 paragraphs, headings and poetry line breaks on desktop/mobile. Confirm a reviewer
 without public-content capability cannot save a public article.
 
-## Distribution (1.2.1)
+## Distribution (1.2.2)
 
 Choose Distribution in the sidebar (or from an edition's catalogue row).
 Select an edition, generate its eligible recipient list, and use the status
 filters/recipient search. Mark a row Sent or Delivered, or select multiple
 rows and set their status (including Pending for corrections). The copy count
-and address are displayed; Print list prints the current filtered list.
+and address are displayed. Select recipients and choose Print addresses to
+print only their names, phone numbers and delivery addresses as cuttable
+two-column A4 labels (one label per selected recipient). Printing never
+changes delivery status. Filters clear selections that are no longer visible.
 No tracking number, courier form, tracking modal or WhatsApp notification
 workflow. Existing delivery rows, dates and legacy tracking column values
 are retained; fresh installs no longer create that unused column.
@@ -106,5 +109,7 @@ selected issue and authorized issue managers.
 
 Staging checks: generate a list twice, including a last-issue subscription;
 verify no existing allocation is lost, then filter pending, select all shown,
-mark Sent, mark Delivered, reset one, check dates, and print the filtered list.
+mark Sent, mark Delivered, reset one, and check dates. Test printing a single
+recipient, several checked recipients, and all shown recipients; confirm only
+checked names, phones and addresses are printed and status remains unchanged.
 Verify a recipient from another issue cannot be updated with a forged request.

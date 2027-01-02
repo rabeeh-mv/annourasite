@@ -275,7 +275,8 @@ are distinct events.
 Use a dedicated Distribution section: choose an edition, generate the
 recipient list from eligible active subscriptions, search/filter recipients,
 view copy quantities and addresses, and mark a recipient or selected group as
-Pending, Sent or Delivered. Offer a simple printable list. Existing allocations
+Pending, Sent or Delivered. Print only checked recipients as A4 address labels
+with name, phone and delivery address. Existing allocations
 must be preserved on re-sync, including pending final issues of expired plans.
 No courier IDs, tracking assignment or notification workflows.
 
