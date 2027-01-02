@@ -24,6 +24,13 @@
     <div class="container">
         <div class="am-header__inner">
 
+            <div class="am-header__contribute">
+                <a href="<?php echo esc_url( am_public_url( 'submit-article' ) ); ?>">
+                    <?php echo am_icon( 'edit' ); ?>
+                    <?php esc_html_e( 'أرسل مقالك', 'arabic-magazine' ); ?>
+                </a>
+            </div>
+
             <!-- Logo -->
             <div class="am-header__logo">
                 <?php if ( has_custom_logo() ) : ?>
@@ -127,9 +134,14 @@
         ] );
         ?>
 
-        <a href="<?php echo esc_url( am_public_url( 'subscriptions' ) ); ?>" class="btn btn--primary" style="margin-top:auto;">
-            <?php esc_html_e( 'اشترك في المجلة', 'arabic-magazine' ); ?>
-        </a>
+        <div class="am-mobile-nav__actions">
+            <a href="<?php echo esc_url( am_public_url( 'subscriptions' ) ); ?>" class="btn btn--primary">
+                <?php esc_html_e( 'اشترك في المجلة', 'arabic-magazine' ); ?>
+            </a>
+            <a href="<?php echo esc_url( am_public_url( 'submit-article' ) ); ?>" class="btn btn--outline">
+                <?php esc_html_e( 'أرسل مقالك', 'arabic-magazine' ); ?>
+            </a>
+        </div>
     </div>
 </div><!-- /.am-mobile-nav -->
 
