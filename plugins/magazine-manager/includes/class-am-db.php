@@ -183,7 +183,6 @@ class AM_DB {
             dispatched_at datetime DEFAULT NULL,
             delivered_at datetime DEFAULT NULL,
             delivery_quantity int(11) NOT NULL DEFAULT 1,
-            tracking_reference varchar(100) DEFAULT '',
             notes text DEFAULT NULL,
             created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY  (id),

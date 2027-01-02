@@ -270,6 +270,15 @@ draft/schedule/publish/archive; preview; view eligible subscriptions;
 track issue allocation and delivery. Publishing and physical delivery
 are distinct events.
 
+### Distribution
+
+Use a dedicated Distribution section: choose an edition, generate the
+recipient list from eligible active subscriptions, search/filter recipients,
+view copy quantities and addresses, and mark a recipient or selected group as
+Pending, Sent or Delivered. Offer a simple printable list. Existing allocations
+must be preserved on re-sync, including pending final issues of expired plans.
+No courier IDs, tracking assignment or notification workflows.
+
 ### Events & Updates
 
 Create/edit events and updates, images, dates, venues/links, featured
@@ -444,7 +453,7 @@ Full-issue PDFs and issue-level digital access policies are not in scope.
 
 `id`, `subscription_id`, `magazine_issue_id`, status, digital
 availability date, dispatch date, delivery date, delivery quantity,
-tracking reference, notes, timestamps. Use a uniqueness constraint on
+notes, timestamps. Use a uniqueness constraint on
 subscription/issue when one allocation per issue is intended.
 Institutional bulk delivery may require contract-level
 allocation/delivery records.
@@ -504,7 +513,7 @@ later.
 4.  Create issue, upload cover, preview, and schedule/publish.
 5.  Update publication and allocation states.
 6.  Track digital availability separately from printed delivery.
-7.  Record dispatch, delivery date, quantity, and tracking reference.
+7.  Record physical delivery quantity and simple Pending, Sent or Delivered status; dates are recorded automatically.
 8.  Support institutional bulk delivery and per-student tracking if
     required.
 9.  Renew into a new period without overwriting historical allocations.
@@ -742,7 +751,7 @@ Recommended logical entities:
     and relevant dates.
 -   `deliveries` or equivalent delivery records: issue,
     subscription/contract, destination, copy count, dispatch/delivery
-    status, dates, and tracking/reference details if available.
+    status and dates. Courier tracking/reference fields are not required.
 -   `article_submissions`: contributor details, title, category,
     summary, protected uploaded files, status, reviewer, internal notes,
     decision timestamps, private working title/text, editor and edit time,

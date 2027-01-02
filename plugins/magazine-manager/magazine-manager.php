@@ -3,7 +3,7 @@
  * Plugin Name: Magazine Manager
  * Plugin URI: https://example.com/magazine-manager
  * Description: Editorial, subscription, payment, and issue distribution management system for the Arabic Magazine. Provides an English LTR operations dashboard at /magazine-admin/.
- * Version: 1.2.0
+ * Version: 1.2.1
  * Author: Editorial Platform Team
  * Text Domain: magazine-manager
  * Domain Path: /languages
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // ─── Plugin Constants ────────────────────────────────────────────────────────
-define( 'AM_PLUGIN_VERSION', '1.2.0' );
+define( 'AM_PLUGIN_VERSION', '1.2.1' );
 define( 'AM_PLUGIN_DIR',     plugin_dir_path( __FILE__ ) );
 define( 'AM_PLUGIN_URL',     plugin_dir_url( __FILE__ ) );
 
