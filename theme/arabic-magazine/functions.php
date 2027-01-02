@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // ─── Theme constants ──────────────────────────────────────────────────────────
-define( 'AM_VERSION',   '1.2.0' );
+define( 'AM_VERSION',   '1.3.0' );
 define( 'AM_DIR',       get_template_directory() );
 define( 'AM_URI',       get_template_directory_uri() );
 
@@ -85,6 +85,15 @@ function am_enqueue_assets() {
         'am-main',
         AM_URI . '/assets/css/main.css',
         [ 'am-fonts' ],
+        AM_VERSION
+    );
+
+    // Publication design system. Loaded after the existing component styles;
+    // the Customizer's accent variables remain on am-main.
+    wp_enqueue_style(
+        'am-editorial',
+        AM_URI . '/assets/css/editorial.css',
+        [ 'am-main' ],
         AM_VERSION
     );
 
@@ -371,7 +380,7 @@ function am_public_url( $slug ) {
 // Never use a sample issue artwork for a real issue without a cover.
 function am_issue_cover( $issue ) {
     if ( ! empty( $issue->cover_image_id ) ) {
-        $url = wp_get_attachment_image_url( $issue->cover_image_id, 'am-issue' );
+        $url = wp_get_attachment_image_url( $issue->cover_image_id, 'large' );
         if ( $url ) {
             return $url;
         }
