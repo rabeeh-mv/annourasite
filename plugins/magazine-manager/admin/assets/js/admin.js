@@ -273,6 +273,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const count = document.getElementById('am-dist-selection-count');
     const status = document.getElementById('am-dist-bulk-status');
     const apply = document.getElementById('am-dist-apply');
+    const print = document.getElementById('am-dist-print');
     const result = document.getElementById('am-dist-results');
     const empty = document.getElementById('am-dist-no-results');
     const ids = document.getElementById('am-dist-selected-ids');
@@ -297,6 +298,7 @@ document.addEventListener('DOMContentLoaded', function () {
         master.indeterminate = checked.length > 0 && checked.length < total;
         master.disabled = total === 0;
         apply.disabled = !checked.length || !status.value;
+        print.disabled = !checked.length;
     }
     function filter() {
         const term = search.value.trim().toLowerCase();
@@ -346,8 +348,52 @@ document.addEventListener('DOMContentLoaded', function () {
         rows.forEach(row => { row.querySelector('.am-dist-checkbox').disabled = false; });
         updateSelection();
     });
-    document.getElementById('am-dist-print').addEventListener('click', function () {
-        window.print();
+    // Build a separate print sheet from checked, visible recipients only.
+    // One address label per recipient, regardless of the number of copies.
+    function clearPrintSheet() {
+        const oldSheet = document.getElementById('am-dist-print-sheet');
+        if (oldSheet) oldSheet.remove();
+        document.body.classList.remove('am-print-addresses');
+    }
+    window.addEventListener('afterprint', clearPrintSheet);
+    print.addEventListener('click', function () {
+        const checked = selected();
+        if (!checked.length) return;
+        clearPrintSheet();
+
+        const sheet = document.createElement('section');
+        sheet.id = 'am-dist-print-sheet';
+        sheet.setAttribute('aria-label', 'Selected recipient addresses');
+        let line;
+        checked.forEach((row, index) => {
+            if (index % 2 === 0) {
+                line = document.createElement('div');
+                line.className = 'am-dist-print-row';
+                sheet.appendChild(line);
+            }
+            const label = document.createElement('div');
+            label.className = 'am-dist-print-label';
+            [
+                ['am-dist-print-name', row.dataset.printName || 'Subscriber unavailable'],
+                ['am-dist-print-phone', row.dataset.printPhone || 'No phone number'],
+                ['am-dist-print-address', row.dataset.printAddress || 'No address']
+            ].forEach(([className, value]) => {
+                const field = document.createElement('div');
+                field.className = className;
+                field.dir = 'auto';
+                field.textContent = value;
+                label.appendChild(field);
+            });
+            line.appendChild(label);
+        });
+        document.body.appendChild(sheet);
+        document.body.classList.add('am-print-addresses');
+        try {
+            window.print();
+        } catch (error) {
+            clearPrintSheet();
+            throw error;
+        }
     });
     filter();
 });
