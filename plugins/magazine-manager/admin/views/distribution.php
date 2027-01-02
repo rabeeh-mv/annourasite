@@ -99,7 +99,6 @@ $distribution_url = add_query_arg( [ 'tab' => 'distribution', 'issue_id' => $sel
                     <option value="student">Student</option>
                     <option value="institution">Institution</option>
                 </select>
-                <button type="button" class="am-btn am-btn--outline am-btn--sm" id="am-dist-print">Print list</button>
             </div>
         </div>
 
@@ -116,6 +115,7 @@ $distribution_url = add_query_arg( [ 'tab' => 'distribution', 'issue_id' => $sel
                     <span id="am-dist-selection-count" aria-live="polite">0 selected</span>
                 </div>
                 <div class="am-distribution-bulk-actions">
+                    <button type="button" class="am-btn am-btn--outline am-btn--sm" id="am-dist-print" disabled>Print addresses</button>
                     <select name="delivery_status" id="am-dist-bulk-status" class="am-select" aria-label="Set selected delivery status">
                         <option value="">Set status</option>
                         <?php foreach ( $labels as $key => $label ) : ?>
@@ -139,7 +139,10 @@ $distribution_url = add_query_arg( [ 'tab' => 'distribution', 'issue_id' => $sel
                             $name = $allocation->name ?: 'Subscriber unavailable';
                             $qty = max( 1, (int) $allocation->delivery_quantity );
                         ?>
-                            <tr class="am-distribution-row" data-status="<?php echo esc_attr( $status ); ?>" data-type="<?php echo esc_attr( $type ); ?>" data-copies="<?php echo esc_attr( $qty ); ?>">
+                            <tr class="am-distribution-row" data-status="<?php echo esc_attr( $status ); ?>" data-type="<?php echo esc_attr( $type ); ?>" data-copies="<?php echo esc_attr( $qty ); ?>"
+                                data-print-name="<?php echo esc_attr( $name ); ?>"
+                                data-print-phone="<?php echo esc_attr( $allocation->phone ?? '' ); ?>"
+                                data-print-address="<?php echo esc_attr( $allocation->delivery_address ?? '' ); ?>">
                                 <td class="am-dist-check-cell"><input name="alloc_ids[]" value="<?php echo esc_attr( $allocation->id ); ?>" type="checkbox" class="am-dist-checkbox" aria-label="<?php echo esc_attr( 'Select ' . $name ); ?>"></td>
                                 <td class="am-dist-recipient-cell">
                                     <strong><?php echo esc_html( $name ); ?></strong>
@@ -171,20 +174,3 @@ $distribution_url = add_query_arg( [ 'tab' => 'distribution', 'issue_id' => $sel
         </form>
     <?php endif; ?>
 </section>
-
-<style>
-@media print {
-    .am-sidebar, .am-sidebar-overlay, .am-topbar, .am-admin-footer,
-    .am-page-header, .am-distribution-edition, .am-distribution-controls,
-    .am-distribution-bulk, .am-dist-check-cell, .am-dist-action-cell,
-    .am-alert-banner { display:none !important; }
-    .am-admin-layout, .am-admin-content, .am-admin-main { display:block !important; margin:0 !important; padding:0 !important; width:100% !important; }
-    #am-distribution { box-shadow:none !important; border:0 !important; }
-    #am-distribution .am-table-responsive { overflow:visible !important; }
-    #am-distribution .am-distribution-table { display:table !important; width:100% !important; }
-    #am-distribution .am-distribution-table thead { display:table-header-group !important; }
-    #am-distribution .am-distribution-table tbody { display:table-row-group !important; }
-    #am-distribution .am-distribution-table tr:not([hidden]) { display:table-row !important; break-inside:avoid; }
-    #am-distribution .am-distribution-table td:not(.am-dist-check-cell):not(.am-dist-action-cell) { display:table-cell !important; padding:6px !important; }
-}
-</style>
